@@ -2,7 +2,7 @@
 
 import { useRef, type ReactNode } from "react";
 import { gsap, ScrollTrigger, useGSAP, MOTION_OK, REDUCED_MOTION } from "@/lib/gsap";
-import { aboutMotion, heroMotion, heroPointerMotion, hoverMotion, marqueeMotion, revealMotion } from "@/lib/choreography";
+import { aboutMotion, doctorsMotion, heroMotion, heroPointerMotion, hoverMotion, marqueeMotion, revealMotion } from "@/lib/choreography";
 
 /**
  * Owns every scroll-driven animation. Scrolling itself is native (no smoother, no pinning):
@@ -26,6 +26,7 @@ export default function MotionProvider({ children }: { children: ReactNode }) {
           if (motion) {
             heroMotion();
             aboutMotion();
+            doctorsMotion();
             marqueeMotion();
             revealMotion();
             if (hover) {

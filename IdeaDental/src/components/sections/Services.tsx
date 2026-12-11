@@ -7,7 +7,17 @@ import { ArrowUpRight } from "../icons";
 /**
  * Service cards. Four photo tiles: on phones a two-by-two grid of equal tiles, from md the
  * uneven masonry of the design. The copy sits over a dark gradient at the foot of each tile.
+ *
+ * The photos come from different places (a clinical close-up, a 3D render, a patient photo), so
+ * every photo tile gets the same treatment to read as one set: SET_GRADE pulls their colour
+ * towards each other, and SET_SCRIM is the hero's navy instead of plain black. Display only:
+ * the files are untouched, and the grade is kept light so teeth keep their real shade.
  */
+const SET_GRADE = "saturate-[0.78] contrast-[1.05]";
+// The navy holds to the copy at the foot of the tile. On phones the copy fills over half of a small
+// tile, so it runs the full height; from md it is gone by two thirds up, clear of the teeth.
+const SET_SCRIM =
+  "bg-linear-to-t from-night/95 via-night/60 via-50% to-night/5 md:via-night/55 md:via-30% md:to-transparent md:to-68%";
 
 /** The question card: on phones a night tile like the others, from md ink on paper with the artwork in its own column. */
 function QuestionCard({ s, className = "" }: { s: ServiceCategory; className?: string }) {
@@ -66,9 +76,10 @@ function ServiceCard({ s, large, className = "" }: { s: ServiceCategory; large?:
         alt={s.alt}
         fill
         sizes={large ? "(min-width: 768px) 62vw, 50vw" : "(min-width: 768px) 34vw, 50vw"}
-        className="object-cover will-change-transform"
+        className={`object-cover will-change-transform ${SET_GRADE}`}
       />
-      <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/35 to-black/5" />
+      <div className={`absolute inset-0 ${SET_SCRIM}`} />
+      <div className="pointer-events-none absolute inset-0 rounded-card ring-1 ring-inset ring-white/15" />
       <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-3 md:p-7">
         <div className="max-w-[46ch]">
           <h3
