@@ -23,9 +23,9 @@ const LAYERED = ["plate", "patient", "hands"].every((name) =>
 function Layer({ name, depth, z, alt = "" }: { name: string; depth: number; z: string; alt?: string }) {
   return (
     // Outer: pointer parallax (x / y). Inner: entrance and scroll drift. Kept apart so they never fight.
-    <div data-hero-layer={name} data-depth={depth} className={`pointer-events-none absolute -inset-[3%] ${z}`}>
+    <div data-hero-layer={name} data-depth={depth} className={`pointer-events-none absolute -inset-[6%] ${z}`}>
       <div data-hero-layer-inner className="relative size-full">
-        <Image src={`/images/hero/${name}.webp`} alt={alt} fill preload sizes="106vw" className="object-cover object-[70%_40%]" />
+        <Image src={`/images/hero/${name}.webp`} alt={alt} fill preload sizes="112vw" className="object-cover object-[70%_40%]" />
       </div>
     </div>
   );
@@ -36,33 +36,44 @@ export default function Hero() {
     <section id="top" data-hero className="relative isolate h-[100svh] min-h-[660px] overflow-hidden bg-night text-white">
       {LAYERED ? (
         <>
-          <Layer name="plate" depth={6} z="-z-50" />
-          <Layer name="patient" depth={14} z="-z-30" alt={HERO_ALT} />
-          <Layer name="hands" depth={24} z="-z-20" />
+          <Layer name="plate" depth={8} z="-z-50" />
+          {/* The room sits back: tinted on its own, under the lettering, so the lettering reads
+              bright against it and the patient and hands stand out in front. */}
+          <div className="absolute inset-0 -z-[45] bg-night/45" />
+          <Layer name="patient" depth={20} z="-z-30" alt={HERO_ALT} />
+          <Layer name="hands" depth={36} z="-z-20" />
         </>
       ) : (
         <div data-hero-bg className="absolute inset-0 -z-20">
           <Image src="/images/hero.jpg" alt={HERO_ALT} fill preload sizes="100vw" className="object-cover object-[70%_40%]" />
         </div>
       )}
-      {/* Deep left/bottom scrim keeps the headline legible over a bright clinical photo. */}
-      <div className="absolute inset-0 -z-10 bg-linear-to-r from-night/85 via-night/45 to-night/10" />
-      <div className="absolute inset-0 -z-10 bg-linear-to-b from-night/55 via-transparent to-night/80" />
+      {/* Deep left/bottom scrim keeps the headline legible over a bright clinical photo. Layered, the
+          room carries its own tint, so the scrim over the patient is lighter and he keeps his colour;
+          from lg it runs from the headline's corner up to the right, leaving the lettering brighter. */}
+      <div
+        className={`absolute inset-0 -z-10 ${LAYERED ? "bg-linear-to-r from-night/85 via-night/35 to-transparent lg:bg-linear-to-tr" : "bg-linear-to-r from-night/85 via-night/45 to-night/10"}`}
+      />
+      <div
+        className={`absolute inset-0 -z-10 bg-linear-to-b ${LAYERED ? "from-night/40 via-transparent to-night/80" : "from-night/55 via-transparent to-night/80"}`}
+      />
 
       {/* Massive watermark — outer div scrubs with scroll, inner div handles the intro. Layered, from
-          lg: it sits behind the patient (and under the scrims, so it is drawn a little stronger).
+          lg: it sits behind the patient (and under the scrims, so it is drawn stronger) and starts
+          at the left, so the hands and his head each cut across it and letters show on both sides.
           On narrower, taller screens his face fills the frame and would hide it, so it stays in front. */}
       <div
         data-hero-watermark
+        data-depth={LAYERED ? 13 : undefined}
         aria-hidden
         className={`pointer-events-none absolute inset-x-0 top-[15%] select-none md:top-[13%] ${LAYERED ? "-z-10 lg:-z-40" : "-z-10"}`}
       >
         <div
           data-hero-watermark-inner
-          className={`container-x flex justify-end whitespace-nowrap bg-linear-to-b bg-clip-text font-display text-[17vw] font-semibold leading-[0.9] tracking-[-0.05em] text-transparent md:text-[14.5vw] 2xl:text-[232px] ${
+          className={`container-x flex whitespace-nowrap bg-linear-to-b bg-clip-text font-display text-[17vw] font-semibold leading-[0.9] tracking-[-0.05em] text-transparent md:text-[14.5vw] 2xl:text-[232px] ${
             LAYERED
-              ? "from-white/35 via-white/15 to-white/0 lg:from-white/70 lg:via-white/40 lg:to-white/5"
-              : "from-white/35 via-white/15 to-white/0"
+              ? "justify-end from-white/35 via-white/15 to-white/0 lg:justify-start lg:from-white/95 lg:via-white/70 lg:to-white/25"
+              : "justify-end from-white/35 via-white/15 to-white/0"
           }`}
         >
           Idea Dental
