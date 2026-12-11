@@ -184,12 +184,22 @@ export const results: Result[] = [
   { key: "implants", treatment: "Implants", category: "Restorative Dentistry" },
 ];
 
+/**
+ * behind: the layered card (from md). The doctor is cut out of the portrait (scripts/portrait-cutouts.py,
+ * same pixels, same size) and the two words sit between the portrait and the cut-out, one each side
+ * of the head. split: where the first word ends and the second begins, as % of the card's width,
+ * set a little inside the doctor's outline so each word tucks behind it. tone: lettering colour
+ * for a pale or a dark backdrop.
+ */
+export type DoctorBehind = { cutout: string; words: [string, string]; split: [number, number]; tone: "ink" | "white" };
+
 export const doctors = [
   {
     key: "vu",
     name: "Dr. Stephanie Vu",
     credentials: "DDS",
     photo: "/images/stephanie-vu.jpg",
+    behind: { cutout: "/images/doctors/vu.webp", words: ["Dr.", "Vu"], split: [38, 62], tone: "ink" } as DoctorBehind,
     bio: [
       "Dr. Vu is a dedicated dentist who provides exceptional care to patients at Idea Dental in Houston, offering general, restorative, braces and implant care to patients of all ages in both English and Spanish.",
       "Dr. Vu graduated with a bachelor’s degree in biology from the University of Texas at Austin. She discovered her passion for dentistry during her undergraduate years while volunteering at the San Jose Clinic in Houston, and decided to pursue her dental degree.",
@@ -201,6 +211,7 @@ export const doctors = [
     name: "Dr. Nukul Rathi",
     credentials: "Implants & Full Mouth Rehabilitation",
     photo: "/images/nukul-rathi.jpg",
+    behind: { cutout: "/images/doctors/rathi.webp", words: ["Dr.", "Rathi"], split: [35, 59], tone: "white" } as DoctorBehind,
     bio: [
       "Idea Dental is proud to have Dr. Nukul Rathi as a visiting provider. Dr. Rathi specializes in implants and full-mouth rehabilitation.",
       "He completed his Masters of Science and Advanced Prosthodontics Clinical Residency Program at The Ohio State University, working within a clinic that has completed over 25,000 implants.",

@@ -122,6 +122,24 @@ export function aboutMotion() {
   );
 }
 
+/**
+ * Doctor cards: the name behind each doctor rises as the card crosses the screen, so it slides
+ * up from behind their shoulders. Scrubbed to native scroll; the portrait itself stays put.
+ */
+export function doctorsMotion() {
+  q("[data-name-behind]").forEach((name) => {
+    gsap.fromTo(
+      name,
+      { yPercent: 45 },
+      {
+        yPercent: -45,
+        ease: ease.linear,
+        scrollTrigger: { trigger: name.closest("[data-zoom-card]"), start: "top bottom", end: "bottom top", scrub: true },
+      },
+    );
+  });
+}
+
 /** Feature row: seamless infinite marquee, constant speed, independent of scroll. */
 export function marqueeMotion() {
   const track = document.querySelector<HTMLElement>("[data-marquee-track]");
