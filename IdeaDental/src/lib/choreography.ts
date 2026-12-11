@@ -21,9 +21,31 @@ export function heroMotion() {
   const hero = document.querySelector<HTMLElement>("[data-hero]");
   if (!hero) return;
 
+  const inner = (name: string) => hero.querySelector(`[data-hero-layer="${name}"] [data-hero-layer-inner]`);
+  const layered = Boolean(inner("plate"));
+
   const intro = gsap.timeline({ defaults: { ease: ease.out, duration: duration.intro } });
+  if (layered) {
+    // The scene assembles: the room settles, then the patient and the hands slide in from their sides.
+    intro
+      .from(inner("plate"), { scale: 1.08, duration: 1.6 }, 0)
+      .from(inner("patient"), { xPercent: 2, autoAlpha: 0, duration: 1.1 }, 0.05)
+      .from(inner("hands"), { xPercent: -3, autoAlpha: 0, duration: 1.1 }, 0.2);
+
+    // Depth on scroll: the far plane lags, the near plane leads. A few percent only, scrubbed to
+    // native scroll, so it reads as depth and never as the page moving by itself.
+    const drift: Record<string, number> = { plate: 5, patient: 1.5, hands: -3 };
+    for (const [name, yPercent] of Object.entries(drift)) {
+      gsap.to(inner(name), {
+        yPercent,
+        ease: ease.linear,
+        scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true },
+      });
+    }
+  } else {
+    intro.from(hero.querySelector("[data-hero-bg]"), { scale: 1.12, duration: 1.6 }, 0);
+  }
   intro
-    .from(hero.querySelector("[data-hero-bg]"), { scale: 1.12, duration: 1.6 }, 0)
     .from(hero.querySelector("[data-hero-watermark-inner]"), { yPercent: 30, autoAlpha: 0 }, 0.1)
     .from(q("[data-hero-nav] > *", hero), { y: -12, autoAlpha: 0, duration: 0.6, stagger: 0.06 }, 0.2)
     .from(q("[data-hero-line]", hero), { yPercent: 110, duration: 0.9, stagger: 0.1 }, 0.3)
@@ -35,6 +57,43 @@ export function heroMotion() {
     ease: ease.linear,
     scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true },
   });
+}
+
+/**
+ * Layered hero, pointer depth: each plane shifts a few pixels against the pointer, nearer planes
+ * further. Fine pointers only (see MotionProvider); returns its cleanup.
+ */
+export function heroPointerMotion() {
+  const hero = document.querySelector<HTMLElement>("[data-hero]");
+  const planes = hero ? q("[data-hero-layer]", hero) : [];
+  if (!hero || planes.length === 0) return () => {};
+
+  const movers = planes.map((el) => ({
+    depth: Number(el.dataset.depth) || 0,
+    x: gsap.quickTo(el, "x", { duration: 0.8, ease: ease.out }),
+    y: gsap.quickTo(el, "y", { duration: 0.8, ease: ease.out }),
+  }));
+  const onMove = (e: PointerEvent) => {
+    const r = hero.getBoundingClientRect();
+    const nx = (e.clientX - r.left) / r.width - 0.5;
+    const ny = (e.clientY - r.top) / r.height - 0.5;
+    for (const m of movers) {
+      m.x(-nx * m.depth);
+      m.y(-ny * m.depth * 0.6);
+    }
+  };
+  const onLeave = () => {
+    for (const m of movers) {
+      m.x(0);
+      m.y(0);
+    }
+  };
+  hero.addEventListener("pointermove", onMove);
+  hero.addEventListener("pointerleave", onLeave);
+  return () => {
+    hero.removeEventListener("pointermove", onMove);
+    hero.removeEventListener("pointerleave", onLeave);
+  };
 }
 
 /**

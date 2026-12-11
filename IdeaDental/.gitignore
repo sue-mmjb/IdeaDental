@@ -46,3 +46,6 @@ next-env.d.ts
 AGENTS.md
 CLAUDE.md
 README.md
+
+# hero-layers.py working files (raw model output, preview sheet)
+/scripts/.work/

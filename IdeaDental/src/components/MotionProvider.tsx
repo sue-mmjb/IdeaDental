@@ -2,7 +2,7 @@
 
 import { useRef, type ReactNode } from "react";
 import { gsap, ScrollTrigger, useGSAP, MOTION_OK, REDUCED_MOTION } from "@/lib/gsap";
-import { aboutMotion, heroMotion, hoverMotion, marqueeMotion, revealMotion } from "@/lib/choreography";
+import { aboutMotion, heroMotion, heroPointerMotion, hoverMotion, marqueeMotion, revealMotion } from "@/lib/choreography";
 
 /**
  * Owns every scroll-driven animation. Scrolling itself is native (no smoother, no pinning):
@@ -21,13 +21,17 @@ export default function MotionProvider({ children }: { children: ReactNode }) {
         (ctx) => {
           const { motion, hover } = ctx.conditions as { motion: boolean; hover: boolean };
           let removeHover: (() => void) | undefined;
+          let removePointer: (() => void) | undefined;
 
           if (motion) {
             heroMotion();
             aboutMotion();
             marqueeMotion();
             revealMotion();
-            if (hover) removeHover = hoverMotion();
+            if (hover) {
+              removeHover = hoverMotion();
+              removePointer = heroPointerMotion();
+            }
           }
 
           // Fonts and lazy images land after the first measurement; re-measure once they settle.
@@ -38,6 +42,7 @@ export default function MotionProvider({ children }: { children: ReactNode }) {
 
           return () => {
             removeHover?.();
+            removePointer?.();
             window.removeEventListener("load", settle);
           };
         },
