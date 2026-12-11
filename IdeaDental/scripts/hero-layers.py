@@ -21,11 +21,14 @@ Setup (once)
       GOOGLE_AI_STUDIO_API_KEY=...
   The key is read from the environment or that file and is never printed.
 
-No key (free): run the three PROMPTS below by hand in AI Studio's playground with the photo
-attached, save the results as scripts/.work/raw-patient.png, raw-hands.png and raw-plate.png,
-then run with --reuse. The layers now in public/images/hero were made this way with
-"Nano Banana 2 Lite" (gemini-3.1-flash-lite-image); its plate took a second prompt
-("now erase the man as well") because the first pass only removed the hands.
+No key: run the three PROMPTS below by hand with the photo attached, save the results as
+scripts/.work/raw-patient.png, raw-hands.png and raw-plate.png, then run with --reuse. Two places
+this was done:
+  - AI Studio's playground, free "Nano Banana 2 Lite" (gemini-3.1-flash-lite-image). Stamps a
+    corner sparkle, left a probe in the patient picture, and the plate took a second prompt.
+  - The Gemini app's "Create image" tool on a Google AI Plus plan (the app does not name its
+    image model). No sparkle, cleaner keys, 2560 px output. The layers now in public/images/hero
+    were made this way.
 
 Needs: pillow, numpy, scipy.
 
@@ -89,6 +92,7 @@ PROMPTS = {
     ),
 }
 KEY_COLOURS = {"patient": (0, 255, 0), "hands": (255, 0, 255)}
+PLATE_SOFTEN = 0.003  # blur radius for the background plate, as a share of the photo's width
 
 
 def load_key() -> str:
@@ -229,14 +233,21 @@ def soften(alpha: np.ndarray, size: tuple[int, int]) -> Image.Image:
 
 def patch_corner_mark(plate: Image.Image) -> Image.Image:
     """
-    The free image models stamp a small sparkle in the bottom-right corner. The plate is the only
-    layer that uses the model's own pixels, so the mark would show on the page; fill that small box
-    from the blurred background around it.
+    The free image models stamp a small pale sparkle in the bottom-right corner. The plate is the
+    only layer that uses the model's own pixels, so the mark would show on the page; if one is
+    there, fill that small box from the blurred background around it. Paid plans leave no mark,
+    and then the plate is returned untouched.
     """
     w, h = plate.size
-    box = np.zeros((h, w), dtype=np.float32)
-    box[round(h * 0.885) : round(h * 0.975), round(w * 0.928) : round(w * 0.985)] = 1.0
+    top, bottom, left, right = round(h * 0.885), round(h * 0.975), round(w * 0.928), round(w * 0.985)
     arr = np.asarray(plate).astype(np.float32)
+    corner = arr[top:bottom, left:right].mean(axis=2)
+    # The sparkle is a compact shape clearly brighter than what surrounds it.
+    stands_out = corner - ndimage.median_filter(corner, size=max(3, round(w * 0.03))) > 30
+    if stands_out.mean() < 0.03:
+        return plate
+    box = np.zeros((h, w), dtype=np.float32)
+    box[top:bottom, left:right] = 1.0
     sigma = w * 0.02
     known = ndimage.gaussian_filter(1.0 - box, sigma)
     fill = np.stack([ndimage.gaussian_filter(arr[..., c] * (1.0 - box), sigma) for c in range(3)], axis=2)
@@ -282,6 +293,8 @@ def build(source: Image.Image, raw: dict[str, Image.Image]) -> None:
         layers[name] = layer
 
     plate = patch_corner_mark(raw["plate"]).resize(size, Image.LANCZOS)
+    # The photo has a shallow depth of field; a crisp painted chair behind a sharp face looks pasted on.
+    plate = plate.filter(ImageFilter.GaussianBlur(size[0] * PLATE_SOFTEN))
     plate.save(OUT / "plate.webp", "WEBP", quality=84, method=6)
 
     # Preview: the stack as the page draws it, beside the original, plus each layer over a checker.
