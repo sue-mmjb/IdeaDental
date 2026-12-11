@@ -10,6 +10,8 @@ What it does
        - "remove the patient and the hands, continue the background"    -> background plate
   2. Turns the two keyed pictures into soft masks and cuts the ORIGINAL photo with them, so the
      patient and the hands keep the real photo's pixels and line up with each other exactly.
+     The masks are cleaned against each other first (a tool left in the patient picture, a bit
+     of shirt left in the hands picture, the free models' corner sparkle).
      Only the background plate is model-painted, and it sits behind everything.
   3. Writes public/images/hero/{plate,patient,hands}.webp. Hero.tsx switches to the layered
      hero by itself once those three files exist.
@@ -18,6 +20,14 @@ Setup (once)
   Put a Google AI Studio key in IdeaDental/.env.local (never committed; .env* is git-ignored):
       GOOGLE_AI_STUDIO_API_KEY=...
   The key is read from the environment or that file and is never printed.
+
+No key (free): run the three PROMPTS below by hand in AI Studio's playground with the photo
+attached, save the results as scripts/.work/raw-patient.png, raw-hands.png and raw-plate.png,
+then run with --reuse. The layers now in public/images/hero were made this way with
+"Nano Banana 2 Lite" (gemini-3.1-flash-lite-image); its plate took a second prompt
+("now erase the man as well") because the first pass only removed the hands.
+
+Needs: pillow, numpy, scipy.
 
 Run from the IdeaDental folder
   python scripts/hero-layers.py --list          # show the image models this key can use
@@ -44,6 +54,7 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageFilter
+from scipy import ndimage
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "public" / "images" / "hero.jpg"
@@ -161,16 +172,77 @@ def generate(key: str, model: str, prompt: str, jpeg: bytes) -> Image.Image:
     sys.exit(f"The model returned no image. Response: {json.dumps(res)[:600]}")
 
 
-def mask_from_key(keyed: Image.Image, colour: tuple[int, int, int], size: tuple[int, int]) -> Image.Image:
-    """Alpha = how far each pixel is from the flat key colour, scaled to the source size and softened."""
+def key_alpha(keyed: Image.Image, colour: tuple[int, int, int]) -> np.ndarray:
+    """0..1 per pixel: how far it is from the flat key colour (0 = key colour, 1 = clearly something else)."""
     arr = np.asarray(keyed).astype(np.float32)
     dist = np.sqrt(((arr - np.array(colour, dtype=np.float32)) ** 2).sum(axis=2))
-    alpha = np.clip((dist - 70.0) / 70.0, 0.0, 1.0)  # 0 at the key colour, 1 once clearly something else
-    mask = Image.fromarray((alpha * 255).astype(np.uint8), "L")
-    mask = mask.filter(ImageFilter.MedianFilter(5))  # drop speckles the model leaves in the flat colour
-    mask = mask.resize(size, Image.LANCZOS)
+    alpha = Image.fromarray((np.clip((dist - 70.0) / 70.0, 0.0, 1.0) * 255).astype(np.uint8), "L")
+    alpha = alpha.filter(ImageFilter.MedianFilter(5))  # drop speckles the model leaves in the flat colour
+    return np.asarray(alpha).astype(np.float32) / 255.0
+
+
+def big_pieces(solid: np.ndarray, min_share: float) -> np.ndarray:
+    """Keep only the connected pieces that cover at least min_share of the frame."""
+    labels, count = ndimage.label(solid)
+    if not count:
+        return solid
+    ids = np.arange(1, count + 1)
+    return np.isin(labels, ids[ndimage.sum(solid, labels, ids) >= min_share * solid.size])
+
+
+def separate(raw: dict[str, Image.Image]) -> dict[str, np.ndarray]:
+    """
+    Clean the two keyed pictures against each other. The model is not exact: it can leave a dental tool
+    in the patient picture, a corner of the patient's shirt in the hands picture, and (on the free
+    models) a small sparkle mark in a corner of both.
+      - hands: a piece that the patient picture kept as well belongs to the patient (or is the sparkle).
+      - patient: whatever the cleaned hands picture claims comes out, then stray crumbs are dropped.
+    """
+    work = raw["patient"].size
+    hands_keyed = raw["hands"] if raw["hands"].size == work else raw["hands"].resize(work, Image.LANCZOS)
+    patient = key_alpha(raw["patient"], KEY_COLOURS["patient"])
+    hands = key_alpha(hands_keyed, KEY_COLOURS["hands"])
+    patient_solid, hands_solid = patient > 0.5, hands > 0.5
+
+    labels, count = ndimage.label(hands_solid)
+    ids = np.arange(1, count + 1)
+    if count:
+        also_patient = ndimage.mean(patient_solid, labels, ids)
+        share = ndimage.sum(hands_solid, labels, ids) / hands_solid.size
+        hands_solid = np.isin(labels, ids[(also_patient < 0.5) & (share >= 0.002)])
+
+    patient_solid = patient_solid & ~ndimage.binary_dilation(hands_solid, iterations=3)
+    patient_solid = big_pieces(patient_solid, 0.005)
+    # Multiply rather than replace, so the model's own soft edges survive where nothing was removed.
+    return {
+        "patient": patient * ndimage.binary_dilation(patient_solid, iterations=2) * ~ndimage.binary_dilation(hands_solid, iterations=3),
+        "hands": hands * ndimage.binary_dilation(hands_solid, iterations=2),
+    }
+
+
+def soften(alpha: np.ndarray, size: tuple[int, int]) -> Image.Image:
+    """Scale a cleaned mask up to the photo and give it a soft, slightly pulled-in edge."""
+    mask = Image.fromarray((np.clip(alpha, 0.0, 1.0) * 255).astype(np.uint8), "L").resize(size, Image.LANCZOS)
     mask = mask.filter(ImageFilter.MinFilter(3))  # pull the edge in a pixel so no key-colour fringe survives
     return mask.filter(ImageFilter.GaussianBlur(1.6))
+
+
+def patch_corner_mark(plate: Image.Image) -> Image.Image:
+    """
+    The free image models stamp a small sparkle in the bottom-right corner. The plate is the only
+    layer that uses the model's own pixels, so the mark would show on the page; fill that small box
+    from the blurred background around it.
+    """
+    w, h = plate.size
+    box = np.zeros((h, w), dtype=np.float32)
+    box[round(h * 0.885) : round(h * 0.975), round(w * 0.928) : round(w * 0.985)] = 1.0
+    arr = np.asarray(plate).astype(np.float32)
+    sigma = w * 0.02
+    known = ndimage.gaussian_filter(1.0 - box, sigma)
+    fill = np.stack([ndimage.gaussian_filter(arr[..., c] * (1.0 - box), sigma) for c in range(3)], axis=2)
+    fill /= np.maximum(known, 1e-3)[..., None]
+    blend = ndimage.gaussian_filter(ndimage.maximum_filter(box, size=round(w * 0.01)), w * 0.004)[..., None]
+    return Image.fromarray((arr * (1.0 - blend) + fill * blend).round().astype(np.uint8), "RGB")
 
 
 def alignment(keyed: Image.Image, mask: Image.Image, source: Image.Image) -> float:
@@ -190,6 +262,7 @@ def build(source: Image.Image, raw: dict[str, Image.Image]) -> None:
     size = source.size
     ok = True
     layers: dict[str, Image.Image] = {}
+    alphas = separate(raw)
 
     for name in ("patient", "hands"):
         keyed = raw[name]
@@ -197,7 +270,7 @@ def build(source: Image.Image, raw: dict[str, Image.Image]) -> None:
         if abs(ratio - 1) > 0.02:
             print(f"  ! {name}: the model changed the aspect ratio ({keyed.width}x{keyed.height}); expect misalignment")
             ok = False
-        mask = mask_from_key(keyed, KEY_COLOURS[name], size)
+        mask = soften(alphas[name], size)
         score = alignment(keyed, mask, source)
         coverage = float((np.asarray(mask) > 128).mean())
         flag = "" if score > 0.85 else "  <- low: inspect the preview, probably regenerate"
@@ -208,7 +281,7 @@ def build(source: Image.Image, raw: dict[str, Image.Image]) -> None:
         layer.save(OUT / f"{name}.webp", "WEBP", quality=88, method=6)
         layers[name] = layer
 
-    plate = raw["plate"].resize(size, Image.LANCZOS)
+    plate = patch_corner_mark(raw["plate"]).resize(size, Image.LANCZOS)
     plate.save(OUT / "plate.webp", "WEBP", quality=84, method=6)
 
     # Preview: the stack as the page draws it, beside the original, plus each layer over a checker.
