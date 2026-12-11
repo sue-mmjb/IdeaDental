@@ -32,9 +32,10 @@ export function heroMotion() {
       .from(inner("patient"), { xPercent: 2, autoAlpha: 0, duration: 1.1 }, 0.05)
       .from(inner("hands"), { xPercent: -3, autoAlpha: 0, duration: 1.1 }, 0.2);
 
-    // Depth on scroll: the far plane lags, the near plane leads. A few percent only, scrubbed to
-    // native scroll, so it reads as depth and never as the page moving by itself.
-    const drift: Record<string, number> = { plate: 5, patient: 1.5, hands: -3 };
+    // Depth on scroll: the far plane lags, the near plane leads, scrubbed to native scroll so it
+    // reads as depth and never as the page moving by itself. The planes overscan the hero by 6% a
+    // side (Hero.tsx); the hands must stay inside that, or their cut-off edge rises into view.
+    const drift: Record<string, number> = { plate: 9, patient: 2, hands: -4 };
     for (const [name, yPercent] of Object.entries(drift)) {
       gsap.to(inner(name), {
         yPercent,
@@ -65,7 +66,7 @@ export function heroMotion() {
  */
 export function heroPointerMotion() {
   const hero = document.querySelector<HTMLElement>("[data-hero]");
-  const planes = hero ? q("[data-hero-layer]", hero) : [];
+  const planes = hero ? q("[data-hero-layer], [data-hero-watermark][data-depth]", hero) : [];
   if (!hero || planes.length === 0) return () => {};
 
   const movers = planes.map((el) => ({
