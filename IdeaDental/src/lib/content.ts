@@ -128,17 +128,16 @@ export const officePhotos = {
  * The home hero's slideshow. Photo 1 is the hero itself (the smiling patient); these follow it,
  * fading in over it while the headline, text and buttons stay as they are. `position` is the
  * part of the photo kept in view when it is cropped: on a tall phone screen, then from tablet up.
- * The two clinic photos are 1400 and 1450 px wide: larger originals would look sharper on big
+ * The consultation room photo is 1450 px wide: a larger original would look sharper on big
  * screens.
  */
 export const heroSlides = {
   first: "A smiling patient at Idea Dental",
   more: [
-    { src: "/images/team-treatment.jpg", label: "The Idea Dental team at work", position: "object-[80%_30%] md:object-[50%_28%]" },
+    { src: "/images/about-office.jpg", label: "The consultation room", position: "object-[42%_50%] md:object-[50%_55%]" },
     // A stock photo from the old website (ideadentistry.com), not an Idea Dental patient: it is
     // never to be shown as a treatment result. Dr. Vu confirms the licence covers this site.
     { src: "/images/smile.jpg", label: "A healthy smile", position: "object-[74%_50%] md:object-[50%_42%]" },
-    { src: "/images/about-office.jpg", label: "The consultation room", position: "object-[42%_50%] md:object-[50%_55%]" },
   ],
 };
 
