@@ -2,18 +2,32 @@
  * The giant logo pressed into the foot of the page (see FooterMark.tsx).
  *
  * Everything is drawn from one file, the traced logo outline, used as a mask (--shape, set by the
- * component so the GitHub Pages sub-path is included). There are three effects, each a mask
- * around a shadow around a mask:
- *   fill    the logo shape, a faint white that lets the glow behind it show through
+ * component so the GitHub Pages sub-path is included). The pressed-in look is three effects, each
+ * a mask around a shadow around a mask:
+ *   fill    the logo shape, a faint tint that lets the glow behind it show through
  *   shade   the shadow the surface around the logo casts INTO it: only what lands inside the shape
  *   rim     the light catching the far edge: the shape's own shadow, only what lands outside it
+ *
+ * On top of that a light follows the pointer (--x and --y, set by the component):
+ *   beam    lights the logo itself, so it is cut to the logo shape
+ *   sheen   lights the surface around it and brightens the rim as it passes
+ * Both only ever move and fade, which the browser does without redrawing the logo.
  */
+.wrap {
+  container-type: inline-size; /* cqw below is a share of the mark's width, so it all scales together */
+  overflow: hidden;
+  /* The footer's own colour again. The sheen blends with what is behind it, and a container like
+     this one is blended on its own, so without a colour of its own there would be nothing behind. */
+  background: var(--color-night);
+}
 .mark {
   position: relative;
   width: 100%;
   aspect-ratio: 1428 / 528;
   pointer-events: none;
   user-select: none;
+  --x: 50cqw;
+  --y: 20cqw;
 }
 .mark div {
   position: absolute;
@@ -58,15 +72,60 @@
 .fill {
   background: linear-gradient(180deg, rgb(160 220 248 / 0.4), rgb(160 220 248 / 0.16));
 }
+/* The blur is what keeps these two edges smooth: a hard hairline shows every pixel step. */
 .shade {
-  filter: drop-shadow(0.22cqw 0.3cqw 0.16cqw rgb(0 16 26 / 0.9));
+  filter: drop-shadow(0.2cqw 0.28cqw 0.2cqw rgb(0 16 26 / 0.85));
 }
 .rim {
-  filter: drop-shadow(0.13cqw 0.17cqw 0.03cqw rgb(255 255 255 / 0.7));
+  filter: drop-shadow(0.1cqw 0.13cqw 0.08cqw rgb(255 255 255 / 0.62));
 }
 
-/* cqw above is a share of the mark's own width, so the bevel scales with the logo. */
-.wrap {
-  container-type: inline-size;
-  overflow: hidden;
+/* The light that follows the pointer. */
+.mark .beam,
+.mark .sheen {
+  inset: auto;
+  left: 0;
+  top: 0;
+  width: 44cqw;
+  height: 44cqw;
+  margin: -22cqw 0 0 -22cqw;
+  border-radius: 50%;
+  transform: translate3d(var(--x), var(--y), 0);
+  will-change: transform;
+}
+.beam {
+  background: radial-gradient(
+    closest-side,
+    rgb(214 242 255 / 0.62) 0,
+    rgb(150 220 250 / 0.34) 32%,
+    rgb(0 154 219 / 0.12) 66%,
+    transparent 100%
+  );
+}
+.sheen {
+  mix-blend-mode: overlay;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 255 255 / 0.5) 0,
+    rgb(255 255 255 / 0.24) 38%,
+    rgb(255 255 255 / 0.07) 70%,
+    transparent 100%
+  );
+}
+.light,
+.mark .sheen {
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+.lit .light,
+.lit .sheen {
+  opacity: 1;
+  transition-duration: 0.25s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .light,
+  .mark .sheen {
+    transition-duration: 0.01s;
+  }
 }
