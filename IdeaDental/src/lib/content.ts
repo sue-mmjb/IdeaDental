@@ -106,19 +106,20 @@ export const hero = {
 };
 
 /**
- * The home hero's slideshow. Photo 1 is the hero itself (the smiling patient); these follow it,
- * fading in over it while the headline, text and buttons stay as they are. `position` is the
- * part of the photo kept in view when it is cropped: on a tall phone screen, then from tablet up.
- * The consultation room photo is 1450 px wide: a larger original would look sharper on big
- * screens.
+ * The home hero's slideshow. Photo 1 is the smiling patient; these follow it, fading in over it
+ * while the headline, text and buttons stay as they are. `atPhone` and `at` are the part of the
+ * photo kept in view when it is cropped, up to tablet and from laptop. `motion` is how it drifts.
+ * The untouched originals are public/images/about-office.jpg and smile.jpg; the copies used here
+ * are sharpened (the room) or given a wider plain backdrop on the left (the smile), and graded to
+ * sit together. No person, tooth or piece of the clinic was redrawn.
  */
 export const heroSlides = {
   first: "A smiling patient at Idea Dental",
   more: [
-    { src: "/images/about-office.jpg", label: "The consultation room", position: "object-[42%_50%] md:object-[50%_55%]" },
+    { src: "/images/hero/room.webp", label: "The consultation room", atPhone: "46% 50%", at: "50% 42%", motion: "depth", tint: "bg-night/15" },
     // A stock photo from the old website (ideadentistry.com), not an Idea Dental patient: it is
     // never to be shown as a treatment result. Dr. Vu confirms the licence covers this site.
-    { src: "/images/smile.jpg", label: "A healthy smile", position: "object-[74%_50%] md:object-[50%_42%]" },
+    { src: "/images/hero/smile.webp", label: "A healthy smile", atPhone: "100% 50%", at: "40% 34%", motion: "pan", tint: "bg-linear-to-r from-night/60 via-night/45 via-45% to-night/0 to-70%" },
   ],
 };
 

@@ -6,8 +6,8 @@ import { ArrowUpRight } from "../icons";
 import SmileWave from "../SmileWave";
 
 /**
- * Service cards. Four photo tiles: on phones a two-by-two grid of equal tiles, from md the
- * uneven masonry of the design. The copy sits over a dark gradient at the foot of each tile.
+ * Service cards. Four tiles: on phones a two-by-two grid of equal tiles, from md two rows with
+ * the wide tile on the left. The copy sits over a dark gradient at the foot of each tile.
  *
  * The photos come from different places (a clinical close-up, a 3D render, a patient photo), so
  * every photo tile gets the same treatment to read as one set: SET_GRADE pulls their colour
@@ -20,7 +20,7 @@ const SET_GRADE = "saturate-[0.78] contrast-[1.05]";
 const SET_SCRIM =
   "bg-linear-to-t from-night/95 via-night/60 via-50% to-night/5 md:via-night/55 md:via-30% md:to-transparent md:to-68%";
 
-/** The question card: on phones a night tile like the others, from md ink on paper with the artwork in its own column. */
+/** The question card: on phones a night tile like the others, from md ink on paper with the artwork above the text. */
 function QuestionCard({ s, className = "" }: { s: ServiceCategory; className?: string }) {
   return (
     <Link
@@ -28,28 +28,28 @@ function QuestionCard({ s, className = "" }: { s: ServiceCategory; className?: s
       aria-label={`${s.label}: ${s.cta.label.toLowerCase()}`}
       data-reveal
       data-zoom-card
-      className={`group relative block aspect-[4/5] overflow-hidden rounded-card bg-linear-to-b from-brand/55 via-primary/70 via-45% to-night text-white md:flex md:aspect-auto md:flex-row-reverse md:items-center md:bg-white md:bg-none md:text-ink md:ring-1 md:ring-line ${className}`}
+      className={`group relative block aspect-[4/5] overflow-hidden rounded-card bg-linear-to-b from-brand/55 via-primary/70 via-45% to-night text-white md:flex md:aspect-auto md:flex-col md:bg-white md:bg-none md:text-ink md:ring-1 md:ring-line ${className}`}
     >
-      <div className="absolute left-1/2 top-[3%] w-[54%] -translate-x-1/2 drop-shadow-[0_18px_24px_rgba(0,30,45,0.35)] md:static md:flex md:w-[42%] md:shrink-0 md:translate-x-0 md:items-center md:justify-center md:px-8 md:drop-shadow-none">
+      <div className="absolute left-1/2 top-[3%] w-[54%] -translate-x-1/2 drop-shadow-[0_18px_24px_rgba(0,30,45,0.35)] md:static md:flex md:min-h-0 md:w-full md:flex-1 md:translate-x-0 md:items-center md:justify-center md:px-7 md:pt-7 md:drop-shadow-none">
         <Image
           data-zoom-img
           src={s.image}
           alt={s.alt}
           width={468}
           height={476}
-          sizes="(min-width: 768px) 28vw, 40vw"
-          className="h-auto w-full object-contain will-change-transform md:max-w-[260px]"
+          sizes="(min-width: 768px) 20vw, 40vw"
+          className="h-auto w-full object-contain md:h-full md:max-h-[220px] md:w-auto"
         />
       </div>
-      <div className="absolute inset-x-0 bottom-0 p-3 md:static md:flex-1 md:p-7">
+      <div className="absolute inset-x-0 bottom-0 p-3 md:static md:p-7 md:pt-4">
         <div className="max-w-[40ch]">
-          <h3 className="font-display text-[17px] font-semibold tracking-[-0.02em] md:text-[clamp(22px,2.4vw,38px)] md:tracking-[-0.03em]">
+          <h3 className="font-display text-[17px] font-semibold tracking-[-0.02em] md:text-[clamp(22px,1.9vw,30px)] md:tracking-[-0.03em]">
             {s.label}
           </h3>
           <p className="mt-1 line-clamp-2 text-[12px] leading-snug text-white/80 md:mt-2 md:line-clamp-none md:text-[14px] md:leading-relaxed md:text-muted">
             {s.description}
           </p>
-          <p className="mt-2 text-[12px] font-medium text-white md:mt-4 md:text-[14px] md:text-accent">
+          <p className="mt-2 text-[12px] font-medium text-white md:mt-6 md:pr-14 md:text-[14px] md:text-accent">
             {s.cta.label} <span aria-hidden>→</span>
           </p>
         </div>
@@ -79,7 +79,7 @@ function ServiceCard({ s, large, className = "" }: { s: ServiceCategory; large?:
         // The photo is cropped to fill the card, so it is drawn wider than the card itself: on a
         // phone a landscape photo in these tall cards is close to the full screen width.
         sizes={large ? "(min-width: 768px) 62vw, 100vw" : "(min-width: 768px) 55vw, 100vw"}
-        className={`object-cover will-change-transform ${SET_GRADE}`}
+        className={`object-cover ${SET_GRADE}`}
       />
       <div className={`absolute inset-0 ${SET_SCRIM}`} />
       <div className="pointer-events-none absolute inset-0 rounded-card ring-1 ring-inset ring-white/15" />
@@ -110,7 +110,7 @@ function ServiceCard({ s, large, className = "" }: { s: ServiceCategory; large?:
 export default function Services() {
   const [restorative, braces, cosmetic, faq] = services;
   return (
-    <section id="services" className="relative isolate bg-surface py-12 md:py-20">
+    <section id="services" className="relative isolate bg-surface py-10 md:py-20">
       <SmileWave />
       <div className="container-x">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-6">
@@ -123,23 +123,23 @@ export default function Services() {
               {about.underOneRoof}
             </p>
           </div>
-          <div data-reveal className="hidden md:mb-2 md:block">
+          <div data-reveal className="hidden shrink-0 whitespace-nowrap md:mb-2 md:block">
             <ArrowPill solid href="#contact" data-appointment>
               Request an Appointment
             </ArrowPill>
           </div>
         </div>
 
-        {/* Phones: two by two. Desktop: uneven masonry, two rows with the wide card alternating sides. */}
+        {/* Phones: two by two. From tablet up: two rows of a wide card and a narrow one, 65% to 35%. */}
         <div className="mt-6 grid gap-3 md:mt-12 md:gap-5">
           <div className="grid grid-cols-2 gap-3 md:h-[clamp(340px,30vw,460px)] md:grid-cols-[1.866fr_1fr] md:gap-5">
             {/* Dr. Vu, 2026-11-05: highlight braces, so they take the wide tile. */}
             <ServiceCard s={braces} large />
             <ServiceCard s={restorative} />
           </div>
-          <div className="grid grid-cols-2 gap-3 md:h-[clamp(340px,30vw,460px)] md:grid-cols-[1fr_1.866fr] md:gap-5">
-            <ServiceCard s={cosmetic} />
-            <ServiceCard s={faq} large />
+          <div className="grid grid-cols-2 gap-3 md:h-[clamp(340px,30vw,460px)] md:grid-cols-[1.866fr_1fr] md:gap-5">
+            <ServiceCard s={cosmetic} large />
+            <ServiceCard s={faq} />
           </div>
         </div>
       </div>

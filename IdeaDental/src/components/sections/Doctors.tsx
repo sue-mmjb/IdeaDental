@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { doctors, intros } from "@/lib/content";
-import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { gsap, useGSAP } from "@/lib/gsap";
 import { delay, distance, duration, ease } from "@/lib/motion-tokens";
 import { Eyebrow, Heading } from "../ui";
 import { Chevron } from "../icons";
@@ -20,16 +20,15 @@ function Doctor({ d }: { d: (typeof doctors)[number] }) {
     const [panel] = gsap.utils.toArray<HTMLElement>("[data-bio-panel]"); // scoped to this article
     const content = panel?.firstElementChild;
     if (!panel || !content) return;
-    const refresh = () => ScrollTrigger.refresh();
     if (next) {
-      gsap.to(panel, { height: "auto", duration: duration.expand, ease: ease.out, overwrite: true, onComplete: refresh });
+      gsap.to(panel, { height: "auto", duration: duration.expand, ease: ease.out, overwrite: true });
       gsap.fromTo(
         content,
         { autoAlpha: 0, y: distance.contentShift },
         { autoAlpha: 1, y: 0, duration: duration.expand, delay: delay.expandContent, ease: ease.out },
       );
     } else {
-      gsap.to(panel, { height: 0, duration: duration.collapse, ease: ease.in, overwrite: true, onComplete: refresh });
+      gsap.to(panel, { height: 0, duration: duration.collapse, ease: ease.in, overwrite: true });
       gsap.to(content, { autoAlpha: 0, y: -distance.contentShift, duration: duration.collapse, ease: ease.in });
     }
     gsap.to("[data-bio-icon]", { rotation: next ? 180 : 0, duration: duration.iconMorph, ease: ease.inOut });
@@ -101,7 +100,7 @@ function Doctor({ d }: { d: (typeof doctors)[number] }) {
         aria-expanded={open}
         aria-controls={`bio-${d.key}`}
         onClick={toggle}
-        className="mt-3 inline-flex items-center gap-2 text-[14px] font-medium text-ink transition-colors hover:text-primary md:mt-5 md:text-[15px]"
+        className="mt-1 inline-flex min-h-11 items-center gap-2 rounded-full text-[14px] font-medium text-ink transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:mt-3 md:text-[15px]"
       >
         {open ? "Show less" : "Read full bio"}
         <span data-bio-icon className="inline-block">
@@ -114,15 +113,15 @@ function Doctor({ d }: { d: (typeof doctors)[number] }) {
 
 export default function Doctors() {
   return (
-    <section id="doctors" className="bg-surface py-14 md:py-20">
+    <section id="doctors" className="bg-surface py-10 md:py-20">
       <div className="container-x">
-        <div className="grid gap-3 md:grid-cols-[0.37fr_0.63fr] md:gap-8">
+        <div>
           <Eyebrow data-reveal>Meet Our Doctors</Eyebrow>
-          <Heading data-reveal className="text-[clamp(28px,3.9vw,60px)]">
+          <Heading data-reveal className="mt-3 text-[clamp(28px,3.9vw,60px)] md:mt-5">
             The Doctors Behind
             <br className="hidden md:block" /> Your Care
           </Heading>
-          <p data-reveal className="max-w-[46ch] text-[14px] leading-relaxed text-muted md:mt-5 md:text-[15px]">
+          <p data-reveal className="mt-3 max-w-[46ch] text-[14px] leading-relaxed text-muted md:mt-5 md:text-[15px]">
             {intros.doctors}
           </p>
         </div>

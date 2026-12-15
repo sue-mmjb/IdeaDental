@@ -8,7 +8,7 @@ import PriceEstimator from "./PriceEstimator";
  */
 export default function Pricing() {
   return (
-    <section id="pricing" className="bg-paper pb-14 md:pb-20">
+    <section id="pricing" className="bg-paper pb-10 md:pb-20">
       <div className="container-x grid gap-6 md:grid-cols-[0.37fr_0.63fr] md:gap-8">
         <div data-reveal>
           <Eyebrow>Insurance &amp; Pricing</Eyebrow>

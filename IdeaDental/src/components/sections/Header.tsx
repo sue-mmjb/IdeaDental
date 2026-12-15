@@ -10,6 +10,10 @@ import { duration, ease } from "@/lib/motion-tokens";
 import { PrimaryButton } from "../ui";
 import { Menu, Phone } from "../icons";
 
+// The original logo file, not recompressed. Served as is, it skips the image loader, which is what
+// normally adds the GitHub Pages sub-path, so that is added here.
+const LOGO = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/images/logo.png`;
+
 /**
  * The page header sits inside the hero. Once it scrolls away a slim bar slides in at the top
  * of the viewport and stays there, so the menu, the phone number and the appointment button
@@ -101,10 +105,11 @@ export default function Header() {
         <Link href="/" aria-label="Idea Dental home" className="shrink-0">
           {/* Straight on the photo, larger, with a soft shadow so the blue letters and grey tooth lift off the scrim. */}
           <Image
-            src="/images/logo.png"
+            src={LOGO}
             alt="Idea Dental"
             width={476}
             height={176}
+            unoptimized
             className="h-14 w-auto drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)] md:h-16"
             preload
           />
@@ -139,7 +144,7 @@ export default function Header() {
             >
               <div className="container-x flex h-14 items-center justify-between gap-4 whitespace-nowrap">
                 <Link href="/" aria-label="Idea Dental home" className="shrink-0" tabIndex={stuck ? 0 : -1}>
-                  <Image src="/images/logo.png" alt="" width={476} height={176} className="h-8 w-auto" />
+                  <Image src={LOGO} alt="" width={476} height={176} unoptimized className="h-9 w-auto" />
                 </Link>
                 <nav aria-label="Primary, sticky" className="hidden items-center gap-3 text-[13px] text-ink/80 lg:flex xl:gap-6 xl:text-[14px]">
                   {nav.map((item) => (

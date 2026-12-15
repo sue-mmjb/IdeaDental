@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { faqs } from "@/lib/content";
-import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { gsap, useGSAP } from "@/lib/gsap";
 import { delay, distance, duration, ease } from "@/lib/motion-tokens";
 import { Eyebrow, Heading, raisePlus } from "../ui";
 import { Chevron } from "../icons";
@@ -44,17 +44,16 @@ export default function Faq({ compact = false, items: given, title, wave = false
       const wasOpen = idx === open;
       const expand = idx === next;
       // Page height changed: let the reveals re-measure.
-      const refresh = idx === i ? () => ScrollTrigger.refresh() : undefined;
 
       if (expand && !wasOpen) {
-        gsap.to(panel, { height: "auto", duration: duration.expand, ease: ease.out, overwrite: true, onComplete: refresh });
+        gsap.to(panel, { height: "auto", duration: duration.expand, ease: ease.out, overwrite: true });
         gsap.fromTo(
           content,
           { autoAlpha: 0, y: distance.contentShift },
           { autoAlpha: 1, y: 0, duration: duration.expand, delay: delay.expandContent, ease: ease.out, overwrite: true },
         );
       } else if (!expand && wasOpen) {
-        gsap.to(panel, { height: 0, duration: duration.collapse, ease: ease.in, overwrite: true, onComplete: refresh });
+        gsap.to(panel, { height: 0, duration: duration.collapse, ease: ease.in, overwrite: true });
         gsap.to(content, { autoAlpha: 0, y: -distance.contentShift, duration: duration.collapse, ease: ease.in, overwrite: true });
       }
       gsap.to(icons[idx], { rotation: expand ? 180 : 0, duration: duration.iconMorph, ease: ease.inOut, overwrite: true });
@@ -103,7 +102,7 @@ export default function Faq({ compact = false, items: given, title, wave = false
 
   if (!compact) {
     return (
-      <section id="faq" ref={root} className="relative isolate bg-paper py-14 md:py-20">
+      <section id="faq" ref={root} className="relative isolate bg-paper py-10 md:py-20">
         {wave && <SmileWave />}
         <div className="container-x">
           <div className="mx-auto max-w-[820px]">
@@ -120,9 +119,9 @@ export default function Faq({ compact = false, items: given, title, wave = false
   }
 
   return (
-    <section id="faq" ref={root} className="bg-paper py-14 md:py-20">
+    <section id="faq" ref={root} className="bg-paper py-10 md:py-20">
       <div className="container-x">
-        <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+        <div className="grid gap-5 md:grid-cols-2 md:items-end md:gap-10 lg:gap-14">
           <div data-reveal>
             <Eyebrow>FAQs</Eyebrow>
             <Heading className="mt-4">

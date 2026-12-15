@@ -45,7 +45,7 @@ export default function Testimonials() {
       ref={root}
       aria-roledescription="carousel"
       aria-label="Patient reviews"
-      className="bg-surface py-14 md:py-20"
+      className="bg-surface py-10 md:py-20"
     >
       <div className="container-x grid gap-8 md:grid-cols-[1fr_auto_1.15fr] md:gap-10 lg:gap-16">
         <div className="flex flex-col justify-between gap-6 md:gap-10">
@@ -54,11 +54,11 @@ export default function Testimonials() {
             <p className="mt-3 font-display text-[clamp(17px,1.9vw,28px)] font-medium leading-[1.3] tracking-[-0.02em] text-ink/75 md:max-w-[26ch]">
               See why Houston patients choose Idea Dental for affordable, compassionate dental care.
             </p>
-            <p data-reveal className="mt-4 flex items-baseline gap-3 md:mt-6">
+            <p className="mt-4 flex items-baseline gap-3 md:mt-6">
               <span className="font-display text-[28px] font-semibold tracking-[-0.02em] md:text-[34px]">
                 {reviewSummary.rating}
               </span>
-              <span aria-hidden className="text-[15px] tracking-[0.1em] text-primary">
+              <span aria-hidden className="text-[15px] tracking-[0.1em] text-accent">
                 ★★★★★
               </span>
               <span className="text-[14px] text-muted">{reviewSummary.count}</span>
@@ -73,7 +73,7 @@ export default function Testimonials() {
           </div>
         </div>
 
-        <Quote className="hidden h-16 w-20 text-[#B9BDD3] md:block" />
+        <Quote className="hidden h-16 w-20 text-primary/25 md:block" />
 
         <figure data-reveal>
           <div data-quote>
