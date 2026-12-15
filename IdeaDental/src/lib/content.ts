@@ -124,6 +124,20 @@ export const officePhotos = {
   ],
 };
 
+/**
+ * The home hero's slideshow. Photo 1 is the hero itself (the smiling patient); these follow it,
+ * fading in over it while the headline, text and buttons stay as they are. `position` is the
+ * part of the photo kept in view when it is cropped: on a tall phone screen, then from tablet up.
+ * These files are 1400 to 1450 px wide: larger originals would look sharper on big screens.
+ */
+export const heroSlides = {
+  first: "A smiling patient at Idea Dental",
+  more: [
+    { src: "/images/team-treatment.jpg", label: "The Idea Dental team at work", position: "object-[80%_30%] md:object-[50%_28%]" },
+    { src: "/images/about-office.jpg", label: "The consultation room", position: "object-[42%_50%] md:object-[50%_55%]" },
+  ],
+};
+
 export const about = {
   // The content file's About block, word for word.
   eyebrow: "Idea Dental · Houston",

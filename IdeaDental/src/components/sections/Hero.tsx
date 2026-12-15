@@ -1,10 +1,11 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import Image from "next/image";
-import { business, hero, reviewSummary } from "@/lib/content";
+import { business, hero, heroSlides, reviewSummary } from "@/lib/content";
 import { PrimaryButton } from "../ui";
 import { Phone } from "../icons";
 import Header from "./Header";
+import HeroSlideControls from "./HeroSlideControls";
 
 /*
  * Layered hero (Tim: "use Nano Banana to do layering"). scripts/hero-layers.py splits the hero
@@ -13,6 +14,10 @@ import Header from "./Header";
  * the patient so the lettering passes behind his head, and choreography.ts moves each plane a
  * little differently. Without the files the hero is the single photo, exactly as before.
  * Checked once at build time: the page is static.
+ *
+ * Slideshow: the hero above is photo 1. The photos in content.ts (heroSlides) are stacked over
+ * it, each invisible until HeroSlideControls marks it active, when it fades in. They sit above
+ * the planes and below the scrims, so the headline, text and buttons stay exactly as they are.
  */
 const HERO_ALT = "Smiling patient during a dental checkup at Idea Dental";
 const LAYERED = ["plate", "patient", "hands"].every((name) =>
@@ -48,6 +53,19 @@ export default function Hero() {
           <Image src="/images/hero.jpg" alt={HERO_ALT} fill preload sizes="100vw" className="object-cover object-[70%_40%]" />
         </div>
       )}
+      {heroSlides.more.map((slide, i) => (
+        <div
+          key={slide.src}
+          data-hero-slide={i + 1}
+          data-active="false"
+          aria-hidden
+          className="pointer-events-none absolute inset-0 -z-[15] scale-105 opacity-0 transition-[opacity,scale] duration-[1400ms,9000ms] ease-[ease,linear] data-[active=true]:scale-100 data-[active=true]:opacity-100 motion-reduce:scale-100 motion-reduce:duration-300"
+        >
+          <Image src={slide.src} alt="" fill sizes="100vw" fetchPriority="low" className={`object-cover ${slide.position}`} />
+          {/* These rooms are brighter than the hero photo, so each carries its own tint. */}
+          <div className="absolute inset-0 bg-night/45" />
+        </div>
+      ))}
       {/* Deep left/bottom scrim keeps the headline legible over a bright clinical photo. Layered, the
           room carries its own tint, so the scrim over the patient is lighter and he keeps his colour;
           from lg it runs from the headline's corner up to the right, leaving the lettering brighter. */}
@@ -97,12 +115,16 @@ export default function Hero() {
             <p data-hero-line className="mt-5 max-w-[46ch] text-[16px] leading-relaxed text-white/80">
               {hero.body}
             </p>
-            <p data-hero-line className="mt-4 flex items-center gap-2 text-[14px] text-white/85">
-              <span aria-hidden className="tracking-[0.1em] text-accent">★★★★★</span>
-              <span>
-                <strong className="font-semibold text-white">{reviewSummary.rating}</strong> · {reviewSummary.count}
-              </span>
-            </p>
+            {/* On a narrow phone the photo controls drop onto a line of their own under the rating. */}
+            <div data-hero-line className="mt-2 flex flex-wrap items-center justify-between gap-x-4">
+              <p className="flex items-center gap-2 whitespace-nowrap py-2 text-[14px] text-white/85">
+                <span aria-hidden className="tracking-[0.1em] text-accent">★★★★★</span>
+                <span>
+                  <strong className="font-semibold text-white">{reviewSummary.rating}</strong> · {reviewSummary.count}
+                </span>
+              </p>
+              <HeroSlideControls labels={[heroSlides.first, ...heroSlides.more.map((s) => s.label)]} />
+            </div>
           </div>
 
           {/* Floating pill — StayGo's search bar, reworked as the appointment entry point.
