@@ -1,0 +1,72 @@
+/*
+ * The giant logo pressed into the foot of the page (see FooterMark.tsx).
+ *
+ * Everything is drawn from one file, the traced logo outline, used as a mask (--shape, set by the
+ * component so the GitHub Pages sub-path is included). There are three effects, each a mask
+ * around a shadow around a mask:
+ *   fill    the logo shape, a faint white that lets the glow behind it show through
+ *   shade   the shadow the surface around the logo casts INTO it: only what lands inside the shape
+ *   rim     the light catching the far edge: the shape's own shadow, only what lands outside it
+ */
+.mark {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1428 / 528;
+  pointer-events: none;
+  user-select: none;
+}
+.mark div {
+  position: absolute;
+  inset: 0;
+}
+
+/* The logo shape, and everything but the logo shape. */
+.shape,
+.around {
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+.shape {
+  -webkit-mask-image: var(--shape);
+  mask-image: var(--shape);
+}
+.around {
+  -webkit-mask-image: var(--shape), linear-gradient(#000, #000);
+  mask-image: var(--shape), linear-gradient(#000, #000);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.solid {
+  background: #000;
+}
+
+/* A soft light in the logo blue behind the middle of the mark. */
+.mark .glow {
+  inset: -30% 0 -20%;
+  background: radial-gradient(
+    circle at 46% 62%,
+    rgb(0 154 219 / 0.75) 0,
+    rgb(0 154 219 / 0.42) 8%,
+    rgb(0 154 219 / 0.18) 19%,
+    rgb(0 154 219 / 0.06) 32%,
+    transparent 46%
+  );
+}
+
+.fill {
+  background: linear-gradient(180deg, rgb(160 220 248 / 0.4), rgb(160 220 248 / 0.16));
+}
+.shade {
+  filter: drop-shadow(0.22cqw 0.3cqw 0.16cqw rgb(0 16 26 / 0.9));
+}
+.rim {
+  filter: drop-shadow(0.13cqw 0.17cqw 0.03cqw rgb(255 255 255 / 0.7));
+}
+
+/* cqw above is a share of the mark's own width, so the bevel scales with the logo. */
+.wrap {
+  container-type: inline-size;
+  overflow: hidden;
+}
