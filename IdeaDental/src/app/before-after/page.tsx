@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import MotionProvider from "@/components/MotionProvider";
 import Header from "@/components/sections/Header";
 import Footer from "@/components/sections/Footer";
 import PageHeroPhoto from "@/components/PageHeroPhoto";
@@ -16,7 +15,7 @@ export const metadata: Metadata = {
 /** Every case on its own page, as a grid; the homepage links here instead of carrying the row. */
 export default function BeforeAfterPage() {
   return (
-    <MotionProvider>
+    <>
       <main>
         <div className="relative isolate overflow-hidden bg-night text-white">
           <PageHeroPhoto src="/images/team-treatment.jpg" position="50% 30%" />
@@ -58,6 +57,6 @@ export default function BeforeAfterPage() {
         </section>
       </main>
       <Footer />
-    </MotionProvider>
+    </>
   );
 }

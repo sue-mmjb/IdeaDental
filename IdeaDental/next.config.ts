@@ -15,6 +15,6 @@ const nextConfig: NextConfig =
         // No image-optimisation server on Pages: the loader just adds the sub-path to /images/... URLs.
         images: { loader: "custom", loaderFile: "./src/lib/image-loader.ts" },
       }
-    : {};
+    : { images: { formats: ["image/avif", "image/webp"] } };
 
 export default nextConfig;

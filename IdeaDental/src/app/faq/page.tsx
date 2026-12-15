@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import MotionProvider from "@/components/MotionProvider";
 import Header from "@/components/sections/Header";
 import Faq from "@/components/sections/Faq";
 import Footer from "@/components/sections/Footer";
@@ -15,7 +14,7 @@ export const metadata: Metadata = {
 /** Every question, on its own page, so the homepage only carries the handful most people ask. */
 export default function FaqPage() {
   return (
-    <MotionProvider>
+    <>
       <main>
         <div className="relative isolate overflow-hidden bg-night text-white">
           <PageHeroPhoto src="/images/gallery-waiting.jpg" position="50% 78%" />
@@ -34,6 +33,6 @@ export default function FaqPage() {
         <Faq wave />
       </main>
       <Footer />
-    </MotionProvider>
+    </>
   );
 }

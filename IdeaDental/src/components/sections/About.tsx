@@ -12,7 +12,7 @@ import s from "./about.module.css";
  */
 export default function About() {
   return (
-    <section id="about" className="relative isolate overflow-hidden bg-paper pb-[68vw] pt-14 md:flex md:min-h-[clamp(440px,40vw,600px)] md:items-center md:py-20">
+    <section id="about" className="relative isolate overflow-clip bg-paper pb-[68vw] pt-14 md:flex md:min-h-[clamp(440px,40vw,600px)] md:items-center md:py-20">
       <div aria-hidden className={s.backdrop}>
         <div className={s.photo}>
           <Image src="/images/treatment-area.jpg" alt="" fill sizes="(min-width: 1640px) 1080px, (min-width: 768px) 66vw, 100vw" className="object-cover object-[50%_60%] opacity-80" />
@@ -26,7 +26,7 @@ export default function About() {
             uncovered by one clip line on scroll. Without motion the ink layer shows in full.
           */}
           <h2 className="relative mt-4 max-w-[11ch] font-display text-[clamp(36px,4.3vw,66px)] font-semibold leading-[1.06] tracking-[-0.035em]">
-            <span className="text-soft">{about.intro}</span>
+            <span className="text-muted">{about.intro}</span>
             <span data-reveal-overlay aria-hidden className="absolute inset-0 text-ink">
               {about.intro}
             </span>

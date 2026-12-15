@@ -48,6 +48,3 @@ export const distance = {
   /** Content shift inside an expanding/collapsing item. */
   contentShift: 8,
 } as const;
-
-/** Infinite logo marquee speed (motion-system/ANALYSIS.md §B.1). */
-export const marqueePxPerSecond = 60;

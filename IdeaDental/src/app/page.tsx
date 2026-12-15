@@ -1,4 +1,3 @@
-import MotionProvider from "@/components/MotionProvider";
 import Hero from "@/components/sections/Hero";
 import About from "@/components/sections/About";
 import Services from "@/components/sections/Services";
@@ -12,7 +11,7 @@ import Footer from "@/components/sections/Footer";
 
 export default function Home() {
   return (
-    <MotionProvider>
+    <>
       <main>
         <Hero />
         <About />
@@ -25,6 +24,6 @@ export default function Home() {
         <Faq compact />
       </main>
       <Footer />
-    </MotionProvider>
+    </>
   );
 }

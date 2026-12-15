@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import MotionProvider from "@/components/MotionProvider";
 import Header from "@/components/sections/Header";
 import Faq from "@/components/sections/Faq";
 import Footer from "@/components/sections/Footer";
@@ -35,11 +34,11 @@ export default async function ServicePage({ params }: Props) {
   const cases = page.gallery.map((k) => results.find((r) => r.key === k)).filter((r) => r !== undefined);
 
   return (
-    <MotionProvider>
+    <>
       <main>
         {/* Hero: dark band with the page header, the promise and both CTAs */}
         <section className="relative isolate overflow-hidden bg-night text-white">
-          <Image src={page.image} alt="" fill sizes="100vw" className="-z-20 object-cover opacity-30" />
+          <Image src={page.image} alt="" fill preload sizes="100vw" className="-z-20 object-cover opacity-30" />
           <div className="absolute inset-0 -z-10 bg-linear-to-r from-night via-night/85 to-night/40" />
           <Header />
           <div className="container-x pb-14 pt-10 md:pb-20 md:pt-14">
@@ -60,7 +59,7 @@ export default async function ServicePage({ params }: Props) {
               </Link>
             </div>
             <p className="mt-6 flex items-center gap-2 text-[14px] text-white/80">
-              <span aria-hidden className="tracking-[0.1em] text-brand">★★★★★</span>
+              <span aria-hidden className="tracking-[0.1em] text-accent">★★★★★</span>
               <span>
                 <strong className="font-semibold text-white">{reviewSummary.rating}</strong> · {reviewSummary.count}
               </span>
@@ -69,7 +68,7 @@ export default async function ServicePage({ params }: Props) {
         </section>
 
         {/* Body */}
-        <section className="relative isolate bg-paper py-14 md:py-20">
+        <section className="relative isolate bg-paper py-10 md:py-20">
           <SmileWave />
           <div className="container-x grid gap-12 md:grid-cols-[minmax(0,1fr)_320px] md:gap-16">
             <div className="max-w-[66ch]">
@@ -186,6 +185,6 @@ export default async function ServicePage({ params }: Props) {
         </section>
       </main>
       <Footer />
-    </MotionProvider>
+    </>
   );
 }

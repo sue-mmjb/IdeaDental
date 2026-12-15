@@ -1,0 +1,193 @@
+/*
+ * The hero's photos (see Hero.tsx). Three slides are stacked; HeroSlideControls.tsx gives each a
+ * state. The new photo fades in on top of the old one, which stays fully in place underneath until
+ * the fade is over, so the picture never dips or flashes in between.
+ *
+ * Movement is kept to what is barely noticed: each photo drifts for as long as it is shown, and
+ * from laptop up the background lags the page by at most 28px. Only transform and opacity move.
+ * With "reduce motion" set, nothing moves and the photos change with a short fade.
+ */
+.stage {
+  position: absolute;
+  inset: 0;
+  z-index: -20;
+  isolation: isolate;
+  overflow: clip;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  background: var(--color-night);
+  opacity: 0;
+  visibility: hidden;
+}
+.slide[data-state="active"] {
+  z-index: 2;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 1100ms ease-in-out;
+}
+.slide[data-state="leaving"] {
+  z-index: 1;
+  opacity: 1;
+  visibility: visible;
+}
+/* The second and third photos are not downloaded until the page itself has finished loading. */
+.slide[data-ready="false"] .photo {
+  display: none;
+}
+
+/* Phones and tablets: the photo fills the top of the hero and dissolves into the navy the text
+   sits on, so the smile shows above the headline instead of behind it. */
+.plane {
+  position: absolute;
+  inset: 0 -1.5% auto;
+  height: 70%;
+  mask-image: linear-gradient(to bottom, #000 58%, transparent);
+}
+.drift {
+  position: absolute;
+  inset: 0;
+}
+.photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--at-phone, 50% 50%);
+}
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  .plane {
+    height: 82%;
+  }
+}
+@media (min-width: 64rem) {
+  .plane {
+    /* The 36px above is what the scroll lag uses up. */
+    inset: -36px -1.5% -12px;
+    height: auto;
+    mask-image: none;
+  }
+  .photo {
+    object-position: var(--at, 50% 50%);
+  }
+}
+
+/* Inside a plane, the hero's own box again: the plane is slightly larger than the hero from laptop
+   up and shorter below, and the lettering must sit in the same place on every slide. */
+.heroBox {
+  position: absolute;
+  inset: 0 1.4563% auto;
+  height: 142.86%;
+}
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  .heroBox {
+    height: 121.95%;
+  }
+}
+@media (min-width: 64rem) {
+  .heroBox {
+    inset: 36px 1.4563% 12px;
+    height: auto;
+  }
+}
+
+/* The lettering stands behind the person from laptop up: a mask in the shape of the face, cropped
+   exactly as the photo is. On smaller screens the face fills the frame, so it stays in front. */
+.behindFace {
+  position: absolute;
+  inset: 0;
+}
+@media (min-width: 64rem) {
+  .behindFace {
+    mask-image: url("./smile-face-mask.webp");
+    mask-size: cover;
+    mask-position: var(--at, 50% 50%);
+    mask-repeat: no-repeat;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .slide:is([data-state="active"], [data-state="leaving"]) .zoom {
+    animation: hero-zoom 10.2s linear both;
+  }
+  .slide:is([data-state="active"], [data-state="leaving"]) .pan {
+    animation: hero-pan 10.2s linear both;
+  }
+  /* Undoes the pan for the lettering, so only the photo and the mask move. */
+  .slide:is([data-state="active"], [data-state="leaving"]) .unpan {
+    animation: hero-unpan 10.2s linear both;
+  }
+  .slide:is([data-state="active"], [data-state="leaving"]) .depth {
+    animation: hero-depth 10.2s linear both;
+  }
+  [data-hero][data-still="true"] :is(.zoom, .pan, .unpan, .depth) {
+    animation-play-state: paused;
+  }
+
+  /* The headline block settles by a few pixels on arrival. It is readable from the first frame. */
+  .settle {
+    animation: hero-settle 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  @media (min-width: 64rem) and (hover: hover) {
+    @supports (animation-timeline: scroll()) {
+      .lag {
+        animation: hero-lag linear both;
+        animation-timeline: scroll(root block);
+        animation-range: 0 800px;
+      }
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slide[data-state="active"] {
+    transition-duration: 250ms;
+  }
+}
+
+@keyframes hero-zoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.04);
+  }
+}
+@keyframes hero-pan {
+  from {
+    transform: translate3d(-0.7%, 0, 0);
+  }
+  to {
+    transform: translate3d(0.7%, 0, 0);
+  }
+}
+@keyframes hero-unpan {
+  from {
+    transform: translate3d(0.7%, 0, 0);
+  }
+  to {
+    transform: translate3d(-0.7%, 0, 0);
+  }
+}
+@keyframes hero-depth {
+  from {
+    transform: translate3d(0, 0.6%, 0) scale(1.015);
+  }
+  to {
+    transform: translate3d(0, -0.6%, 0) scale(1.035);
+  }
+}
+@keyframes hero-settle {
+  from {
+    transform: translate3d(0, 14px, 0);
+  }
+}
+@keyframes hero-lag {
+  to {
+    transform: translate3d(0, var(--lag, 28px), 0);
+  }
+}

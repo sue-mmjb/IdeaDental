@@ -3,57 +3,133 @@
 import { useEffect, useRef, useState } from "react";
 
 /**
- * The hero slideshow's controls: one dot per photo and a pause / play button.
+ * The hero slideshow's controls: one dot per photo and a pause / play button. On a touch screen
+ * the hero can also be swiped sideways.
  *
- * The photos themselves are drawn by Hero.tsx. Photo 1 is the hero as it always was; the others
- * are full-size photos stacked over it (`data-hero-slide`), invisible until this component marks
- * one `data-active`, which fades it in. The headline, text and buttons never change.
+ * The photos are drawn by Hero.tsx. This component only gives each slide a state (active, leaving
+ * or idle); hero.module.css turns that into the fade and the slow movement. A photo is never shown
+ * before it has loaded, and a new choice made during a fade waits for that fade to finish, so the
+ * picture cannot jump. The headline, text and buttons never change.
  *
- * It moves on by itself every few seconds, and stops doing so when a visitor picks a photo or
- * presses pause, while the tab is in the background and once the hero has scrolled out of view.
+ * It moves on by itself every 9 seconds. It stops when a visitor picks or swipes to a photo or
+ * presses pause, and waits while the tab is in the background or the hero is out of view.
  * With "reduce motion" set it never moves on by itself.
  */
 
-const SECONDS = 7;
+const SECONDS = 9;
+const FADE = 1100;
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+const wait = (ms: number) => new Promise((done) => window.setTimeout(done, ms));
+const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** Let a slide download its photo, and resolve once it can be drawn (false if it cannot). */
+async function ready(slide: HTMLElement) {
+  slide.dataset.ready = "true";
+  const photo = slide.querySelector("img");
+  if (!photo) return false;
+  photo.loading = "eager";
+  await Promise.race([photo.decode().catch(() => {}), wait(6000)]);
+  return photo.complete && photo.naturalWidth > 0;
+}
 
 export default function HeroSlideControls({ labels }: { labels: string[] }) {
+  const count = labels.length;
   const root = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [inView, setInView] = useState(true);
+  const wanted = useRef(0); // what the visitor (or the timer) asked for last
+  const current = useRef(0); // what is on screen
+  const fading = useRef(false);
 
-  // Starts by itself only for visitors who have not asked for less motion.
+  // Once the page has loaded: fetch the other photos, then start moving on.
   useEffect(() => {
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const start = window.setTimeout(() => setPlaying(!calm), 0);
-    return () => window.clearTimeout(start);
+    let off = false;
+    const begin = async () => {
+      await wait(600);
+      const slides = root.current?.closest("[data-hero]")?.querySelectorAll<HTMLElement>("[data-hero-slide]") ?? [];
+      for (const slide of slides) if (!off) await ready(slide);
+      if (!off && !calm()) setPlaying(true);
+    };
+    if (document.readyState === "complete") begin();
+    else window.addEventListener("load", begin, { once: true });
+    return () => {
+      off = true;
+      window.removeEventListener("load", begin);
+    };
   }, []);
 
-  // Show the chosen photo: the extra photos are numbered from 1, the hero itself is 0.
   useEffect(() => {
+    wanted.current = shown;
     const hero = root.current?.closest("[data-hero]");
-    hero?.querySelectorAll<HTMLElement>("[data-hero-slide]").forEach((slide) => {
-      const active = Number(slide.dataset.heroSlide) === shown;
-      slide.dataset.active = String(active);
-    });
+    if (!hero || fading.current) return;
+    const slide = (i: number) => hero.querySelector<HTMLElement>(`[data-hero-slide="${i}"]`);
+    const run = async () => {
+      fading.current = true;
+      while (wanted.current !== current.current) {
+        const to = wanted.current;
+        const next = slide(to);
+        const old = slide(current.current);
+        if (!next || !old || !(await ready(next))) {
+          setShown(current.current);
+          break;
+        }
+        old.dataset.state = "leaving";
+        next.dataset.state = "active";
+        current.current = to;
+        await wait(calm() ? 260 : FADE + 60);
+        old.dataset.state = "idle";
+      }
+      fading.current = false;
+    };
+    run();
   }, [shown]);
 
   useEffect(() => {
-    const hero = root.current?.closest("[data-hero]");
+    const hero = root.current?.closest<HTMLElement>("[data-hero]");
     if (!hero) return;
-    const watch = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.25 });
+    const watch = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.2 });
     watch.observe(hero);
-    return () => watch.disconnect();
-  }, []);
+
+    // Sideways swipe. The browser keeps vertical scrolling (touch-action on the hero).
+    let x = 0;
+    let y = 0;
+    const down = (e: TouchEvent) => {
+      x = e.touches[0].clientX;
+      y = e.touches[0].clientY;
+    };
+    const up = (e: TouchEvent) => {
+      const dx = e.changedTouches[0].clientX - x;
+      const dy = e.changedTouches[0].clientY - y;
+      if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      setPlaying(false);
+      setShown((i) => (i + (dx < 0 ? 1 : count - 1)) % count);
+    };
+    hero.addEventListener("touchstart", down, { passive: true });
+    hero.addEventListener("touchend", up, { passive: true });
+    return () => {
+      watch.disconnect();
+      hero.removeEventListener("touchstart", down);
+      hero.removeEventListener("touchend", up);
+    };
+  }, [count]);
+
+  // Nothing moves behind a paused slideshow, or one nobody can see.
+  const still = !playing || !inView;
+  const started = useRef(false);
+  useEffect(() => {
+    if (playing) started.current = true;
+    const hero = root.current?.closest<HTMLElement>("[data-hero]");
+    if (hero && started.current) hero.dataset.still = String(still);
+  }, [playing, still]);
 
   useEffect(() => {
-    if (!playing || !inView) return;
+    if (still) return;
     const timer = window.setInterval(() => {
-      if (!document.hidden) setShown((i) => (i + 1) % labels.length);
+      if (!document.hidden) setShown((i) => (i + 1) % count);
     }, SECONDS * 1000);
     return () => window.clearInterval(timer);
-  }, [playing, inView, labels.length]);
+  }, [still, count]);
 
   return (
     <div ref={root} role="group" aria-label="Hero photos" className="-ml-[13px] flex shrink-0 items-center gap-1">
@@ -61,7 +137,7 @@ export default function HeroSlideControls({ labels }: { labels: string[] }) {
         <button
           key={label}
           type="button"
-          aria-label={`Photo ${i + 1} of ${labels.length}: ${label}`}
+          aria-label={`Photo ${i + 1} of ${count}: ${label}`}
           aria-current={i === shown ? "true" : undefined}
           onClick={() => {
             setShown(i);

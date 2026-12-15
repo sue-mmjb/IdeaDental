@@ -8,11 +8,11 @@ import WhyUsCards from "./WhyUsCards";
  */
 export default function WhyUs() {
   return (
-    <section id="why" className="overflow-x-clip bg-paper py-14 md:py-20">
+    <section id="why" className="overflow-x-clip bg-paper py-10 md:py-20">
       <div className="container-x">
         <div data-reveal>
           <Eyebrow>{whyUs.eyebrow}</Eyebrow>
-          <Heading className="mt-5">{whyUs.heading}</Heading>
+          <Heading className="mt-3 text-[clamp(28px,3.9vw,60px)] md:mt-5">{whyUs.heading}</Heading>
         </div>
         <WhyUsCards />
       </div>
