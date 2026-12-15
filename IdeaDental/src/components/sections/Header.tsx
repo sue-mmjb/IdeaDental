@@ -119,7 +119,7 @@ export default function Header() {
         <div className="flex items-center gap-3">
           {/* Wrapper owns visibility: the button's own inline-flex would otherwise beat `hidden`. */}
           <span className="hidden sm:block">
-            <PrimaryButton href="/#contact" className="px-6 py-2.5">
+            <PrimaryButton href="/#contact" data-appointment className="px-6 py-2.5">
               Request an Appointment
             </PrimaryButton>
           </span>
@@ -151,6 +151,7 @@ export default function Header() {
                 <div className="flex items-center gap-2">
                   <a
                     href={business.phoneHref}
+                    data-appointment="desktop"
                     tabIndex={stuck ? 0 : -1}
                     aria-label={`Call or text ${business.phone}`}
                     className="hidden items-center gap-2 px-3 text-[14px] text-ink/80 transition-colors hover:text-primary sm:inline-flex"
@@ -158,7 +159,7 @@ export default function Header() {
                     <Phone className="size-4" />
                     {business.phone}
                   </a>
-                  <PrimaryButton href="/#contact" tabIndex={stuck ? 0 : -1} className="px-4 py-2 text-[14px]">
+                  <PrimaryButton href="/#contact" data-appointment tabIndex={stuck ? 0 : -1} className="px-4 py-2 text-[14px]">
                     <span className="sm:hidden">Book</span>
                     <span className="hidden sm:inline">Request an Appointment</span>
                   </PrimaryButton>
@@ -167,7 +168,8 @@ export default function Header() {
               </div>
             </div>
 
-            {/* Phone-only bottom bar: Call and Book stay one thumb away down the whole page. */}
+            {/* Phone-only bottom bar: Call and Book stay one thumb away down the whole page. The left
+                button dials, so it says "Call"; texting is in the panel the right button opens. */}
             <div
               aria-hidden={!stuck}
               className={`fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-night/95 p-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur-md [transition:transform_.3s_cubic-bezier(.16,1,.3,1),visibility_.3s] lg:hidden ${
@@ -180,9 +182,9 @@ export default function Header() {
                   tabIndex={stuck ? 0 : -1}
                   className="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/40 px-3 py-3 text-[14px] font-medium text-white"
                 >
-                  <Phone className="size-4" /> Call or text
+                  <Phone className="size-4" /> Call
                 </a>
-                <PrimaryButton href="/#contact" tabIndex={stuck ? 0 : -1} className="flex-1 whitespace-nowrap px-3 py-3 text-[14px]">
+                <PrimaryButton href="/#contact" data-appointment tabIndex={stuck ? 0 : -1} className="flex-1 whitespace-nowrap px-3 py-3 text-[14px]">
                   Request appointment
                 </PrimaryButton>
               </div>
@@ -219,7 +221,7 @@ export default function Header() {
                 ))}
               </nav>
               <div data-menu-item className="mt-auto flex flex-col gap-3">
-                <PrimaryButton href="/#contact" onClick={() => setOpen(false)} className="py-4">
+                <PrimaryButton href="/#contact" data-appointment onClick={() => setOpen(false)} className="py-4">
                   Request an Appointment
                 </PrimaryButton>
                 <a href={business.phoneHref} className="inline-flex items-center justify-center gap-2 py-3 text-white/80">

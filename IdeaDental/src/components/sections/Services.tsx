@@ -120,7 +120,7 @@ export default function Services() {
             </p>
           </div>
           <div data-reveal className="hidden md:mb-2 md:block">
-            <ArrowPill solid href="#contact">
+            <ArrowPill solid href="#contact" data-appointment>
               Request an Appointment
             </ArrowPill>
           </div>

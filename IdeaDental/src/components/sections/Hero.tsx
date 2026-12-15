@@ -115,6 +115,7 @@ export default function Hero() {
           >
             <a
               href={business.phoneHref}
+              data-appointment="desktop"
               aria-label={`Call or text ${business.phone}`}
               className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap px-4 text-[15px] text-white/90 transition-colors hover:text-white"
             >
@@ -122,7 +123,7 @@ export default function Hero() {
               <span className="hidden sm:inline">Call or text {business.phone}</span>
               <span className="sm:hidden">Call</span>
             </a>
-            <PrimaryButton href="#contact" className="flex-1 whitespace-nowrap px-6 py-2.5 lg:flex-none">
+            <PrimaryButton href="#contact" data-appointment className="flex-1 whitespace-nowrap px-6 py-2.5 lg:flex-none">
               Request an Appointment
             </PrimaryButton>
           </div>

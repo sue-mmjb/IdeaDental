@@ -60,6 +60,7 @@ export default function Footer() {
             <div data-reveal className="mt-7 flex flex-wrap justify-center gap-3">
               <a
                 href={business.smsHref}
+                data-appointment="desktop"
                 data-hover-scale
                 className="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3.5 text-[15px] font-medium text-white transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
