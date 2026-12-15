@@ -1,0 +1,51 @@
+/*
+ * The photo behind the About text (see About.tsx).
+ *
+ * The fade is set on a layer as wide as the section, and measured from the photo's own size. The
+ * photo's edge therefore always falls where the fade is fully clear, and never shows as a line.
+ */
+.backdrop {
+  --photo-h: 82vw;
+
+  position: absolute;
+  inset: 0;
+  z-index: -10;
+  pointer-events: none;
+  /* Phone: the photo is at the bottom and fades out upwards, under the text. */
+  mask-image: linear-gradient(
+    to top,
+    transparent,
+    #000 calc(var(--photo-h) * 0.18),
+    #000 calc(var(--photo-h) * 0.45),
+    rgb(0 0 0 / 0.35) calc(var(--photo-h) * 0.74),
+    transparent calc(var(--photo-h) * 0.96)
+  );
+}
+.photo {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--photo-h);
+}
+
+@media (min-width: 48rem) {
+  /* Tablet and up: the photo is on the right and fades out towards the text, and at its foot. */
+  .backdrop {
+    --photo-w: min(66vw, 1080px);
+
+    mask-image:
+      linear-gradient(
+        to left,
+        #000 calc(var(--photo-w) * 0.28),
+        rgb(0 0 0 / 0.55) calc(var(--photo-w) * 0.58),
+        rgb(0 0 0 / 0.14) calc(var(--photo-w) * 0.8),
+        transparent calc(var(--photo-w) * 0.97)
+      ),
+      linear-gradient(to bottom, #000 78%, transparent);
+    mask-composite: intersect;
+  }
+  .photo {
+    inset: 0 0 0 auto;
+    width: var(--photo-w);
+    height: auto;
+  }
+}

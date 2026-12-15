@@ -106,25 +106,6 @@ export const hero = {
 };
 
 /**
- * Photos of the practice, shown in the About section (OfficePhotos.tsx). `width` and `height` are
- * each file's own size in pixels: the two lead photos sit side by side at one shared height, each
- * as wide as its shape needs, and an enlarged photo is never shown wider than its file.
- * The lead photo shows the team at work; Dr. Vu confirms who appears in it before it changes.
- */
-export const officePhotos = {
-  lead: [
-    { src: "/images/team-treatment.jpg", alt: "The Idea Dental team treating a patient", width: 1400, height: 965 },
-    { src: "/images/about-office.jpg", alt: "Consultation room at Idea Dental", width: 1450, height: 1085 },
-  ],
-  // 460 px wide originals: small in the row, and no wider than 460 px when enlarged.
-  small: [
-    { src: "/images/gallery-waiting.jpg", alt: "Waiting area at Idea Dental", width: 460, height: 365 },
-    { src: "/images/gallery-treatment.jpg", alt: "Treatment area at Idea Dental", width: 460, height: 365 },
-    { src: "/images/gallery-signage.jpg", alt: "Idea Dental sign above the office entrance", width: 460, height: 365 },
-  ],
-};
-
-/**
  * The home hero's slideshow. Photo 1 is the hero itself (the smiling patient); these follow it,
  * fading in over it while the headline, text and buttons stay as they are. `position` is the
  * part of the photo kept in view when it is cropped: on a tall phone screen, then from tablet up.
@@ -142,11 +123,12 @@ export const heroSlides = {
 };
 
 export const about = {
-  // The content file's About block, word for word.
   eyebrow: "Idea Dental · Houston",
   intro: "Care designed around you.",
+  // Shortened at Sue's request on 2026-12-16. It replaces the longer paragraph from the content
+  // file (kept in git history), so Dr. Vu still needs to approve this wording.
   philosophy:
-    "The team at Idea Dental approaches dentistry with a patient-first philosophy. The friendly staff creates a warm and welcoming environment that puts patients at ease from the moment they call to book their appointment until they leave the practice’s offices. Comprehensive dental care for you and your family, from routine checkups to restorative and cosmetic treatments. From everyday dentistry to advanced restorative care, our team helps you understand your options and move forward with confidence.",
+    "At Idea Dental, we make dental care comfortable, accessible and personal. From routine checkups to cosmetic and restorative treatments, our team helps you understand your options and feel confident about your smile.",
   underOneRoof:
     "One office for your whole family: general, preventive, restorative, braces and implant dentistry. We offer a full range of dental services, so all of your family’s needs are met under one roof.",
 };

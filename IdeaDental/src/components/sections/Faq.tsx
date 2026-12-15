@@ -145,7 +145,7 @@ export default function Faq({ compact = false, items: given, title, wave = false
                 data-hover-scale
                 className="group inline-flex items-center gap-4 rounded-full border border-ink/70 py-1 pl-6 pr-1 text-[15px] font-medium text-ink transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
-                See all {faqs.length} questions
+                See more questions
                 <span className="grid size-10 place-items-center rounded-full bg-primary text-white">
                   <Chevron dir="right" className="size-4" />
                 </span>

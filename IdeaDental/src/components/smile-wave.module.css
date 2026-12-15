@@ -1,13 +1,13 @@
 /*
  * The smile wave (see SmileWave.tsx).
  *
- * Colours: pale tints of the logo blue and a near white, chosen to sit on the two paper tones of
- * the page. They are only used here, so they live here and not in the site-wide palette.
+ * Colours: two powder blues from the logo's blue and a near white, chosen to stay visible on the
+ * two paper tones of the page without competing with the text over them.
  */
 .wave {
-  --wave-mist: #cfe6f1;
-  --wave-ice: #e2f1f8;
-  --wave-pearl: #fdfefe;
+  --wave-mist: #a9d6ea;
+  --wave-ice: #bfe1f0;
+  --wave-pearl: #fbfdfd;
 
   position: absolute;
   inset-inline: 0;
@@ -18,8 +18,8 @@
   overflow: hidden;
   pointer-events: none;
   /* The curves fade out towards the bottom, so there is never a line where they stop. */
-  -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent 96%);
-  mask-image: linear-gradient(to bottom, #000 30%, transparent 96%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 22%, transparent 96%);
+  mask-image: linear-gradient(to bottom, #000 22%, transparent 96%);
 }
 
 .layer {
@@ -28,6 +28,9 @@
   inset: -24px;
   width: calc(100% + 48px);
   height: calc(100% + 48px);
+  /* Feathers the curves; less on a phone, where they are smaller. Not clipped at the sides. */
+  overflow: visible;
+  filter: blur(clamp(8px, 1vw, 14px));
   will-change: transform;
 }
 
@@ -40,19 +43,13 @@
 .pearl {
   color: var(--wave-pearl);
 }
-.lit {
+.side {
   stop-color: currentColor;
-  stop-opacity: 0.54;
+  stop-opacity: 0.42;
 }
-.dim {
+.centre {
   stop-color: currentColor;
-  stop-opacity: 0.26;
-}
-.edge {
-  fill: none;
-  stroke: #fff;
-  stroke-opacity: 0.85;
-  stroke-width: 1.25;
+  stop-opacity: 0.7;
 }
 
 /* Barely there: a few pixels over half a minute, each surface at its own pace. */

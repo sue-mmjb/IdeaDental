@@ -81,6 +81,16 @@ export function Menu({ className = "size-5", open = false }: IconProps & { open?
 
 /* Why Us: one line icon per reason, 1.5px stroke, drawn to the same 24-grid as the rest. */
 
+export function PriceTag({ className = "size-5" }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
+      <path d="M3 11.3V5a2 2 0 0 1 2-2h6.3a2 2 0 0 1 1.4.6l7.7 7.7a2 2 0 0 1 0 2.8l-6.3 6.3a2 2 0 0 1-2.8 0L3.6 12.7a2 2 0 0 1-.6-1.4Z" />
+      <circle cx="7.75" cy="7.75" r="1.35" />
+      <path d="M10.5 15l4.5-4.5" />
+    </svg>
+  );
+}
+
 export function SpeechBubbles({ className = "size-5" }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
