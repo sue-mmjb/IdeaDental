@@ -48,7 +48,7 @@ export default async function ServicePage({ params }: Props) {
             </h1>
             <p className="mt-5 max-w-[56ch] text-[16px] leading-relaxed text-white/80">{page.lead}</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <PrimaryButton href="/#contact" className="px-7 py-3.5">
+              <PrimaryButton href="/#contact" data-appointment className="px-7 py-3.5">
                 Request an Appointment
               </PrimaryButton>
               <Link

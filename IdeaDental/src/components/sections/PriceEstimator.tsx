@@ -15,6 +15,9 @@ import { raisePlus } from "../ui";
  *
  * Wording stays inside what the client has approved: it is an estimate from the published list,
  * and "final pricing is confirmed after the dentist evaluates your teeth".
+ *
+ * A price published as a range keeps its range in the total: braces at "$2,500–$5,500+" read
+ * "$2,500 – $5,500+" in the estimate, not just the lower figure.
  */
 
 const MAX_QTY = 9;
@@ -22,12 +25,13 @@ const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visi
 const dollars = (n: number) => "$" + n.toLocaleString("en-US");
 
 /**
- * The lowest figure in a published price, and whether the price is open-ended
- * ("From $250", "$2,500–$5,500+"), in which case any total it is part of reads "From".
+ * The lowest and highest figure in a published price ("$2,500–$5,500+" has both, "$75" has one),
+ * and whether the price is open-ended ("From $250", "$5,500+").
  */
 function parsePrice(price: string) {
   const figures = [...price.matchAll(/\$([\d,]+)/g)].map((m) => Number(m[1].replace(/,/g, "")));
-  return { min: figures[0] ?? 0, open: figures.length > 1 || /from|\+/i.test(price) };
+  const min = figures[0] ?? 0;
+  return { min, max: figures.at(-1) ?? min, open: /from|\+/i.test(price) };
 }
 
 function Sign({ minus = false }: { minus?: boolean }) {
@@ -45,9 +49,11 @@ export default function PriceEstimator({ rows, smsHref }: { rows: PriceRow[]; sm
   const [copied, setCopied] = useState(false);
 
   const picked = rows.filter((r) => qty[r.item]);
-  const total = picked.reduce((sum, r) => sum + parsePrice(r.price).min * qty[r.item], 0);
+  const low = picked.reduce((sum, r) => sum + parsePrice(r.price).min * qty[r.item], 0);
+  const high = picked.reduce((sum, r) => sum + parsePrice(r.price).max * qty[r.item], 0);
   const open = picked.some((r) => parsePrice(r.price).open);
-  const totalText = (open ? "From " : "") + dollars(total);
+  // A range when any price is one; otherwise one figure, led by "From" when a price is open-ended.
+  const totalText = high > low ? `${dollars(low)} – ${dollars(high)}${open ? "+" : ""}` : (open ? "From " : "") + dollars(low);
   const list = picked.map((r) => (qty[r.item] > 1 ? `${qty[r.item]} × ${r.item}` : r.item)).join(", ");
   const message = `Hi Idea Dental, I'd like to request an appointment. I'm interested in: ${list}. Website estimate: ${totalText.toLowerCase()}.`;
 
@@ -170,7 +176,7 @@ export default function PriceEstimator({ rows, smsHref }: { rows: PriceRow[]; sm
             <div className="min-w-0">
               <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-muted">Your estimate</p>
               <p className="mt-1 font-display text-[clamp(26px,2.6vw,38px)] font-semibold leading-none tracking-[-0.03em] text-night">
-                {totalText}
+                {raisePlus(totalText)}
               </p>
               <p className="mt-2 text-[14px] leading-snug text-ink">{list}</p>
               <p className="mt-2 max-w-[52ch] text-[12px] leading-relaxed text-muted md:text-[13px]">

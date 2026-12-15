@@ -89,3 +89,8 @@ main > section[id] {
     display: none;
   }
 }
+
+/* The page behind the appointment panel stays put while the panel is open (AppointmentPanel.tsx). */
+html:has(dialog[data-appointment-panel][open]) {
+  overflow: hidden;
+}

@@ -27,7 +27,7 @@ export default function Technology() {
         </dl>
 
         <div data-reveal className="mt-7 flex flex-col items-center gap-2 md:mt-10 md:gap-3">
-          <ArrowPill solid href="#contact">
+          <ArrowPill solid href="#contact" data-appointment>
             Request an Appointment
           </ArrowPill>
           <p className="text-[13px] text-muted">Hablamos Español</p>

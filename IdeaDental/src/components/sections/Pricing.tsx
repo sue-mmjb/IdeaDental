@@ -23,7 +23,9 @@ export default function Pricing() {
             ))}
           </dl>
           <div className="mt-6 hidden md:mt-10 md:block">
-            <ArrowPill href="#contact">Text to Book</ArrowPill>
+            <ArrowPill href="#contact" data-appointment>
+              Text to Book
+            </ArrowPill>
           </div>
         </div>
 
