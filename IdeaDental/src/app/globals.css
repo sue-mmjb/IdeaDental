@@ -82,9 +82,7 @@ main > section[id] {
   }
 }
 
-/* The page behind the appointment panel or an enlarged photo stays put while it is open
-   (AppointmentPanel.tsx, ClinicGallery.tsx). */
-html:has(dialog[data-appointment-panel][open]),
-html:has(dialog[data-photo-viewer][open]) {
+/* The page behind the appointment panel stays put while it is open (AppointmentPanel.tsx). */
+html:has(dialog[data-appointment-panel][open]) {
   overflow: hidden;
 }

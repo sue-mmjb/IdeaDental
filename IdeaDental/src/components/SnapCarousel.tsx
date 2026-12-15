@@ -5,7 +5,7 @@ import { Chevron } from "./icons";
 
 /**
  * A row that is swiped sideways with the browser's own scroll snapping, plus the controls under
- * it. Used on phones by the Why Us cards and the clinic photos.
+ * it. Used on phones by the Why Us cards.
  *
  * `useSnapTrack` goes on the scrolling row. It reports which item is in view as the row moves
  * and can move the row to an item. Nothing here moves by itself, and a sideways swipe never gets
@@ -81,7 +81,7 @@ export function useSnapTrack<T extends HTMLElement>(onChange: (index: number) =>
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 const arrow = `grid size-11 place-items-center rounded-full border border-ink/20 bg-white text-ink transition-colors hover:border-primary hover:text-primary disabled:opacity-35 disabled:hover:border-ink/20 disabled:hover:text-ink ${focus}`;
 
-/** One dot per item and a previous / next pair. `name` says what one item is: "reason", "photo". */
+/** One dot per item and a previous / next pair. `name` says what one item is, such as "reason". */
 export function SnapControls({
   count,
   shown,

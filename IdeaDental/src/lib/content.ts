@@ -106,21 +106,6 @@ export const hero = {
 };
 
 /**
- * Photos of the practice, shown in the About section's gallery (ClinicGallery.tsx), in this order.
- * `width` and `height` are each file's own size in pixels: an enlarged photo is never shown wider
- * than its file. The last three are 460 px wide originals, so the gallery keeps its large photo
- * modest in size; larger originals would look sharper.
- * The first photo shows the team at work; Dr. Vu confirms who appears in it before it changes.
- */
-export const clinicPhotos = [
-  { src: "/images/team-treatment.jpg", alt: "The Idea Dental team treating a patient", width: 1400, height: 965 },
-  { src: "/images/about-office.jpg", alt: "Consultation room at Idea Dental", width: 1450, height: 1085 },
-  { src: "/images/gallery-waiting.jpg", alt: "Waiting area at Idea Dental", width: 460, height: 365 },
-  { src: "/images/gallery-treatment.jpg", alt: "Treatment area at Idea Dental", width: 460, height: 365 },
-  { src: "/images/gallery-signage.jpg", alt: "Idea Dental sign above the office entrance", width: 460, height: 365 },
-];
-
-/**
  * The home hero's slideshow. Photo 1 is the hero itself (the smiling patient); these follow it,
  * fading in over it while the headline, text and buttons stay as they are. `position` is the
  * part of the photo kept in view when it is cropped: on a tall phone screen, then from tablet up.
@@ -144,7 +129,6 @@ export const about = {
   // file (kept in git history), so Dr. Vu still needs to approve this wording.
   philosophy:
     "At Idea Dental, we make dental care comfortable, accessible and personal. From routine checkups to cosmetic and restorative treatments, our team helps you understand your options and feel confident about your smile.",
-  galleryButton: "View Our Clinic",
   underOneRoof:
     "One office for your whole family: general, preventive, restorative, braces and implant dentistry. We offer a full range of dental services, so all of your family’s needs are met under one roof.",
 };

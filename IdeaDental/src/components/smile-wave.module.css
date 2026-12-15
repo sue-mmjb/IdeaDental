@@ -1,15 +1,13 @@
 /*
  * The smile wave (see SmileWave.tsx).
  *
- * Colours: the logo blue at low opacity and a near white, chosen to stay visible on the two paper
- * tones of the page without competing with the text over them.
+ * Colours: two powder blues from the logo's blue and a near white, chosen to stay visible on the
+ * two paper tones of the page without competing with the text over them.
  */
 .wave {
-  /* The logo blue itself, kept quiet by the opacities below (about 10 to 22%). */
-  --wave-mist: #009adb;
-  --wave-ice: #4fb8e6;
-  --wave-pearl: #fdfefe;
-  --wave-edge: #007bb0;
+  --wave-mist: #a9d6ea;
+  --wave-ice: #bfe1f0;
+  --wave-pearl: #fbfdfd;
 
   position: absolute;
   inset-inline: 0;
@@ -20,8 +18,8 @@
   overflow: hidden;
   pointer-events: none;
   /* The curves fade out towards the bottom, so there is never a line where they stop. */
-  -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent 96%);
-  mask-image: linear-gradient(to bottom, #000 30%, transparent 96%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 22%, transparent 96%);
+  mask-image: linear-gradient(to bottom, #000 22%, transparent 96%);
 }
 
 .layer {
@@ -30,6 +28,9 @@
   inset: -24px;
   width: calc(100% + 48px);
   height: calc(100% + 48px);
+  /* Feathers the curves; less on a phone, where they are smaller. Not clipped at the sides. */
+  overflow: visible;
+  filter: blur(clamp(8px, 1vw, 14px));
   will-change: transform;
 }
 
@@ -42,27 +43,13 @@
 .pearl {
   color: var(--wave-pearl);
 }
-.lit {
+.side {
   stop-color: currentColor;
-  stop-opacity: 0.2;
+  stop-opacity: 0.42;
 }
-.dim {
+.centre {
   stop-color: currentColor;
-  stop-opacity: 0.09;
-}
-/* The white surface between the two blue ones stays brighter: it is the highlight. */
-.pearl .lit {
-  stop-opacity: 0.6;
-}
-.pearl .dim {
-  stop-opacity: 0.3;
-}
-/* Each curve's upper edge, drawn as a line in the darker brand blue. */
-.edge {
-  fill: none;
-  stroke: var(--wave-edge);
-  stroke-opacity: 0.22;
-  stroke-width: 2.5;
+  stop-opacity: 0.7;
 }
 
 /* Barely there: a few pixels over half a minute, each surface at its own pace. */

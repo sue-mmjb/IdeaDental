@@ -3,8 +3,8 @@ import s from "./smile-wave.module.css";
 
 /**
  * The "smile wave": a quiet background of wide curves shaped like a smile, so the flat paper
- * bands of the page get some depth without any new content or height. Three translucent
- * surfaces, one over the other, each with a lit upper edge.
+ * bands of the page get some depth without any new content or height. Three translucent washes
+ * of powder blue, one over the other, softly blurred so none of them has an edge.
  *
  * It hangs from the top of a section, fades out further down, sits behind the content and never
  * takes a click. The section needs `relative isolate`, so the wave stays above the section's
@@ -27,15 +27,14 @@ export default function SmileWave({ className = "" }: { className?: string }) {
       {SURFACES.map((layer, i) => (
         <svg key={i} viewBox="0 0 1440 800" preserveAspectRatio="xMidYMin slice" className={`${s.layer} ${layer.tone} ${layer.drift}`}>
           <defs>
-            {/* Lit from the left: each surface is a little stronger there. */}
+            {/* Fullest in the middle of the page, fading towards both sides. */}
             <linearGradient id={`${id}-${i}`} x1="0" x2="1" y1="0" y2="0">
-              <stop offset="0" className={s.lit} />
-              <stop offset="1" className={s.dim} />
+              <stop offset="0" className={s.side} />
+              <stop offset="0.5" className={s.centre} />
+              <stop offset="1" className={s.side} />
             </linearGradient>
           </defs>
           <path d={layer.d} fill={`url(#${id}-${i})`} />
-          {/* The same curve without its fill below: the lit upper edge. */}
-          <path d={layer.d.split("V")[0]} className={s.edge} vectorEffect="non-scaling-stroke" />
         </svg>
       ))}
     </div>
