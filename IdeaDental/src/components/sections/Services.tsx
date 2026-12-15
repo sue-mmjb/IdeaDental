@@ -3,6 +3,9 @@ import Link from "next/link";
 import { about, services, type ServiceCategory } from "@/lib/content";
 import { ArrowPill, Heading } from "../ui";
 import { ArrowUpRight } from "../icons";
+import SmilePreview from "../smile/SmilePreview";
+import { smileEnabled } from "../smile/provider";
+import depth from "../smile/depth.module.css";
 
 /**
  * Service cards. Four photo tiles: on phones a two-by-two grid of equal tiles, from md the
@@ -78,6 +81,7 @@ function ServiceCard({ s, large, className = "" }: { s: ServiceCategory; large?:
         sizes={large ? "(min-width: 768px) 62vw, 50vw" : "(min-width: 768px) 34vw, 50vw"}
         className={`object-cover will-change-transform ${SET_GRADE}`}
       />
+      <span aria-hidden className={depth.light} />
       <div className={`absolute inset-0 ${SET_SCRIM}`} />
       <div className="pointer-events-none absolute inset-0 rounded-card ring-1 ring-inset ring-white/15" />
       <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-3 md:p-7">
@@ -106,6 +110,9 @@ function ServiceCard({ s, large, className = "" }: { s: ServiceCategory; large?:
 
 export default function Services() {
   const [restorative, braces, cosmetic, faq] = services;
+  // The AI smile preview shows only when an image provider is configured (see smile/provider.ts).
+  // Decided while the page is built; with no key the button is not in the page at all.
+  const smile = smileEnabled();
   return (
     <section id="services" className="bg-surface py-12 md:py-20">
       <div className="container-x">
@@ -119,10 +126,20 @@ export default function Services() {
               {about.underOneRoof}
             </p>
           </div>
-          <div data-reveal className="hidden md:mb-2 md:block">
-            <ArrowPill solid href="#contact">
-              Request an Appointment
-            </ArrowPill>
+          {/* From md the launcher shares the appointment button's corner, so it adds no height. On
+              phones that corner is hidden, so the launcher takes one row of its own. */}
+          <div
+            data-reveal
+            className={`${smile ? "flex" : "hidden md:flex"} shrink-0 flex-wrap items-center gap-3 md:mb-2 md:flex-col md:items-end xl:flex-row xl:items-center`}
+          >
+            {smile && (
+              <SmilePreview className="inline-flex items-center rounded-full border border-ink/70 px-5 py-2.5 text-[15px] font-medium text-ink transition-colors hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" />
+            )}
+            <div className="hidden md:block">
+              <ArrowPill solid href="#contact">
+                Request an Appointment
+              </ArrowPill>
+            </div>
           </div>
         </div>
 

@@ -1,0 +1,35 @@
+/*
+ * A soft light that drifts across a service photo over twenty seconds, from the GPT-6.3 Astra
+ * prototype (2026-12-16). It sits above the photo and below the navy scrim and the copy, takes
+ * no clicks and adds no height. The prototype's own bottom gradient is left out: the tile's
+ * scrim already does that job.
+ */
+.light {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.light:before {
+  content: "";
+  position: absolute;
+  inset: -18%;
+  background:
+    radial-gradient(ellipse at 35% 30%, #dcf7ff55, transparent 48%),
+    radial-gradient(ellipse at 75% 65%, #007bb037, transparent 42%);
+  animation: drift 20s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  from {
+    transform: translate(-5%, -3%);
+  }
+  to {
+    transform: translate(6%, 4%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .light:before {
+    animation: none;
+  }
+}

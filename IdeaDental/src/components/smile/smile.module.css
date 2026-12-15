@@ -1,0 +1,273 @@
+/*
+ * Smile preview dialog. Prototype styles by GPT-6.3 Astra (2026-12-16), with the site's font
+ * variables in place of literal family names. Colours are the brand's navy, blue and red.
+ */
+.trigger,
+.modal {
+  font: 500 15px/1.45 var(--font-sans);
+  color: #00405c;
+}
+.trigger,
+.modal button,
+.modal input::file-selector-button {
+  border: 1px solid #007bb04d;
+  border-radius: 40px;
+  background: #fff;
+  padding: 0.58em 1em;
+  cursor: pointer;
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+.tag {
+  margin-left: 8px;
+  border-radius: 40px;
+  background: #007bb0;
+  color: #fff;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.trigger:hover,
+.modal button:enabled:hover {
+  background: #def4ff;
+  color: #00405c;
+}
+.stage:before {
+  content: "";
+  position: absolute;
+  inset: -18%;
+  background:
+    radial-gradient(ellipse at 35% 30%, #dcf7ff55, transparent 48%),
+    radial-gradient(ellipse at 75% 65%, #007bb037, transparent 42%);
+  animation: light 20s ease-in-out infinite alternate;
+}
+@keyframes light {
+  from {
+    transform: translate(-5%, -3%);
+  }
+  to {
+    transform: translate(6%, 4%);
+  }
+}
+.modal {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: #faf8f2;
+  width: min(960px, 96vw);
+  max-height: 96dvh;
+  box-shadow: 0 30px 100px #00283a44;
+  animation: enter 0.27s ease-out;
+  overscroll-behavior: contain;
+}
+.modal::backdrop {
+  background: #00293ed6;
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+.modal header,
+.modal label,
+.options {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.modal header {
+  padding: 14px 20px;
+  font-size: 13px;
+}
+.modal strong {
+  margin-right: auto;
+  letter-spacing: 0.08em;
+}
+.modal strong:before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: #de1809;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 0 18px 18px;
+  gap: 20px;
+}
+.stage {
+  --height: min(62dvh, 560px);
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 380px;
+  background: linear-gradient(145deg, #e1f2f5, #9fd0df);
+  border-radius: 18px;
+  overflow: hidden;
+}
+.art {
+  font: 600 22px var(--font-display);
+  position: relative;
+  text-align: center;
+}
+.art svg {
+  width: 200px;
+  margin: auto;
+  display: block;
+}
+.picture {
+  position: relative;
+  overflow: hidden;
+}
+.picture img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: opacity 0.45s;
+}
+.zoom {
+  animation: drift 4s ease-in-out both;
+}
+@keyframes drift {
+  to {
+    transform: scale(1.015);
+  }
+}
+.stage b {
+  position: absolute;
+  bottom: 10px;
+  left: 12px;
+  border-radius: 24px;
+  padding: 5px 12px;
+  background: #00405c;
+  color: white;
+  font-size: 13px;
+}
+.frame {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  aspect-ratio: 1;
+  border: 2px solid white;
+  box-shadow: 0 0 0 2000px #00293e66;
+}
+.frame:after {
+  content: "";
+  position: absolute;
+  inset: 31% 5%;
+  border: 1px dashed white;
+  border-radius: 100%;
+  box-shadow: 0 0 3px #00405c;
+}
+.modal section {
+  align-self: center;
+  min-width: 0;
+  padding: 12px;
+}
+.modal h2 {
+  font: 600 clamp(25px, 3vw, 36px)/1.1 var(--font-display);
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+.modal p,
+.modal label,
+.options {
+  margin: 12px 0;
+}
+.modal label {
+  font-size: 14px;
+  justify-content: space-between;
+}
+/* A tick-box sits right beside its sentence; the sliders keep label left, control right. */
+.modal label:has(input[type="checkbox"]) {
+  justify-content: flex-start;
+  align-items: flex-start;
+}
+.modal input {
+  accent-color: #007bb0;
+  max-width: 100%;
+}
+.modal input[type="checkbox"] {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.modal input[type="range"] {
+  width: 65%;
+}
+.modal :disabled {
+  opacity: 0.54;
+  cursor: not-allowed;
+}
+.note {
+  background: #e4f3f7;
+  border-radius: 10px;
+  padding: 10px;
+}
+.options {
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 13px;
+}
+.modal button[aria-pressed="true"],
+.modal .primary {
+  background: #00405c;
+  color: white;
+}
+.modal a {
+  display: inline-block;
+  margin-top: 14px;
+  text-decoration: underline;
+  color: #00658e;
+}
+.modal [role="status"]:not(p) {
+  color: #a01c14;
+}
+@media (max-width: 720px) {
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 0 12px 12px;
+  }
+  .stage {
+    --height: 27dvh;
+    min-height: var(--height);
+  }
+  .art svg {
+    width: 110px;
+  }
+  .modal section {
+    padding: 4px;
+    font-size: 14px;
+  }
+  .modal header {
+    font-size: 12px;
+    padding: 10px;
+  }
+  .modal button {
+    padding: 0.55em 0.75em;
+  }
+  .modal label,
+  .modal p {
+    margin: 8px 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .modal,
+  .stage:before,
+  .zoom,
+  .modal *,
+  .trigger {
+    animation: none;
+    transition: none;
+  }
+}
