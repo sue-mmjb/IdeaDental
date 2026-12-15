@@ -18,7 +18,7 @@ export default function FaqPage() {
     <MotionProvider>
       <main>
         <div className="relative isolate overflow-hidden bg-night text-white">
-          <PageHeroPhoto src="/images/about-office.jpg" position="50% 38%" />
+          <PageHeroPhoto src="/images/gallery-waiting.jpg" position="50% 78%" />
           <Header />
           <div className="container-x pb-12 pt-10 md:pb-16 md:pt-14">
             <p className="text-[15px] text-white/70">FAQs · {faqs.length} questions</p>
