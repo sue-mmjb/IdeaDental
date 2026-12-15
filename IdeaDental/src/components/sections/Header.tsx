@@ -97,7 +97,7 @@ export default function Header() {
 
   return (
     <header ref={bar} className="container-x relative pt-6 md:pt-8">
-      <div data-hero-nav className="flex items-center justify-between gap-6 border-b border-white/25 pb-5">
+      <div data-hero-nav className="flex items-center justify-between gap-6 whitespace-nowrap border-b border-white/25 pb-5">
         <Link href="/" aria-label="Idea Dental home" className="shrink-0">
           {/* Straight on the photo, larger, with a soft shadow so the blue letters and grey tooth lift off the scrim. */}
           <Image
@@ -109,7 +109,7 @@ export default function Header() {
             preload
           />
         </Link>
-        <nav aria-label="Primary" className="hidden items-center gap-7 text-[15px] text-white/90 lg:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-4 text-[14px] text-white/90 lg:flex xl:gap-7 xl:text-[15px]">
           {nav.map((item) => (
             <Link key={item.href} href={item.href} className="transition-colors hover:text-white">
               {item.label}
@@ -119,7 +119,7 @@ export default function Header() {
         <div className="flex items-center gap-3">
           {/* Wrapper owns visibility: the button's own inline-flex would otherwise beat `hidden`. */}
           <span className="hidden sm:block">
-            <PrimaryButton href="/#contact" data-appointment className="px-6 py-2.5">
+            <PrimaryButton href="/#contact" data-appointment className="px-6 py-2.5 lg:max-xl:px-4 lg:max-xl:text-[14px]">
               Request an Appointment
             </PrimaryButton>
           </span>
@@ -137,11 +137,11 @@ export default function Header() {
                 stuck ? "translate-y-0" : "invisible -translate-y-full"
               }`}
             >
-              <div className="container-x flex h-14 items-center justify-between gap-4">
+              <div className="container-x flex h-14 items-center justify-between gap-4 whitespace-nowrap">
                 <Link href="/" aria-label="Idea Dental home" className="shrink-0" tabIndex={stuck ? 0 : -1}>
                   <Image src="/images/logo.png" alt="" width={476} height={176} className="h-8 w-auto" />
                 </Link>
-                <nav aria-label="Primary, sticky" className="hidden items-center gap-6 text-[14px] text-ink/80 lg:flex">
+                <nav aria-label="Primary, sticky" className="hidden items-center gap-3 text-[13px] text-ink/80 lg:flex xl:gap-6 xl:text-[14px]">
                   {nav.map((item) => (
                     <Link key={item.href} href={item.href} tabIndex={stuck ? 0 : -1} className="transition-colors hover:text-primary">
                       {item.label}
@@ -154,12 +154,12 @@ export default function Header() {
                     data-appointment="desktop"
                     tabIndex={stuck ? 0 : -1}
                     aria-label={`Call or text ${business.phone}`}
-                    className="hidden items-center gap-2 px-3 text-[14px] text-ink/80 transition-colors hover:text-primary sm:inline-flex"
+                    className="hidden items-center gap-2 px-3 text-[14px] text-ink/80 transition-colors hover:text-primary sm:inline-flex lg:max-xl:px-1 lg:max-xl:text-[13px]"
                   >
                     <Phone className="size-4" />
                     {business.phone}
                   </a>
-                  <PrimaryButton href="/#contact" data-appointment tabIndex={stuck ? 0 : -1} className="px-4 py-2 text-[14px]">
+                  <PrimaryButton href="/#contact" data-appointment tabIndex={stuck ? 0 : -1} className="px-4 py-2 text-[14px] lg:max-xl:px-3.5 lg:max-xl:text-[13px]">
                     <span className="sm:hidden">Book</span>
                     <span className="hidden sm:inline">Request an Appointment</span>
                   </PrimaryButton>

@@ -38,19 +38,11 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Body copy wraps evenly with hyphenation. From md the measure is wide enough to justify without
-   word gaps; on phones it stays left so short lines don't stretch. Headings, labels and centred
-   lines keep their own alignment: Tailwind's text-* utilities override this base rule. */
+/* Body copy is left-aligned at every width and never split mid-word: justified lines left
+   uneven gaps between words. `pretty` keeps a last line from ending on one stray word. */
 @layer base {
   p {
     text-wrap: pretty;
-    -webkit-hyphens: auto;
-    hyphens: auto;
-  }
-  @media (min-width: 48rem) {
-    p {
-      text-align: justify;
-    }
   }
 }
 
@@ -91,7 +83,7 @@ main > section[id] {
 }
 
 /* The page behind the appointment panel or an enlarged photo stays put while it is open
-   (AppointmentPanel.tsx, OfficePhotos.tsx). */
+   (AppointmentPanel.tsx, ClinicGallery.tsx). */
 html:has(dialog[data-appointment-panel][open]),
 html:has(dialog[data-photo-viewer][open]) {
   overflow: hidden;

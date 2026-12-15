@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { business, hours, nav } from "@/lib/content";
 import FooterMark from "./FooterMark";
@@ -114,19 +113,25 @@ export default function Footer() {
           one screen; from md the four columns of the design. */}
       <footer className="bg-night text-white">
         <div className="container-x pt-8 md:pt-16">
-          <div className="grid grid-cols-2 gap-x-6 gap-y-6 md:grid-cols-[1.3fr_1fr_1fr_1.4fr] md:gap-8">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-7 md:grid-cols-[1.5fr_1fr_1fr_1.3fr] md:gap-10">
             <div className="col-span-2 md:col-span-1">
-              <Link href="/" aria-label={`${business.name} home`} className="inline-block">
-                <Image src="/images/logo-wordmark-white.png" alt={business.name} width={1428} height={528} sizes="160px" className="h-auto w-[128px] md:w-[160px]" />
+              {/* The name set in type, not the logo image: the logo itself stays in the top menu. */}
+              <Link
+                href="/"
+                aria-label={`${business.name} home`}
+                className="inline-block font-display text-[28px] font-bold leading-none tracking-[-0.03em] text-white md:text-[34px]"
+              >
+                {business.name}
               </Link>
-              <p className="mt-3 text-[13px] leading-relaxed text-white/70 md:mt-4 md:max-w-[30ch] md:text-[14px]">
-                Family and cosmetic dentistry in north Houston, in English and Spanish. Care provided by Dr. Stephanie Vu, DDS.
+              <p className="mt-3 max-w-[36ch] text-[15px] leading-relaxed text-white/85 md:mt-4 md:text-[16px]">
+                Idea Dental is a family and cosmetic dental practice in North Houston, providing personalized care in English and Spanish.
               </p>
+              <p className="mt-2 text-[14px] leading-relaxed text-white/70 md:text-[15px]">Care provided by Dr. Stephanie Vu, DDS.</p>
             </div>
 
             <div>
-              <h3 className="text-[11px] uppercase tracking-[0.14em] text-white/60 md:text-[12px]">Visit</h3>
-              <address className="mt-2 text-[13px] not-italic leading-relaxed text-white/85 md:mt-3 md:text-[14px]">
+              <h3 className="text-[12px] font-medium uppercase tracking-[0.14em] text-white/60 md:text-[13px]">Visit</h3>
+              <address className="mt-2 text-[14px] not-italic leading-relaxed text-white/85 md:mt-3 md:text-[15px]">
                 <a
                   href={business.mapsUrl}
                   target="_blank"
@@ -144,11 +149,11 @@ export default function Footer() {
             </div>
 
             <div>
-              <h3 className="text-[11px] uppercase tracking-[0.14em] text-white/60 md:text-[12px]">Explore</h3>
-              <ul className="mt-2 space-y-1 text-[13px] text-white/85 md:mt-3 md:space-y-2 md:text-[14px]">
+              <h3 className="text-[12px] font-medium uppercase tracking-[0.14em] text-white/60 md:text-[13px]">Explore</h3>
+              <ul className="mt-1 text-[14px] text-white/85 md:mt-2 md:text-[15px]">
                 {nav.map((item) => (
                   <li key={item.href}>
-                    <Link href={item.href} className="transition-colors hover:text-white">
+                    <Link href={item.href} className="inline-block py-1.5 transition-colors hover:text-white md:py-1">
                       {item.label}
                     </Link>
                   </li>
@@ -157,11 +162,11 @@ export default function Footer() {
             </div>
 
             <div className="col-span-2 md:col-span-1">
-              <h3 className="text-[11px] uppercase tracking-[0.14em] text-white/60 md:text-[12px]">Services</h3>
-              <ul className="mt-2 grid grid-cols-2 gap-x-6 gap-y-1 text-[13px] text-white/85 md:mt-3 md:grid-cols-1 md:gap-y-2 md:text-[14px]">
+              <h3 className="text-[12px] font-medium uppercase tracking-[0.14em] text-white/60 md:text-[13px]">Services</h3>
+              <ul className="mt-1 grid grid-cols-2 gap-x-6 text-[14px] text-white/85 md:mt-2 md:grid-cols-1 md:text-[15px]">
                 {serviceList.map((item) => (
                   <li key={item.label}>
-                    <Link href={item.href} className="transition-colors hover:text-white">
+                    <Link href={item.href} className="inline-block py-1.5 transition-colors hover:text-white md:py-1">
                       {item.label}
                     </Link>
                   </li>

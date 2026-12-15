@@ -1,13 +1,15 @@
 /*
  * The smile wave (see SmileWave.tsx).
  *
- * Colours: pale tints of the logo blue and a near white, chosen to sit on the two paper tones of
- * the page. They are only used here, so they live here and not in the site-wide palette.
+ * Colours: the logo blue at low opacity and a near white, chosen to stay visible on the two paper
+ * tones of the page without competing with the text over them.
  */
 .wave {
-  --wave-mist: #cfe6f1;
-  --wave-ice: #e2f1f8;
+  /* The logo blue itself, kept quiet by the opacities below (about 10 to 22%). */
+  --wave-mist: #009adb;
+  --wave-ice: #4fb8e6;
   --wave-pearl: #fdfefe;
+  --wave-edge: #007bb0;
 
   position: absolute;
   inset-inline: 0;
@@ -42,17 +44,25 @@
 }
 .lit {
   stop-color: currentColor;
-  stop-opacity: 0.54;
+  stop-opacity: 0.2;
 }
 .dim {
   stop-color: currentColor;
-  stop-opacity: 0.26;
+  stop-opacity: 0.09;
 }
+/* The white surface between the two blue ones stays brighter: it is the highlight. */
+.pearl .lit {
+  stop-opacity: 0.6;
+}
+.pearl .dim {
+  stop-opacity: 0.3;
+}
+/* Each curve's upper edge, drawn as a line in the darker brand blue. */
 .edge {
   fill: none;
-  stroke: #fff;
-  stroke-opacity: 0.85;
-  stroke-width: 1.25;
+  stroke: var(--wave-edge);
+  stroke-opacity: 0.22;
+  stroke-width: 2.5;
 }
 
 /* Barely there: a few pixels over half a minute, each surface at its own pace. */
