@@ -29,7 +29,7 @@ export default function FaqPage() {
             </p>
           </div>
         </div>
-        <Faq />
+        <Faq wave />
       </main>
       <Footer />
     </MotionProvider>

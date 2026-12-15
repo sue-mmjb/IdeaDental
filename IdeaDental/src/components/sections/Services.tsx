@@ -3,6 +3,7 @@ import Link from "next/link";
 import { about, services, type ServiceCategory } from "@/lib/content";
 import { ArrowPill, Heading } from "../ui";
 import { ArrowUpRight } from "../icons";
+import SmileWave from "../SmileWave";
 
 /**
  * Service cards. Four photo tiles: on phones a two-by-two grid of equal tiles, from md the
@@ -107,7 +108,8 @@ function ServiceCard({ s, large, className = "" }: { s: ServiceCategory; large?:
 export default function Services() {
   const [restorative, braces, cosmetic, faq] = services;
   return (
-    <section id="services" className="bg-surface py-12 md:py-20">
+    <section id="services" className="relative isolate bg-surface py-12 md:py-20">
+      <SmileWave />
       <div className="container-x">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-6">
           <div>
