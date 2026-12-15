@@ -105,6 +105,24 @@ export const hero = {
   body: "From cleanings to implants and braces, Idea Dental gives Houston families honest, affordable care in English and Spanish.",
 };
 
+/**
+ * Photos of the practice, shown in the About section. `ratio` is the file's width over its height:
+ * the two lead photos sit side by side at one shared height, each as wide as its shape needs.
+ * The lead photo shows the team at work; Dr. Vu confirms who appears in it before it changes.
+ */
+export const officePhotos = {
+  lead: [
+    { src: "/images/team-treatment.jpg", alt: "The Idea Dental team treating a patient", ratio: 1400 / 965 },
+    { src: "/images/about-office.jpg", alt: "Consultation room at Idea Dental", ratio: 1450 / 1085 },
+  ],
+  // 460 px wide originals: only ever shown small.
+  small: [
+    { src: "/images/gallery-waiting.jpg", alt: "Waiting area at Idea Dental" },
+    { src: "/images/gallery-treatment.jpg", alt: "Treatment area at Idea Dental" },
+    { src: "/images/gallery-signage.jpg", alt: "Idea Dental sign above the office entrance" },
+  ],
+};
+
 export const about = {
   // The content file's About block, word for word.
   eyebrow: "Idea Dental · Houston",
