@@ -1,11 +1,10 @@
-import Image from "next/image";
-import { about, officePhotos } from "@/lib/content";
+import { about } from "@/lib/content";
 import { Eyebrow } from "../ui";
+import OfficePhotos from "./OfficePhotos";
 
 /**
  * About: the statement and the philosophy paragraph on the left, photos of the practice on the
- * right. The photos are two rows that end flush on both sides: the team at work beside the
- * consultation room, then three smaller views of the office.
+ * right (OfficePhotos.tsx).
  */
 export default function About() {
   return (
@@ -28,27 +27,7 @@ export default function About() {
           </p>
         </div>
 
-        <div data-reveal className="grid gap-2.5 md:gap-3">
-          <div className="flex gap-2.5 md:gap-3">
-            {officePhotos.lead.map((photo) => (
-              // Width in proportion to the photo's own shape, so both come out the same height.
-              <div
-                key={photo.src}
-                className="relative min-w-0 overflow-hidden rounded-[14px] bg-surface md:rounded-card"
-                style={{ flex: `${photo.ratio} 1 0%`, aspectRatio: photo.ratio }}
-              >
-                <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 1024px) 30vw, 50vw" className="object-cover" />
-              </div>
-            ))}
-          </div>
-          <div className="grid grid-cols-3 gap-2.5 md:gap-3">
-            {officePhotos.small.map((photo) => (
-              <div key={photo.src} className="relative aspect-[460/365] overflow-hidden rounded-[14px] bg-surface md:rounded-card">
-                <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 1024px) 19vw, 33vw" className="object-cover" />
-              </div>
-            ))}
-          </div>
-        </div>
+        <OfficePhotos />
       </div>
     </section>
   );

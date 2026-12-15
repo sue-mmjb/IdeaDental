@@ -3,6 +3,7 @@ import Image from "next/image";
 import MotionProvider from "@/components/MotionProvider";
 import Header from "@/components/sections/Header";
 import Footer from "@/components/sections/Footer";
+import PageHeroPhoto from "@/components/PageHeroPhoto";
 import SmileWave from "@/components/SmileWave";
 import { intros, results } from "@/lib/content";
 
@@ -17,7 +18,8 @@ export default function BeforeAfterPage() {
   return (
     <MotionProvider>
       <main>
-        <div className="bg-night text-white">
+        <div className="relative isolate overflow-hidden bg-night text-white">
+          <PageHeroPhoto src="/images/team-treatment.jpg" position="50% 30%" />
           <Header />
           <div className="container-x pb-12 pt-10 md:pb-16 md:pt-14">
             <p className="text-[15px] text-white/70">Patient results · {results.length} cases</p>

@@ -84,7 +84,9 @@ export default function FooterMark({ className = "" }: { className?: string }) {
             <div className={`${s.shape} ${s.solid}`} />
           </div>
         </div>
-        <div className={s.sheen} />
+        <div className={s.surface}>
+          <div className={s.sheen} />
+        </div>
       </div>
     </div>
   );

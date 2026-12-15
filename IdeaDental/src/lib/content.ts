@@ -106,20 +106,38 @@ export const hero = {
 };
 
 /**
- * Photos of the practice, shown in the About section. `ratio` is the file's width over its height:
- * the two lead photos sit side by side at one shared height, each as wide as its shape needs.
+ * Photos of the practice, shown in the About section (OfficePhotos.tsx). `width` and `height` are
+ * each file's own size in pixels: the two lead photos sit side by side at one shared height, each
+ * as wide as its shape needs, and an enlarged photo is never shown wider than its file.
  * The lead photo shows the team at work; Dr. Vu confirms who appears in it before it changes.
  */
 export const officePhotos = {
   lead: [
-    { src: "/images/team-treatment.jpg", alt: "The Idea Dental team treating a patient", ratio: 1400 / 965 },
-    { src: "/images/about-office.jpg", alt: "Consultation room at Idea Dental", ratio: 1450 / 1085 },
+    { src: "/images/team-treatment.jpg", alt: "The Idea Dental team treating a patient", width: 1400, height: 965 },
+    { src: "/images/about-office.jpg", alt: "Consultation room at Idea Dental", width: 1450, height: 1085 },
   ],
-  // 460 px wide originals: only ever shown small.
+  // 460 px wide originals: small in the row, and no wider than 460 px when enlarged.
   small: [
-    { src: "/images/gallery-waiting.jpg", alt: "Waiting area at Idea Dental" },
-    { src: "/images/gallery-treatment.jpg", alt: "Treatment area at Idea Dental" },
-    { src: "/images/gallery-signage.jpg", alt: "Idea Dental sign above the office entrance" },
+    { src: "/images/gallery-waiting.jpg", alt: "Waiting area at Idea Dental", width: 460, height: 365 },
+    { src: "/images/gallery-treatment.jpg", alt: "Treatment area at Idea Dental", width: 460, height: 365 },
+    { src: "/images/gallery-signage.jpg", alt: "Idea Dental sign above the office entrance", width: 460, height: 365 },
+  ],
+};
+
+/**
+ * The home hero's slideshow. Photo 1 is the hero itself (the smiling patient); these follow it,
+ * fading in over it while the headline, text and buttons stay as they are. `position` is the
+ * part of the photo kept in view when it is cropped: on a tall phone screen, then from tablet up.
+ * The consultation room photo is 1450 px wide: a larger original would look sharper on big
+ * screens.
+ */
+export const heroSlides = {
+  first: "A smiling patient at Idea Dental",
+  more: [
+    { src: "/images/about-office.jpg", label: "The consultation room", position: "object-[42%_50%] md:object-[50%_55%]" },
+    // A stock photo from the old website (ideadentistry.com), not an Idea Dental patient: it is
+    // never to be shown as a treatment result. Dr. Vu confirms the licence covers this site.
+    { src: "/images/smile.jpg", label: "A healthy smile", position: "object-[74%_50%] md:object-[50%_42%]" },
   ],
 };
 
