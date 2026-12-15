@@ -90,7 +90,9 @@ main > section[id] {
   }
 }
 
-/* The page behind the appointment panel stays put while the panel is open (AppointmentPanel.tsx). */
-html:has(dialog[data-appointment-panel][open]) {
+/* The page behind the appointment panel or an enlarged photo stays put while it is open
+   (AppointmentPanel.tsx, OfficePhotos.tsx). */
+html:has(dialog[data-appointment-panel][open]),
+html:has(dialog[data-photo-viewer][open]) {
   overflow: hidden;
 }
