@@ -1,7 +1,11 @@
-import { insurance, pricing, pricingDisclaimer, pricingNotes } from "@/lib/content";
-import { ArrowPill, Eyebrow, Heading, raisePlus } from "../ui";
+import { business, insurance, pricing, pricingDisclaimer, pricingNotes } from "@/lib/content";
+import { ArrowPill, Eyebrow, Heading } from "../ui";
+import PriceEstimator from "./PriceEstimator";
 
-/** Insurance + the practice's current price list, set as a quiet editorial table. */
+/**
+ * Insurance + the practice's current price list, set as a quiet editorial table. The table is
+ * PriceEstimator: the same list, with a plus on each row to add treatments up into an estimate.
+ */
 export default function Pricing() {
   return (
     <section id="pricing" className="bg-paper pb-14 md:pb-20">
@@ -23,32 +27,7 @@ export default function Pricing() {
           </div>
         </div>
 
-        <table data-reveal className="w-full border-collapse text-left">
-          <caption className="sr-only">Treatments we quote</caption>
-          <thead>
-            <tr className="border-b border-ink/80 text-[13px] uppercase tracking-[0.08em] text-muted">
-              <th scope="col" className="py-2 pr-4 font-medium md:py-4">
-                Treatment
-              </th>
-              <th scope="col" className="py-2 text-right font-medium md:py-4">
-                Price
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {pricing.map((p) => (
-              <tr key={p.item} className="border-b border-line">
-                <th scope="row" className="py-2 pr-4 font-display text-[clamp(14px,1.3vw,19px)] font-medium tracking-[-0.01em] md:py-3">
-                  {p.item}
-                  {p.note && <span className="mt-1 block font-sans text-[13px] font-normal text-muted">{p.note}</span>}
-                </th>
-                <td className="whitespace-nowrap py-2 text-right font-display text-[clamp(14px,1.3vw,19px)] font-semibold text-ink md:py-3">
-                  {raisePlus(p.price)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <PriceEstimator rows={pricing} smsHref={business.smsHref} />
 
         <p data-reveal className="text-[12px] leading-relaxed text-muted md:col-start-2 md:text-[13px]">
           {pricingDisclaimer}
