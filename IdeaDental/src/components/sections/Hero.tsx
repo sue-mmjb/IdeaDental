@@ -61,7 +61,7 @@ export default function Hero() {
           aria-hidden
           className="pointer-events-none absolute inset-0 -z-[15] scale-105 opacity-0 transition-[opacity,scale] duration-[1400ms,9000ms] ease-[ease,linear] data-[active=true]:scale-100 data-[active=true]:opacity-100 motion-reduce:scale-100 motion-reduce:duration-300"
         >
-          <Image src={slide.src} alt="" fill sizes="100vw" fetchPriority="low" className={`object-cover ${slide.position}`} />
+          <Image src={slide.src} alt="" fill sizes="(max-width: 767px) 200vw, 100vw" fetchPriority="low" className={`object-cover ${slide.position}`} />
           {/* These rooms are brighter than the hero photo, so each carries its own tint. */}
           <div className="absolute inset-0 bg-night/45" />
         </div>

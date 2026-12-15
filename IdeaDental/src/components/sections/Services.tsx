@@ -76,7 +76,9 @@ function ServiceCard({ s, large, className = "" }: { s: ServiceCategory; large?:
         src={s.image}
         alt={s.alt}
         fill
-        sizes={large ? "(min-width: 768px) 62vw, 50vw" : "(min-width: 768px) 34vw, 50vw"}
+        // The photo is cropped to fill the card, so it is drawn wider than the card itself: on a
+        // phone a landscape photo in these tall cards is close to the full screen width.
+        sizes={large ? "(min-width: 768px) 62vw, 100vw" : "(min-width: 768px) 55vw, 100vw"}
         className={`object-cover will-change-transform ${SET_GRADE}`}
       />
       <div className={`absolute inset-0 ${SET_SCRIM}`} />
