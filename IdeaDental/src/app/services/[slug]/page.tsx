@@ -6,6 +6,7 @@ import MotionProvider from "@/components/MotionProvider";
 import Header from "@/components/sections/Header";
 import Faq from "@/components/sections/Faq";
 import Footer from "@/components/sections/Footer";
+import SmileWave from "@/components/SmileWave";
 import { PrimaryButton, raisePlus } from "@/components/ui";
 import { business, results, reviewSummary } from "@/lib/content";
 import { costLine, faqsFor, pricesFor, servicePages, serviceSlugs } from "@/lib/services";
@@ -68,7 +69,8 @@ export default async function ServicePage({ params }: Props) {
         </section>
 
         {/* Body */}
-        <section className="bg-paper py-14 md:py-20">
+        <section className="relative isolate bg-paper py-14 md:py-20">
+          <SmileWave />
           <div className="container-x grid gap-12 md:grid-cols-[minmax(0,1fr)_320px] md:gap-16">
             <div className="max-w-[66ch]">
               {page.sections.map((s) => (

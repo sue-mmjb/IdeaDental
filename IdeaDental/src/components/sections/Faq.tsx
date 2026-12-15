@@ -7,6 +7,7 @@ import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { delay, distance, duration, ease } from "@/lib/motion-tokens";
 import { Eyebrow, Heading, raisePlus } from "../ui";
 import { Chevron } from "../icons";
+import SmileWave from "../SmileWave";
 import AskIdeaDental from "./AskIdeaDental";
 
 const INITIAL_OPEN = 0;
@@ -18,11 +19,13 @@ type Props = {
   compact?: boolean;
   /** A page's own subset of questions (service pages); defaults to the whole list. */
   items?: typeof faqs;
+  /** The smile wave behind the list: for the FAQ page, where this section is the page. */
+  wave?: boolean;
   /** Heading above the list when not compact. */
   title?: string;
 };
 
-export default function Faq({ compact = false, items: given, title }: Props) {
+export default function Faq({ compact = false, items: given, title, wave = false }: Props) {
   const root = useRef<HTMLElement>(null);
   const [open, setOpen] = useState<number | null>(INITIAL_OPEN);
   const { contextSafe } = useGSAP({ scope: root });
@@ -100,7 +103,8 @@ export default function Faq({ compact = false, items: given, title }: Props) {
 
   if (!compact) {
     return (
-      <section id="faq" ref={root} className="bg-paper py-14 md:py-20">
+      <section id="faq" ref={root} className="relative isolate bg-paper py-14 md:py-20">
+        {wave && <SmileWave />}
         <div className="container-x">
           <div className="mx-auto max-w-[820px]">
             {title && (

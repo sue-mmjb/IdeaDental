@@ -1,10 +1,12 @@
 import { features, intros, technology } from "@/lib/content";
 import VideoThumb from "./VideoThumb";
 import { ArrowPill, Eyebrow, Heading } from "../ui";
+import SmileWave from "../SmileWave";
 
 export default function Technology() {
   return (
-    <section id="technology" className="overflow-hidden bg-paper py-12 md:py-20">
+    <section id="technology" className="relative isolate overflow-hidden bg-paper py-12 md:py-20">
+      <SmileWave />
       <div className="container-x text-center">
         <Eyebrow data-reveal>Technology</Eyebrow>
         <Heading data-reveal className="mx-auto mt-3 max-w-[16ch] text-[clamp(28px,3.9vw,60px)] md:mt-4">

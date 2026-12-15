@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { business, hours, nav } from "@/lib/content";
 import FooterMark from "./FooterMark";
+import SmileWave from "../SmileWave";
 
 /**
  * The closing of every page, in two parts, after the Diamond Smiles pattern Sue pointed to:
@@ -42,7 +43,8 @@ export default function Footer() {
   return (
     <>
       {/* Contact */}
-      <section id="contact" className="bg-surface py-14 md:py-20">
+      <section id="contact" className="relative isolate bg-surface py-14 md:py-20">
+        <SmileWave />
         <div className="container-x">
           <div className="text-center">
             <p data-reveal className="text-[13px] uppercase tracking-[0.14em] text-muted">

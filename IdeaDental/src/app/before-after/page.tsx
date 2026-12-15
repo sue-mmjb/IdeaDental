@@ -3,6 +3,7 @@ import Image from "next/image";
 import MotionProvider from "@/components/MotionProvider";
 import Header from "@/components/sections/Header";
 import Footer from "@/components/sections/Footer";
+import SmileWave from "@/components/SmileWave";
 import { intros, results } from "@/lib/content";
 
 export const metadata: Metadata = {
@@ -27,7 +28,8 @@ export default function BeforeAfterPage() {
           </div>
         </div>
 
-        <section className="bg-paper py-12 md:py-16">
+        <section className="relative isolate bg-paper py-12 md:py-16">
+          <SmileWave />
           <div className="container-x grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4 lg:gap-6">
             {results.map((r, i) => (
               <figure key={r.key} data-reveal>
