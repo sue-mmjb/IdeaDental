@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { business, hours, nav } from "@/lib/content";
+import FooterMark from "./FooterMark";
 
 /**
  * The closing of every page, in two parts, after the Diamond Smiles pattern Sue pointed to:
@@ -8,8 +9,8 @@ import { business, hours, nav } from "@/lib/content";
  * 1. Contact (#contact): the approved closing line and both CTAs, then ONE key/value card with
  *    the practice details. Label left, value right, one row per fact, so it reads the same on a
  *    phone as on a desktop with nothing floating.
- * 2. Footer: brand, Visit, Explore and Services columns on the night background, then a single
- *    line of small print.
+ * 2. Footer: brand, Visit, Explore and Services columns on the night background, a single line
+ *    of small print, then the logo pressed page-wide into the background (FooterMark).
  */
 
 // Every service is a link: the three with a page of their own go there, the rest go to the
@@ -166,13 +167,16 @@ export default function Footer() {
             </div>
           </div>
 
-          <div className="mt-6 flex items-center justify-between gap-4 border-t border-white/10 py-4 pb-24 text-[12px] text-white/55 md:mt-12 md:py-6 md:text-[13px] lg:pb-6">
+          <div className="mt-6 flex items-center justify-between gap-4 border-t border-white/10 py-4 text-[12px] text-white/55 md:mt-12 md:py-6 md:text-[13px]">
             {/* Year comes from the build, so it never goes stale; Vercel rebuilds on every deploy. */}
             <p>
               © {new Date().getFullYear()} {business.name} · Houston, Texas · All rights reserved.
             </p>
             <p className="shrink-0">Hablamos Español</p>
           </div>
+
+          {/* Below lg the bottom padding keeps the mark clear of the fixed call / appointment bar. */}
+          <FooterMark className="pb-24 pt-2 md:pt-4 lg:pb-0" />
         </div>
       </footer>
     </>
