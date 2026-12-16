@@ -106,7 +106,7 @@ export const hero = {
 };
 
 /**
- * The home hero's slideshow. Photo 1 is the smiling patient; these follow it, fading in over it
+ * The home hero's slideshow. Photo 1 is the smiling young woman; these follow it, fading in over it
  * while the headline, text and buttons stay as they are. `src` is the flat photo for phones and
  * tablets; from laptop the same photo comes as `back` and `front`, with the lettering in between.
  * `atPhone` and `at` are the part kept in view when it is cropped. `tint` sits on the background.
@@ -115,7 +115,7 @@ export const hero = {
  * sit together. No person, tooth or piece of the clinic was redrawn.
  */
 export const heroSlides = {
-  first: "A smiling patient at Idea Dental",
+  first: "A young woman smiling at the dentist",
   more: [
     {
       src: "/images/hero/room.webp",
