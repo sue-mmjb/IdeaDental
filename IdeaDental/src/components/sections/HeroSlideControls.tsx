@@ -32,6 +32,22 @@ async function ready(slide: HTMLElement) {
   return photos.length > 0 && photos.every((photo) => photo.complete && photo.naturalWidth > 0);
 }
 
+/** Small screens: lay the cut-out patient over the lettering, in step with the photo behind him. */
+async function bringForward(hero: HTMLElement) {
+  hero.dataset.depth = "loading";
+  const later = hero.querySelector<HTMLElement>("[data-later]");
+  const photo = later?.querySelector("img");
+  if (later && photo && getComputedStyle(later).display !== "none") {
+    const drift = (el?: Element | null) => el?.getAnimations({ subtree: true }).find((a) => (a as CSSAnimation).animationName?.includes("zoom"));
+    const front = drift(later);
+    const back = drift(later.parentElement?.firstElementChild);
+    if (front && back) front.currentTime = back.currentTime;
+    photo.loading = "eager";
+    await Promise.race([photo.decode().catch(() => {}), wait(6000)]);
+  }
+  hero.dataset.depth = "ready";
+}
+
 export default function HeroSlideControls({ labels }: { labels: string[] }) {
   const count = labels.length;
   const root = useRef<HTMLDivElement>(null);
@@ -47,7 +63,9 @@ export default function HeroSlideControls({ labels }: { labels: string[] }) {
     let off = false;
     const begin = async () => {
       await wait(600);
-      const slides = root.current?.closest("[data-hero]")?.querySelectorAll<HTMLElement>("[data-hero-slide]") ?? [];
+      const hero = root.current?.closest<HTMLElement>("[data-hero]");
+      if (hero && !off) await bringForward(hero);
+      const slides = hero?.querySelectorAll<HTMLElement>("[data-hero-slide]") ?? [];
       for (const slide of slides) if (!off) await ready(slide);
       if (!off && !calm()) setPlaying(true);
     };
@@ -105,10 +123,25 @@ export default function HeroSlideControls({ labels }: { labels: string[] }) {
       setPlaying(false);
       setShown((i) => (i + (dx < 0 ? 1 : count - 1)) % count);
     };
+    // The planes shift a little with the mouse; hero.module.css decides how far each one goes.
+    const mouse = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      const box = hero.getBoundingClientRect();
+      hero.style.setProperty("--mx", (((e.clientX - box.left) / box.width) * 2 - 1).toFixed(3));
+      hero.style.setProperty("--my", (((e.clientY - box.top) / box.height) * 2 - 1).toFixed(3));
+    };
+    const rest = () => {
+      hero.style.setProperty("--mx", "0");
+      hero.style.setProperty("--my", "0");
+    };
+    hero.addEventListener("pointermove", mouse, { passive: true });
+    hero.addEventListener("pointerleave", rest);
     hero.addEventListener("touchstart", down, { passive: true });
     hero.addEventListener("touchend", up, { passive: true });
     return () => {
       watch.disconnect();
+      hero.removeEventListener("pointermove", mouse);
+      hero.removeEventListener("pointerleave", rest);
       hero.removeEventListener("touchstart", down);
       hero.removeEventListener("touchend", up);
     };
