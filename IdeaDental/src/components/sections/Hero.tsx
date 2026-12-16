@@ -14,8 +14,11 @@ import s from "./hero.module.css";
  * From laptop up every slide is the layered build Tim asked for: the background, tinted navy, then
  * the "Idea Dental" lettering, then the subject in front of it at full strength. The layers are
  * made by scripts/hero-layers.py (the patient) and scripts/hero-layers-more.py (the room and the
- * smile). On smaller screens the subject fills the frame, so one flat photo is enough and the
- * layers are never downloaded.
+ * smile). The planes sit at different depths: as the page scrolls the subject comes forward and the
+ * lettering sinks and fades behind it, and on a computer they shift a little with the mouse.
+ *
+ * Smaller screens start with one flat photo. Once the page has loaded, the patient is laid over
+ * the lettering there too. The other two photos stay flat on those screens.
  *
  * The lettering is live text, not part of any photo, so it is always spelled and drawn the same.
  */
@@ -25,13 +28,20 @@ const NOTHING = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAA
 const SIZES = "(min-width: 1024px) 104vw, 150vw";
 
 const at = (phone: string, desktop: string) => ({ "--at-phone": phone, "--at": desktop }) as CSSProperties;
-const lag = (px: number) => ({ "--lag": `${px}px` }) as CSSProperties;
 
-function Lettering() {
+/** How near a plane is. `lag`: px it trails the page by; `grow`: its size once scrolled past; `mouse`: px it follows the mouse. */
+type Depth = { lag: number; grow: number; mouse: number };
+const depth = (d: Depth) => ({ "--lag": `${d.lag}px`, "--grow": d.grow, "--mouse": `${d.mouse}px` }) as CSSProperties;
+const FAR: Depth = { lag: 28, grow: 1, mouse: -7 };
+const NEAR: Depth = { lag: 2, grow: 1.07, mouse: 9 };
+const NEAREST: Depth = { lag: -16, grow: 1.12, mouse: 18 };
+
+function Lettering({ waits, wideOnly }: { waits?: boolean; wideOnly?: boolean }) {
   return (
     <div
       aria-hidden
-      className="container-x absolute inset-x-0 top-[14%] select-none whitespace-nowrap bg-linear-to-b from-white/60 via-white/30 to-white/0 bg-clip-text font-display text-[17vw] font-semibold leading-[0.9] tracking-[-0.05em] text-transparent max-lg:top-[17%] max-lg:text-right md:text-[14.5vw] lg:from-white/95 lg:via-white/70 lg:to-white/25 2xl:text-[232px]"
+      data-lettering
+      className={`${s.lettering} ${waits ? s.waits : ""} ${wideOnly ? "max-lg:hidden" : ""} container-x absolute inset-x-0 top-[14%] select-none whitespace-nowrap bg-linear-to-b from-white/60 via-white/30 to-white/0 bg-clip-text font-display text-[17vw] font-semibold leading-[0.9] tracking-[-0.05em] text-transparent max-lg:top-[17%] max-lg:text-right md:text-[14.5vw] lg:from-white/95 lg:via-white/70 lg:to-white/25 2xl:text-[232px]`}
     >
       Idea Dental
     </div>
@@ -47,21 +57,21 @@ type LayerProps = {
   size: readonly [number, number];
   position: CSSProperties;
   motion: string;
-  lagPx: number;
+  depth: Depth;
   alt?: string;
   /** The first slide loads at once; the others wait for HeroSlideControls. */
   first?: boolean;
 };
 
 /** One plane of a slide. The planes of a slide share one box, size and crop, so they register exactly. */
-function Layer({ src, phoneSrc, narrowSrc, size: [width, height], position, motion, lagPx, alt = "", first }: LayerProps) {
+function Layer({ src, phoneSrc, narrowSrc, size: [width, height], position, motion, depth: near, alt = "", first }: LayerProps) {
   const shared = { width, height, sizes: SIZES, alt };
   const desktop = getImageProps({ src, ...shared }).props;
   const phone = phoneSrc ? getImageProps({ src: phoneSrc, ...shared }).props : undefined;
   const narrow = narrowSrc ? getImageProps({ src: narrowSrc, width: 1200, height: 1497, sizes: "100vw", alt }).props : undefined;
   return (
-    <div className={`${s.plane} pointer-events-none`}>
-      <div className={`${s.drift} ${s.lag}`} style={lag(lagPx)}>
+    <div className={`${s.plane} ${s.mouse} pointer-events-none`} style={depth(near)}>
+      <div className={`${s.drift} ${s.lag}`}>
         <div className={`${s.drift} ${motion}`}>
           <picture>
             <source media="(min-width: 1024px)" srcSet={desktop.srcSet ?? desktop.src} sizes={SIZES} />
@@ -95,12 +105,30 @@ function LayeredSlide({ index, slide }: { index: number; slide: (typeof heroSlid
   const motion = MOTION[slide.motion];
   return (
     <div data-hero-slide={index} data-state="idle" data-ready="false" aria-hidden className={`${s.slide} pointer-events-none`}>
-      <Layer src={slide.back} phoneSrc={slide.src} motion={motion.back} lagPx={28} {...shared} />
+      <Layer src={slide.back} phoneSrc={slide.src} motion={motion.back} depth={FAR} {...shared} />
       <div className={`absolute inset-0 ${slide.tint}`} />
-      <Lettering />
-      <Layer src={slide.front} motion={motion.front} lagPx={18} {...shared} />
+      {/* On small screens the smile fills the frame, so there is nothing for the lettering to stand behind. */}
+      <Lettering wideOnly={slide.motion === "pan"} />
+      <Layer src={slide.front} motion={motion.front} depth={slide.near} {...shared} />
       {/* These photos are bright at the top, where the menu is. */}
       <div className="absolute inset-x-0 top-0 hidden h-[24%] bg-linear-to-b from-night/70 via-night/40 via-50% to-transparent lg:block" />
+    </div>
+  );
+}
+
+/** Phones and tablets: the patient again, cut out, over the lettering. HeroSlideControls loads it last. */
+function PatientOnPhones() {
+  const image = { sizes: SIZES, alt: "" };
+  const tablet = getImageProps({ src: "/images/hero/subject.webp", width: 2400, height: 1497, ...image }).props;
+  const phone = getImageProps({ src: "/images/hero/subject-phone.webp", width: 1200, height: 1497, ...image, sizes: "100vw" }).props;
+  return (
+    <div data-later className={`${s.plane} ${s.later} pointer-events-none lg:hidden`}>
+      <div className={`${s.drift} ${s.zoom}`}>
+        <picture>
+          <source media="(max-width: 479px)" srcSet={phone.srcSet} sizes="100vw" />
+          <img loading="lazy" src={tablet.src} srcSet={tablet.srcSet} sizes={SIZES} alt="" decoding="async" className={s.photo} style={PATIENT.position} />
+        </picture>
+      </div>
     </div>
   );
 }
@@ -116,13 +144,14 @@ export default function Hero() {
     >
       <div className={s.stage}>
         <div data-hero-slide={0} data-state="active" data-ready="true" className={s.slide}>
-          <Layer src="/images/hero/plate.webp" phoneSrc="/images/hero.jpg" narrowSrc="/images/hero/patient-phone.jpg" lagPx={28} alt={HERO_ALT} {...PATIENT} />
+          <Layer src="/images/hero/plate.webp" phoneSrc="/images/hero.jpg" narrowSrc="/images/hero/patient-phone.jpg" depth={FAR} alt={HERO_ALT} {...PATIENT} />
           {/* The room sits back: tinted on its own, under the lettering, so the lettering reads
               bright against it and the patient and hands stand out in front. */}
           <div className="absolute inset-0 hidden bg-night/45 lg:block" />
-          <Lettering />
-          <Layer src="/images/hero/patient.webp" lagPx={22} {...PATIENT} />
-          <Layer src="/images/hero/hands.webp" lagPx={16} {...PATIENT} />
+          <Lettering waits />
+          <PatientOnPhones />
+          <Layer src="/images/hero/patient.webp" depth={NEAR} {...PATIENT} />
+          <Layer src="/images/hero/hands.webp" depth={NEAREST} {...PATIENT} />
         </div>
 
         {heroSlides.more.map((slide, i) => (

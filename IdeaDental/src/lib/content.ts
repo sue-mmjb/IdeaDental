@@ -126,6 +126,7 @@ export const heroSlides = {
       atPhone: "46% 50%",
       at: "50% 78%",
       motion: "depth",
+      near: { lag: 10, grow: 1.05, mouse: 8 },
       tint: "bg-night/15 lg:bg-night/45",
     },
     // A stock photo from the old website (ideadentistry.com), not an Idea Dental patient: it is
@@ -139,6 +140,7 @@ export const heroSlides = {
       atPhone: "100% 50%",
       at: "40% 34%",
       motion: "pan",
+      near: { lag: 2, grow: 1.07, mouse: 11 },
       tint: "bg-night/5 lg:bg-night/55",
     },
   ],

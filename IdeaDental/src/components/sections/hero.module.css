@@ -4,7 +4,8 @@
  * the fade is over, so the picture never dips or flashes in between.
  *
  * Movement is kept to what is barely noticed: each photo drifts for as long as it is shown, and
- * from laptop up the background lags the page by at most 28px. Only transform and opacity move.
+ * from laptop up the planes separate as the page scrolls: the background lags by at most 28px while
+ * the subject comes forward and the lettering sinks behind it. Only transform and opacity move.
  * With "reduce motion" set, nothing moves and the photos change with a short fade.
  */
 .stage {
@@ -67,12 +68,27 @@
 @media (min-width: 64rem) {
   .plane {
     /* The 36px above is what the scroll lag uses up. */
-    inset: -36px -1.5% -12px;
+    inset: -36px -1.5% -24px;
     height: auto;
     mask-image: none;
   }
   .photo {
     object-position: var(--at, 50% 50%);
+  }
+}
+
+/* Phones and tablets: the cut-out patient arrives after the page has loaded. Until then the first
+   slide's lettering waits, so it is never drawn across his face. Without scripts it just shows. */
+[data-hero]:not([data-depth]) .later {
+  display: none;
+}
+@media (max-width: 63.99rem) and (scripting: enabled) {
+  .waits {
+    opacity: 0;
+    transition: opacity 900ms ease-out;
+  }
+  [data-hero][data-depth="ready"] .waits {
+    opacity: 1;
   }
 }
 
@@ -110,13 +126,34 @@
     animation: hero-settle 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
-  @media (min-width: 64rem) and (hover: hover) {
-    @supports (animation-timeline: scroll()) {
+  /* Depth on scroll: the background trails, the subject comes forward, and the lettering sinks and
+     fades behind the subject. Driven by the scroll position itself, with no script. */
+  @supports (animation-timeline: scroll()) {
+    .lettering {
+      --sink: 44px;
+      animation: hero-sink linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 420px;
+    }
+    @media (min-width: 64rem) {
+      .lettering {
+        --sink: 96px;
+        animation-range: 0 560px;
+      }
       .lag {
         animation: hero-lag linear both;
         animation-timeline: scroll(root block);
-        animation-range: 0 800px;
+        animation-range: 0 640px;
       }
+    }
+  }
+
+  /* Depth under the mouse: --mx and --my run from -1 to 1 (HeroSlideControls). */
+  @media (min-width: 64rem) and (hover: hover) and (pointer: fine) {
+    .mouse,
+    .lettering {
+      translate: calc(var(--mx, 0) * var(--mouse, -14px)) calc(var(--my, 0) * var(--mouse, -14px) * 0.5);
+      transition: translate 700ms cubic-bezier(0.16, 1, 0.3, 1);
     }
   }
 }
@@ -165,6 +202,12 @@
 }
 @keyframes hero-lag {
   to {
-    transform: translate3d(0, var(--lag, 28px), 0);
+    transform: translate3d(0, var(--lag, 28px), 0) scale(var(--grow, 1));
+  }
+}
+@keyframes hero-sink {
+  to {
+    transform: translate3d(0, var(--sink), 0);
+    opacity: 0.15;
   }
 }
