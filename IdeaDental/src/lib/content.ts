@@ -107,8 +107,9 @@ export const hero = {
 
 /**
  * The home hero's slideshow. Photo 1 is the smiling patient; these follow it, fading in over it
- * while the headline, text and buttons stay as they are. `atPhone` and `at` are the part of the
- * photo kept in view when it is cropped, up to tablet and from laptop. `motion` is how it drifts.
+ * while the headline, text and buttons stay as they are. `src` is the flat photo for phones and
+ * tablets; from laptop the same photo comes as `back` and `front`, with the lettering in between.
+ * `atPhone` and `at` are the part kept in view when it is cropped. `tint` sits on the background.
  * The untouched originals are public/images/about-office.jpg and smile.jpg; the copies used here
  * are sharpened (the room) or given a wider plain backdrop on the left (the smile), and graded to
  * sit together. No person, tooth or piece of the clinic was redrawn.
@@ -116,12 +117,32 @@ export const hero = {
 export const heroSlides = {
   first: "A smiling patient at Idea Dental",
   more: [
-    { src: "/images/hero/room.webp", label: "The consultation room", atPhone: "46% 50%", at: "50% 42%", motion: "depth", tint: "bg-night/15" },
+    {
+      src: "/images/hero/room.webp",
+      back: "/images/hero/room-plate.webp",
+      front: "/images/hero/room-front.webp",
+      size: [2560, 1916],
+      label: "The consultation room",
+      atPhone: "46% 50%",
+      at: "50% 78%",
+      motion: "depth",
+      tint: "bg-night/15 lg:bg-night/45",
+    },
     // A stock photo from the old website (ideadentistry.com), not an Idea Dental patient: it is
     // never to be shown as a treatment result. Dr. Vu confirms the licence covers this site.
-    { src: "/images/hero/smile.webp", label: "A healthy smile", atPhone: "100% 50%", at: "40% 34%", motion: "pan", tint: "bg-linear-to-r from-night/60 via-night/45 via-45% to-night/0 to-70%" },
+    {
+      src: "/images/hero/smile.webp",
+      back: "/images/hero/smile-plate.webp",
+      front: "/images/hero/smile-front.webp",
+      size: [3200, 1600],
+      label: "A healthy smile",
+      atPhone: "100% 50%",
+      at: "40% 34%",
+      motion: "pan",
+      tint: "bg-night/5 lg:bg-night/55",
+    },
   ],
-};
+} as const;
 
 export const about = {
   eyebrow: "Idea Dental · Houston",
