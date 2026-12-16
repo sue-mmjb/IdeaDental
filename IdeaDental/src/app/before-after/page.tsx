@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Header from "@/components/sections/Header";
 import Footer from "@/components/sections/Footer";
+import CasePhoto from "@/components/CasePhoto";
+import CaseViewer from "@/components/CaseViewer";
 import PageHeroPhoto from "@/components/PageHeroPhoto";
 import SmileWave from "@/components/SmileWave";
 import { intros, results } from "@/lib/content";
@@ -34,16 +35,7 @@ export default function BeforeAfterPage() {
           <div className="container-x grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4 lg:gap-6">
             {results.map((r, i) => (
               <figure key={r.key} data-reveal>
-                <div className="relative aspect-[2/3] overflow-hidden rounded-card bg-surface">
-                  <Image
-                    src={`/images/results/${r.key}.jpg`}
-                    alt={`${r.treatment} before and after${r.timing ? `, ${r.timing}` : ""}`}
-                    fill
-                    sizes="(min-width: 1024px) 24vw, (min-width: 640px) 32vw, 48vw"
-                    className="object-cover"
-                    loading={i < 4 ? "eager" : "lazy"}
-                  />
-                </div>
+                <CasePhoto result={r} eager={i < 4} sizes="(min-width: 1024px) 24vw, (min-width: 640px) 32vw, 48vw" />
                 <figcaption className="mt-3 px-1">
                   <p className="font-display text-[16px] font-semibold tracking-[-0.01em]">
                     {r.treatment}
@@ -56,6 +48,7 @@ export default function BeforeAfterPage() {
           </div>
         </section>
       </main>
+      <CaseViewer cases={results} />
       <Footer />
     </>
   );
