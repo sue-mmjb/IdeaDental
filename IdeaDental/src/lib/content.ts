@@ -212,18 +212,20 @@ export const services: ServiceCategory[] = [
 
 // Real photos from the live "Before & After Gallery" page. Each image already carries its own
 // before/after caption, so these labels are only used for the card text and alt text.
-export type Result = { key: string; treatment: string; timing?: string; category: string };
+// `aligned`: both pictures were taken from the same angle and distance, so they can be enlarged
+// together (CaseViewer.tsx). The braces pairs were not.
+export type Result = { key: string; treatment: string; timing?: string; category: string; aligned?: boolean };
 
 export const results: Result[] = [
   { key: "traditional-braces-1", treatment: "Traditional Braces", timing: "9 months later", category: "Braces" },
   { key: "traditional-braces-2", treatment: "Traditional Braces", timing: "1 week later", category: "Braces" },
-  { key: "teeth-cleaning", treatment: "Teeth Cleaning", category: "General Dentistry" },
-  { key: "composite-veneers", treatment: "Composite Veneers", category: "Cosmetic Dentistry" },
-  { key: "cosmetic-bonding", treatment: "Cosmetic Bonding", category: "Cosmetic Dentistry" },
-  { key: "dentures", treatment: "Dentures", category: "Cosmetic Dentistry" },
+  { key: "teeth-cleaning", treatment: "Teeth Cleaning", category: "General Dentistry", aligned: true },
+  { key: "composite-veneers", treatment: "Composite Veneers", category: "Cosmetic Dentistry", aligned: true },
+  { key: "cosmetic-bonding", treatment: "Cosmetic Bonding", category: "Cosmetic Dentistry", aligned: true },
+  { key: "dentures", treatment: "Dentures", category: "Cosmetic Dentistry", aligned: true },
   { key: "traditional-braces-3", treatment: "Traditional Braces", timing: "4 months later", category: "Braces" },
-  { key: "fillings", treatment: "Fillings", category: "General Dentistry" },
-  { key: "implants", treatment: "Implants", category: "Restorative Dentistry" },
+  { key: "fillings", treatment: "Fillings", category: "General Dentistry", aligned: true },
+  { key: "implants", treatment: "Implants", category: "Restorative Dentistry", aligned: true },
 ];
 
 /**

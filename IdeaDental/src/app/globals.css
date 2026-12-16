@@ -26,6 +26,9 @@
   --radius-card: 20px;
 }
 
+/* A short screen: a phone on its side, or a computer zoomed to 200%. Panels tighten up there. */
+@custom-variant short (@media (max-height: 480px));
+
 html {
   background: var(--color-paper);
 }
@@ -82,8 +85,8 @@ main > section[id] {
   }
 }
 
-/* The page behind the appointment panel stays put while it is open (AppointmentPanel.tsx). */
-html:has(dialog[data-appointment-panel][open]) {
+/* The page behind a panel stays put while it is open: appointment, prices, enlarged photos. */
+html:has(dialog:is([data-appointment-panel], [data-modal])[open]) {
   overflow: hidden;
 }
 
@@ -164,5 +167,33 @@ html:has(dialog[data-appointment-panel][open]) {
   }
   [data-zoom-card]:hover [data-zoom-img] {
     scale: 1.04;
+  }
+}
+
+/*
+ * The enlarged before and after pair (CaseViewer.tsx): one above the other on a tall screen, side
+ * by side on a wide one, as large as fits and always at the photo's own proportions.
+ * 400:238.5 and 400:258 are the two pictures inside every results file.
+ */
+.case-stage {
+  container-type: size;
+  flex-direction: column;
+}
+.case-pane {
+  width: min(100cqw, (100cqh - 8px) * 400 / 496.5);
+  flex: none;
+}
+.case-pane:first-child {
+  aspect-ratio: 400 / 238.5;
+}
+.case-pane:last-child {
+  aspect-ratio: 400 / 258;
+}
+@media (min-aspect-ratio: 1 / 1) {
+  .case-stage {
+    flex-direction: row;
+  }
+  .case-pane {
+    width: min((100cqw - 16px) / 2, 100cqh * 400 / 258);
   }
 }

@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { business, nav } from "@/lib/content";
@@ -9,6 +10,7 @@ import { gsap, useGSAP } from "@/lib/gsap";
 import { duration, ease } from "@/lib/motion-tokens";
 import { PrimaryButton } from "../ui";
 import { Menu, Phone } from "../icons";
+import ActionBar from "./ActionBar";
 
 // The original logo file, not recompressed. Served as is, it skips the image loader, which is what
 // normally adds the GitHub Pages sub-path, so that is added here.
@@ -28,6 +30,7 @@ export default function Header() {
     () => true,
     () => false,
   );
+  const onHome = usePathname() === "/";
   const bar = useRef<HTMLElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -173,27 +176,9 @@ export default function Header() {
               </div>
             </div>
 
-            {/* Phone-only bottom bar: Call and Book stay one thumb away down the whole page. The left
-                button dials, so it says "Call"; texting is in the panel the right button opens. */}
-            <div
-              aria-hidden={!stuck}
-              className={`fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-night/95 p-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur-md [transition:transform_.3s_cubic-bezier(.16,1,.3,1),visibility_.3s] lg:hidden ${
-                stuck ? "translate-y-0" : "invisible translate-y-full"
-              }`}
-            >
-              <div className="flex gap-2">
-                <a
-                  href={business.phoneHref}
-                  tabIndex={stuck ? 0 : -1}
-                  className="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/40 px-3 py-3 text-[14px] font-medium text-white"
-                >
-                  <Phone className="size-4" /> Call
-                </a>
-                <PrimaryButton href="/#contact" data-appointment tabIndex={stuck ? 0 : -1} className="flex-1 whitespace-nowrap px-3 py-3 text-[14px]">
-                  Request appointment
-                </PrimaryButton>
-              </div>
-            </div>
+            {/* Call, Pricing and Request Appointment at the foot of the screen. The home hero has its own
+                buttons there, so the bar waits until it is scrolled; other pages have it from the start. */}
+            <ActionBar shown={stuck || !onHome} />
 
             <div
               ref={panel}

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { OPEN_APPOINTMENT } from "@/lib/appointment";
 import { business, hours } from "@/lib/content";
 import { Clock, Phone, Pin } from "../icons";
 
@@ -24,7 +25,7 @@ import { Clock, Phone, Pin } from "../icons";
  * focus back to the button that opened it. Nothing is sent anywhere and no booking is claimed.
  */
 
-const message = "Hi Idea Dental, I'd like to request an appointment.";
+const usual = "Hi Idea Dental, I'd like to request an appointment.";
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 const action = `inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 py-3.5 text-[15px] font-medium transition-colors ${focus}`;
 
@@ -38,22 +39,34 @@ export default function AppointmentPanel() {
   const dialog = useRef<HTMLDialogElement>(null);
   const [today, setToday] = useState<(typeof hours)[number] | null>(null);
   const [copied, setCopied] = useState(false);
+  /** What "Text us" starts from. It lists the treatments when the visitor came from the pricing panel. */
+  const [message, setMessage] = useState(usual);
 
   useEffect(() => {
+    const open = (text: string) => {
+      const el = dialog.current;
+      if (!el || typeof el.showModal !== "function") return;
+      setToday(todayInHouston());
+      setCopied(false);
+      setMessage(text);
+      if (!el.open) el.showModal();
+    };
     const onClick = (e: MouseEvent) => {
       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const trigger = e.target instanceof Element ? e.target.closest("[data-appointment]") : null;
-      const el = dialog.current;
-      if (!trigger || !el || typeof el.showModal !== "function") return;
+      if (!trigger || typeof dialog.current?.showModal !== "function") return;
       // A phone can text and call by itself: let its tel: or sms: link run.
       if (trigger.getAttribute("data-appointment") === "desktop" && window.matchMedia("(pointer: coarse)").matches) return;
       e.preventDefault();
-      setToday(todayInHouston());
-      setCopied(false);
-      if (!el.open) el.showModal();
+      open(usual);
     };
+    const onRequest = (e: Event) => open((e as CustomEvent<string | undefined>).detail ?? usual);
     document.addEventListener("click", onClick);
-    return () => document.removeEventListener("click", onClick);
+    window.addEventListener(OPEN_APPOINTMENT, onRequest);
+    return () => {
+      document.removeEventListener("click", onClick);
+      window.removeEventListener(OPEN_APPOINTMENT, onRequest);
+    };
   }, []);
 
   const close = () => dialog.current?.close();

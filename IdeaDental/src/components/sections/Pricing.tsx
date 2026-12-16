@@ -5,6 +5,7 @@ import PriceEstimator from "./PriceEstimator";
 /**
  * Insurance + the practice's current price list, set as a quiet editorial table. The table is
  * PriceEstimator: the same list, with a plus on each row to add treatments up into an estimate.
+ * On phones the same list also opens over any page, from the bar at the foot of the screen.
  */
 export default function Pricing() {
   return (
@@ -13,7 +14,7 @@ export default function Pricing() {
         <div data-reveal>
           <Eyebrow>Insurance &amp; Pricing</Eyebrow>
           <Heading className="mt-3 text-[clamp(28px,3.9vw,60px)] md:mt-5">Our Prices</Heading>
-          <p className="mt-3 text-[14px] leading-relaxed text-muted md:mt-6 md:max-w-[40ch] md:text-[15px]">{insurance}</p>
+          <p className="mt-3 text-[16px] leading-relaxed text-muted md:mt-6 md:max-w-[40ch] md:text-[15px]">{insurance}</p>
           <dl className="mt-8 hidden gap-6 sm:grid sm:grid-cols-2 md:grid-cols-1 md:gap-5">
             {pricingNotes.map((n) => (
               <div key={n.title} className="border-t border-line pt-4">
@@ -31,7 +32,7 @@ export default function Pricing() {
 
         <PriceEstimator rows={pricing} smsHref={business.smsHref} />
 
-        <p data-reveal className="text-[12px] leading-relaxed text-muted md:col-start-2 md:text-[13px]">
+        <p data-reveal className="text-[14px] leading-relaxed text-muted md:col-start-2 md:text-[13px]">
           {pricingDisclaimer}
         </p>
       </div>

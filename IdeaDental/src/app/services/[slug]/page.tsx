@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import Header from "@/components/sections/Header";
 import Faq from "@/components/sections/Faq";
 import Footer from "@/components/sections/Footer";
+import CasePhoto from "@/components/CasePhoto";
+import CaseViewer from "@/components/CaseViewer";
 import SmileWave from "@/components/SmileWave";
 import { PrimaryButton, raisePlus } from "@/components/ui";
 import { business, results, reviewSummary } from "@/lib/content";
@@ -141,15 +143,7 @@ export default async function ServicePage({ params }: Props) {
                   <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-1">
                     {cases.map((r) => (
                       <figure key={r.key}>
-                        <div className="relative aspect-[2/3] overflow-hidden rounded-card bg-surface">
-                          <Image
-                            src={`/images/results/${r.key}.jpg`}
-                            alt={`${r.treatment} before and after${r.timing ? `, ${r.timing}` : ""}`}
-                            fill
-                            sizes="(min-width: 768px) 320px, 45vw"
-                            className="object-cover"
-                          />
-                        </div>
+                        <CasePhoto result={r} sizes="(min-width: 768px) 320px, 45vw" />
                         <figcaption className="mt-2 text-[14px]">
                           <span className="font-medium">{r.treatment}</span>
                           {r.timing && <span className="text-muted"> · {r.timing}</span>}
@@ -184,6 +178,7 @@ export default async function ServicePage({ params }: Props) {
           </div>
         </section>
       </main>
+      {cases.length > 0 && <CaseViewer cases={cases} />}
       <Footer />
     </>
   );
