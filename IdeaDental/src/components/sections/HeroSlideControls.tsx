@@ -22,14 +22,14 @@ const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visi
 const wait = (ms: number) => new Promise((done) => window.setTimeout(done, ms));
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Let a slide download its photo, and resolve once it can be drawn (false if it cannot). */
+/** Let a slide download its photo or layers, and resolve once all can be drawn (false if one cannot). */
 async function ready(slide: HTMLElement) {
   slide.dataset.ready = "true";
-  const photo = slide.querySelector("img");
-  if (!photo) return false;
-  photo.loading = "eager";
-  await Promise.race([photo.decode().catch(() => {}), wait(6000)]);
-  return photo.complete && photo.naturalWidth > 0;
+  // On small screens the front layers are not shown, and so never loaded.
+  const photos = [...slide.querySelectorAll("img")].filter((photo) => getComputedStyle(photo).display !== "none");
+  for (const photo of photos) photo.loading = "eager";
+  await Promise.race([Promise.all(photos.map((photo) => photo.decode().catch(() => {}))), wait(6000)]);
+  return photos.length > 0 && photos.every((photo) => photo.complete && photo.naturalWidth > 0);
 }
 
 export default function HeroSlideControls({ labels }: { labels: string[] }) {
