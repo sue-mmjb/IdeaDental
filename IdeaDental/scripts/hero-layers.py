@@ -4,7 +4,7 @@ Gemini API. Tim asked for the layered look: the hero photo split into planes tha
 slightly different speeds.
 
 What it does
-  1. Sends public/images/hero.jpg to the image model three times:
+  1. Sends public/images/hero/teen.jpg to the image model three times:
        - "keep only the patient, paint everything else flat green"      -> patient mask
        - "keep only the gloved hands and tools, paint the rest magenta" -> hands mask
        - "remove the patient and the hands, continue the background"    -> background plate
@@ -13,8 +13,14 @@ What it does
      The masks are cleaned against each other first (a tool left in the patient picture, a bit
      of shirt left in the hands picture, the free models' corner sparkle).
      Only the background plate is model-painted, and it sits behind everything.
-  3. Writes public/images/hero/{plate,patient,hands}.webp. Hero.tsx switches to the layered
-     hero by itself once those three files exist.
+  3. Writes public/images/hero/teen-{plate,patient,hands}.webp for laptops, teen-phone.jpg (the
+     part of the photo a phone shows) and teen-subject{,-phone}.webp (patient and hands in one,
+     for phones and tablets).
+
+The photo: a young woman, made by Sue in the Gemini app on 2026-12-16 ("teen mexican girl.jpeg"),
+trimmed to 2400x1497. She is AI-generated, not an Idea Dental patient, so she is never to be shown
+or described as a patient or a treatment result. She replaced the stock photo of a man, which is
+still at public/images/hero.jpg; his layers are in the git history (sue-mmjb/IdeaDental#46).
 
 Setup (once)
   Put a Google AI Studio key in IdeaDental/.env.local (never committed; .env* is git-ignored):
@@ -28,7 +34,8 @@ this was done:
     corner sparkle, left a probe in the patient picture, and the plate took a second prompt.
   - The Gemini app's "Create image" tool on a Google AI Plus plan (the app does not name its
     image model). No sparkle, cleaner keys, 2560 px output. The layers now in public/images/hero
-    were made this way.
+    were made this way. Captured from the screen instead of downloaded, the pictures must first be
+    lined up with the photo (feature matching) and saved at its size.
 
 Needs: pillow, numpy, scipy.
 
@@ -60,8 +67,10 @@ from PIL import Image, ImageFilter
 from scipy import ndimage
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCE = ROOT / "public" / "images" / "hero.jpg"
+SOURCE = ROOT / "public" / "images" / "hero" / "teen.jpg"
 OUT = ROOT / "public" / "images" / "hero"
+NAME = "teen"  # new photo, new name: browsers and the image cache keep old files for a while
+PHONE = (666, 1866)  # the columns a phone shows
 WORK = Path(__file__).resolve().parent / ".work"
 API = "https://generativelanguage.googleapis.com/v1beta"
 KEY_NAMES = ("GOOGLE_AI_STUDIO_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY")
@@ -73,8 +82,8 @@ SAME_FRAME = (
 )
 PROMPTS = {
     "patient": (
-        "Edit this dental photo. Keep the male patient exactly as he is: his head, hair, face, neck, his"
-        " clothing and the dental bib. Replace everything else, including the dentist's gloved hands, the dental"
+        "Edit this dental photo. Keep the young woman exactly as she is: her head, all of her hair, face,"
+        " ear, neck, her clothing and the dental bib with its clip. Replace everything else, including the dentist's gloved hands, the dental"
         " instruments, the chair and the entire background, with one flat, pure green colour (#00FF00), with no"
         " shading, gradient or texture." + SAME_FRAME
     ),
@@ -217,9 +226,17 @@ def separate(raw: dict[str, Image.Image]) -> dict[str, np.ndarray]:
 
     patient_solid = patient_solid & ~ndimage.binary_dilation(hands_solid, iterations=3)
     patient_solid = big_pieces(patient_solid, 0.005)
+    # Where a tool crosses her face the patient picture shows the skin behind it. Keep that patch, or a
+    # gap opens in her cheek as the layers move apart; build() fills it with the model's pixels.
+    under = patient * ndimage.binary_dilation(hands_solid, iterations=3)
+    under *= ndimage.binary_dilation(big_pieces(patient > 0.5, 0.005), iterations=2)
     # Multiply rather than replace, so the model's own soft edges survive where nothing was removed.
     return {
-        "patient": patient * ndimage.binary_dilation(patient_solid, iterations=2) * ~ndimage.binary_dilation(hands_solid, iterations=3),
+        "patient": np.maximum(
+            patient * ndimage.binary_dilation(patient_solid, iterations=2) * ~ndimage.binary_dilation(hands_solid, iterations=3), under
+        ),
+        # A little wider than the tool, to take its fine tip and its shadow along.
+        "under": patient * ndimage.binary_dilation(hands_solid, iterations=round(work[0] * 0.013)),
         "hands": hands * ndimage.binary_dilation(hands_solid, iterations=2),
     }
 
@@ -287,15 +304,28 @@ def build(source: Image.Image, raw: dict[str, Image.Image]) -> None:
         flag = "" if score > 0.85 else "  <- low: inspect the preview, probably regenerate"
         ok = ok and score > 0.85
         print(f"  {name}: covers {coverage:.0%} of the frame, alignment {score:.2f}{flag}")
-        layer = source.convert("RGBA")
+        layer = source.convert("RGB")
+        if name == "patient":
+            patch = Image.fromarray((alphas["under"] * 255).astype(np.uint8), "L").resize(size, Image.LANCZOS)
+            patch = patch.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(2))
+            skin = np.asarray(keyed.resize(size, Image.LANCZOS)).copy()
+            skin[..., 1] = np.minimum(skin[..., 1], np.maximum(skin[..., 0], skin[..., 2]))  # no green spill
+            layer.paste(Image.fromarray(skin), mask=patch)
+        layer = layer.convert("RGBA")
         layer.putalpha(mask)
-        layer.save(OUT / f"{name}.webp", "WEBP", quality=88, method=6)
+        layer.save(OUT / f"{NAME}-{name}.webp", "WEBP", quality=88, method=6)
         layers[name] = layer
 
     plate = patch_corner_mark(raw["plate"]).resize(size, Image.LANCZOS)
     # The photo has a shallow depth of field; a crisp painted chair behind a sharp face looks pasted on.
     plate = plate.filter(ImageFilter.GaussianBlur(size[0] * PLATE_SOFTEN))
-    plate.save(OUT / "plate.webp", "WEBP", quality=84, method=6)
+    plate.save(OUT / f"{NAME}-plate.webp", "WEBP", quality=84, method=6)
+
+    subject = Image.alpha_composite(layers["patient"], layers["hands"])
+    subject.save(OUT / f"{NAME}-subject.webp", "WEBP", quality=86, method=6)
+    box = (PHONE[0], 0, PHONE[1], size[1])
+    subject.crop(box).save(OUT / f"{NAME}-subject-phone.webp", "WEBP", quality=86, method=6)
+    source.crop(box).save(OUT / f"{NAME}-phone.jpg", quality=86, optimize=True, progressive=True)
 
     # Preview: the stack as the page draws it, beside the original, plus each layer over a checker.
     checker = Image.new("RGB", size, (235, 235, 235))
@@ -315,7 +345,7 @@ def build(source: Image.Image, raw: dict[str, Image.Image]) -> None:
     WORK.mkdir(exist_ok=True)
     sheet.save(WORK / "preview.jpg", quality=88)
 
-    sizes = ", ".join(f"{p.name} {p.stat().st_size // 1024} KB" for p in sorted(OUT.glob("*.webp")))
+    sizes = ", ".join(f"{p.name} {p.stat().st_size // 1024} KB" for p in sorted(OUT.glob(f"{NAME}*")))
     print(f"  wrote {sizes}")
     print(f"  preview: {WORK / 'preview.jpg'}  (original | stacked | plate / patient | hands)")
     if not ok:

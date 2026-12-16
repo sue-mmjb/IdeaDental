@@ -22,7 +22,8 @@ import s from "./hero.module.css";
  *
  * The lettering is live text, not part of any photo, so it is always spelled and drawn the same.
  */
-const HERO_ALT = "Smiling patient during a dental checkup at Idea Dental";
+// Slide 1 is an AI-generated photo (scripts/hero-layers.py), so it is never called an Idea Dental patient.
+const HERO_ALT = "A young woman smiling during a dental checkup";
 const NOTHING = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
 // A photo covering a tall phone screen is drawn far wider than the screen itself.
 const SIZES = "(min-width: 1024px) 104vw, 150vw";
@@ -119,8 +120,8 @@ function LayeredSlide({ index, slide }: { index: number; slide: (typeof heroSlid
 /** Phones and tablets: the patient again, cut out, over the lettering. HeroSlideControls loads it last. */
 function PatientOnPhones() {
   const image = { sizes: SIZES, alt: "" };
-  const tablet = getImageProps({ src: "/images/hero/subject.webp", width: 2400, height: 1497, ...image }).props;
-  const phone = getImageProps({ src: "/images/hero/subject-phone.webp", width: 1200, height: 1497, ...image, sizes: "100vw" }).props;
+  const tablet = getImageProps({ src: "/images/hero/teen-subject.webp", width: 2400, height: 1497, ...image }).props;
+  const phone = getImageProps({ src: "/images/hero/teen-subject-phone.webp", width: 1200, height: 1497, ...image, sizes: "100vw" }).props;
   return (
     <div data-later className={`${s.plane} ${s.later} pointer-events-none lg:hidden`}>
       <div className={`${s.drift} ${s.zoom}`}>
@@ -133,7 +134,7 @@ function PatientOnPhones() {
   );
 }
 
-const PATIENT = { size: [2400, 1497], position: at("55% 50%", "70% 62%"), motion: s.zoom, first: true } as const;
+const PATIENT = { size: [2400, 1497], position: at("55% 50%", "70% 82%"), motion: s.zoom, first: true } as const;
 
 export default function Hero() {
   return (
@@ -144,14 +145,16 @@ export default function Hero() {
     >
       <div className={s.stage}>
         <div data-hero-slide={0} data-state="active" data-ready="true" className={s.slide}>
-          <Layer src="/images/hero/plate.webp" phoneSrc="/images/hero.jpg" narrowSrc="/images/hero/patient-phone.jpg" depth={FAR} alt={HERO_ALT} {...PATIENT} />
+          <Layer src="/images/hero/teen-plate.webp" phoneSrc="/images/hero/teen.jpg" narrowSrc="/images/hero/teen-phone.jpg" depth={FAR} alt={HERO_ALT} {...PATIENT} />
           {/* The room sits back: tinted on its own, under the lettering, so the lettering reads
               bright against it and the patient and hands stand out in front. */}
           <div className="absolute inset-0 hidden bg-night/45 lg:block" />
           <Lettering waits />
           <PatientOnPhones />
-          <Layer src="/images/hero/patient.webp" depth={NEAR} {...PATIENT} />
-          <Layer src="/images/hero/hands.webp" depth={NEAREST} {...PATIENT} />
+          <Layer src="/images/hero/teen-patient.webp" depth={NEAR} {...PATIENT} />
+          <Layer src="/images/hero/teen-hands.webp" depth={NEAREST} {...PATIENT} />
+          {/* Her forehead is bright where the menu is. */}
+          <div className="absolute inset-x-0 top-0 hidden h-[24%] bg-linear-to-b from-night/55 via-night/40 via-50% to-transparent lg:block" />
         </div>
 
         {heroSlides.more.map((slide, i) => (

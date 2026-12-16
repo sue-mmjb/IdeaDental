@@ -78,7 +78,7 @@
 }
 
 /* Phones and tablets: the cut-out patient arrives after the page has loaded. Until then the first
-   slide's lettering waits, so it is never drawn across his face. Without scripts it just shows. */
+   slide's lettering waits, so it is never drawn across her face. Without scripts it just shows. */
 [data-hero]:not([data-depth]) .later {
   display: none;
 }

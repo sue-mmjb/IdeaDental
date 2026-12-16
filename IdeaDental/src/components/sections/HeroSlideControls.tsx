@@ -32,7 +32,7 @@ async function ready(slide: HTMLElement) {
   return photos.length > 0 && photos.every((photo) => photo.complete && photo.naturalWidth > 0);
 }
 
-/** Small screens: lay the cut-out patient over the lettering, in step with the photo behind him. */
+/** Small screens: lay the cut-out patient over the lettering, in step with the photo behind her. */
 async function bringForward(hero: HTMLElement) {
   hero.dataset.depth = "loading";
   const later = hero.querySelector<HTMLElement>("[data-later]");
