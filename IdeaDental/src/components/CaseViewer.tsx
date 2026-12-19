@@ -16,8 +16,8 @@ import { Chevron } from "./icons";
  *
  * Phone: pinch or double-tap to zoom, drag to look around, swipe to the next case at normal size.
  * Computer: buttons, wheel or double-click to zoom, drag or arrow keys to look around, Escape to
- * close. Where the pair was taken from the same angle (`aligned`) both pictures zoom and move
- * together; where it was not, each one moves on its own, so it never points at the wrong tooth.
+ * close. Before and after always zoom and move together, to the same spot in each picture, whichever
+ * one is touched (Sue, 2026-12-19: every case should behave the same).
  */
 
 /** Where the two pictures sit in every results file, as fractions of its height. The width is full. */
@@ -75,9 +75,12 @@ export default function CaseViewer({ cases }: { cases: Result[] }) {
   const zoomed = views.some((v) => v.z > 1.01);
   const level = Math.max(views[0].z, views[1].z);
 
-  /** Change one picture, or both when the pair lines up (or `pane` is null: the buttons). */
+  /** Change both pictures the same way. `pane` is the one a gesture started on (null: the buttons). */
   const change = (pane: number | null, next: (v: View) => View) =>
-    setViews((v) => (pane === null || current?.aligned ? [next(v[0]), next(v[1])] : pane === 0 ? [next(v[0]), v[1]] : [v[0], next(v[1])]));
+    setViews((v) => {
+      const both = next(v[pane ?? 0]);
+      return [both, both];
+    });
 
   const go = (by: number) => {
     if (index === null) return;
