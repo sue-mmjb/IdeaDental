@@ -1,6 +1,8 @@
 import Link from "next/link";
-import { business, hours, nav } from "@/lib/content";
+import { localize, type Lang } from "@/lib/i18n";
+import { site } from "@/lib/site";
 import FooterMark from "./FooterMark";
+import LanguageLink from "../LanguageLink";
 import SmileWave from "../SmileWave";
 
 /**
@@ -11,22 +13,11 @@ import SmileWave from "../SmileWave";
  *    phone as on a desktop with nothing floating.
  * 2. Footer: brand, Visit, Explore and Services columns on the night background, a single line
  *    of small print, then the logo pressed page-wide into the background (FooterMark).
+ *    The brand column carries the language button, so it is at the foot of every page too.
+ *
+ * The services list (every service a link: the three with a page go there, the rest to the price
+ * list, where each one is a row) is in strings.ts, with the other words.
  */
-
-// Every service is a link: the three with a page of their own go there, the rest go to the
-// price list, where each one is a row.
-const serviceList = [
-  { label: "Dental implants", href: "/services/dental-implants" },
-  { label: "Metal braces", href: "/services/braces" },
-  { label: "Veneers", href: "/services/veneers" },
-  { label: "Cleanings", href: "/#pricing" },
-  { label: "Deep cleanings", href: "/#pricing" },
-  { label: "Perio maintenance", href: "/#pricing" },
-  { label: "Fillings & crowns", href: "/#pricing" },
-  { label: "Root canals", href: "/#pricing" },
-  { label: "Extractions & bone grafts", href: "/#pricing" },
-  { label: "Dentures & partials", href: "/#pricing" },
-];
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -38,7 +29,9 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   );
 }
 
-export default function Footer() {
+export default function Footer({ lang }: { lang: Lang }) {
+  const { business, hours, nav, t: words } = site(lang);
+  const t = words.footer;
   return (
     <>
       {/* Contact */}
@@ -53,10 +46,10 @@ export default function Footer() {
               data-reveal
               className="mx-auto mt-4 max-w-[18ch] font-display text-[clamp(32px,4vw,56px)] font-semibold leading-[1.05] tracking-[-0.04em]"
             >
-              Your smile starts here.
+              {t.heading}
             </h2>
             <p data-reveal className="mx-auto mt-4 max-w-[60ch] text-[16px] leading-relaxed text-muted">
-              Request an appointment, or call and speak to our bilingual team.
+              {t.intro}
             </p>
             <div data-reveal className="mt-7 flex flex-wrap justify-center gap-3">
               <a
@@ -65,30 +58,30 @@ export default function Footer() {
                 data-hover-scale
                 className="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3.5 text-[15px] font-medium text-white transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
-                Request an appointment
+                {t.request}
               </a>
             </div>
           </div>
 
           <dl data-reveal className="mx-auto mt-10 max-w-[760px] rounded-card bg-white px-5 py-2 ring-1 ring-line sm:px-8 md:mt-12">
-            <Row label="Address">
+            <Row label={t.address}>
               {business.address.line1}
               <br />
               {business.address.line2}
               <span className="text-muted"> · </span>
               <a href={business.mapsUrl} target="_blank" rel="noreferrer" className="whitespace-nowrap text-primary underline-offset-4 hover:underline">
-                Get directions
+                {t.directions}
               </a>
             </Row>
-            <Row label="Phone">
+            <Row label={t.phone}>
               <a href={business.phoneHref} className="font-display text-[18px] font-semibold tracking-[-0.01em] hover:text-primary">
                 {business.phone}
               </a>
             </Row>
-            <Row label="Fax">{business.fax}</Row>
+            <Row label={t.fax}>{business.fax}</Row>
             {/* Office hours: one row per day, time and note on the right, after the schedule table Sue approved. */}
             <div className="border-b border-line py-4">
-              <dt className="text-[12px] uppercase tracking-[0.12em] text-muted">Hours</dt>
+              <dt className="text-[12px] uppercase tracking-[0.12em] text-muted">{t.hours}</dt>
               <dd className="mt-2">
                 <ul className="divide-y divide-line/70">
                   {hours.map((h) => (
@@ -103,8 +96,8 @@ export default function Footer() {
                 </ul>
               </dd>
             </div>
-            <Row label="Languages">{business.languages} (se habla español)</Row>
-            <Row label="Dentist">Dr. Stephanie Vu, DDS</Row>
+            <Row label={t.languages}>{t.languagesValue(business.languages)}</Row>
+            <Row label={t.dentist}>{t.dentistValue}</Row>
           </dl>
         </div>
       </section>
@@ -117,26 +110,28 @@ export default function Footer() {
             <div className="col-span-2 md:col-span-1">
               {/* The name set in type, not the logo image: the logo itself stays in the top menu. */}
               <Link
-                href="/"
-                aria-label={`${business.name} home`}
+                href={localize("/", lang)}
+                aria-label={t.home(business.name)}
                 className="inline-block font-display text-[28px] font-bold leading-none tracking-[-0.03em] text-white md:text-[34px]"
               >
                 {business.name}
               </Link>
-              <p className="mt-3 max-w-[36ch] text-[15px] leading-relaxed text-white/85 md:mt-4 md:text-[16px]">
-                Idea Dental is a family and cosmetic dental practice in North Houston, providing personalized care in English and Spanish.
-              </p>
-              <p className="mt-2 text-[14px] leading-relaxed text-white/70 md:text-[15px]">Care provided by Dr. Stephanie Vu, DDS.</p>
+              <p className="mt-3 max-w-[36ch] text-[15px] leading-relaxed text-white/85 md:mt-4 md:text-[16px]">{t.about}</p>
+              <p className="mt-2 text-[14px] leading-relaxed text-white/70 md:text-[15px]">{t.careBy}</p>
+              <LanguageLink
+                icon
+                className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-white/30 px-4 text-[14px] font-medium text-white transition-colors hover:border-white md:mt-5"
+              />
             </div>
 
             <div>
-              <h3 className="text-[12px] font-medium uppercase tracking-[0.14em] text-white/60 md:text-[13px]">Visit</h3>
+              <h3 className="text-[12px] font-medium uppercase tracking-[0.14em] text-white/60 md:text-[13px]">{t.visit}</h3>
               <address className="mt-2 text-[14px] not-italic leading-relaxed text-white/85 md:mt-3 md:text-[15px]">
                 <a
                   href={business.mapsUrl}
                   target="_blank"
                   rel="noreferrer"
-                  aria-label={`${business.name}, ${business.address.line1}, ${business.address.line2}: open in Google Maps`}
+                  aria-label={t.map(`${business.name}, ${business.address.line1}, ${business.address.line2}`)}
                   className="transition-colors hover:text-white"
                 >
                   {business.name}
@@ -149,11 +144,11 @@ export default function Footer() {
             </div>
 
             <div>
-              <h3 className="text-[12px] font-medium uppercase tracking-[0.14em] text-white/60 md:text-[13px]">Explore</h3>
+              <h3 className="text-[12px] font-medium uppercase tracking-[0.14em] text-white/60 md:text-[13px]">{t.explore}</h3>
               <ul className="mt-1 text-[14px] text-white/85 md:mt-2 md:text-[15px]">
                 {nav.map((item) => (
                   <li key={item.href}>
-                    <Link href={item.href} className="inline-block py-1.5 transition-colors hover:text-white md:py-1">
+                    <Link href={localize(item.href, lang)} className="inline-block py-1.5 transition-colors hover:text-white md:py-1">
                       {item.label}
                     </Link>
                   </li>
@@ -162,11 +157,11 @@ export default function Footer() {
             </div>
 
             <div className="col-span-2 md:col-span-1">
-              <h3 className="text-[12px] font-medium uppercase tracking-[0.14em] text-white/60 md:text-[13px]">Services</h3>
+              <h3 className="text-[12px] font-medium uppercase tracking-[0.14em] text-white/60 md:text-[13px]">{t.services}</h3>
               <ul className="mt-1 grid grid-cols-2 gap-x-6 text-[14px] text-white/85 md:mt-2 md:grid-cols-1 md:text-[15px]">
-                {serviceList.map((item) => (
+                {t.serviceList.map((item) => (
                   <li key={item.label}>
-                    <Link href={item.href} className="inline-block py-1.5 transition-colors hover:text-white md:py-1">
+                    <Link href={localize(item.href, lang)} className="inline-block py-1.5 transition-colors hover:text-white md:py-1">
                       {item.label}
                     </Link>
                   </li>
@@ -177,10 +172,8 @@ export default function Footer() {
 
           <div className="mt-6 flex items-center justify-between gap-4 border-t border-white/10 py-4 text-[12px] text-white/55 md:mt-12 md:py-6 md:text-[13px]">
             {/* Year comes from the build, so it never goes stale; Vercel rebuilds on every deploy. */}
-            <p>
-              © {new Date().getFullYear()} {business.name} · Houston, Texas · All rights reserved.
-            </p>
-            <p className="shrink-0">Hablamos Español</p>
+            <p>{t.rights(new Date().getFullYear(), business.name)}</p>
+            <p className="shrink-0">{t.spanish}</p>
           </div>
 
           {/* Below lg the bottom padding keeps the mark clear of the fixed call / appointment bar. */}

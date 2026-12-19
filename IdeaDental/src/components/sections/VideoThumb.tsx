@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useStrings } from "../LangProvider";
 
 type Props = { id: string; title: string; start?: number };
 
@@ -12,6 +13,7 @@ type Props = { id: string; title: string; start?: number };
  * Before JS runs it is an ordinary link, so the video is still reachable either way.
  */
 export default function VideoThumb({ id, title, start }: Props) {
+  const t = useStrings().technology;
   const [playing, setPlaying] = useState(false);
 
   const frame = "relative mt-3 aspect-video overflow-hidden rounded-card bg-night md:mt-5";
@@ -45,7 +47,7 @@ export default function VideoThumb({ id, title, start }: Props) {
       href={`https://www.youtube.com/watch?v=${id}${start ? `&t=${start}s` : ""}`}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`Play the video: ${title}, on YouTube`}
+      aria-label={t.play(title)}
       onClick={(e) => {
         e.preventDefault();
         setPlaying(true);

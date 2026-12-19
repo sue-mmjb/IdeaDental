@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useStrings } from "../LangProvider";
 
 /**
  * The hero slideshow's controls: one dot per photo and a pause / play button. On a touch screen
@@ -49,6 +50,7 @@ async function bringForward(hero: HTMLElement) {
 }
 
 export default function HeroSlideControls({ labels }: { labels: string[] }) {
+  const t = useStrings().hero;
   const count = labels.length;
   const root = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(0);
@@ -165,12 +167,12 @@ export default function HeroSlideControls({ labels }: { labels: string[] }) {
   }, [still, count]);
 
   return (
-    <div ref={root} role="group" aria-label="Hero photos" className="-ml-[13px] flex shrink-0 items-center gap-1">
+    <div ref={root} role="group" aria-label={t.photos} className="-ml-[13px] flex shrink-0 items-center gap-1">
       {labels.map((label, i) => (
         <button
           key={label}
           type="button"
-          aria-label={`Photo ${i + 1} of ${count}: ${label}`}
+          aria-label={t.photo(i + 1, count, label)}
           aria-current={i === shown ? "true" : undefined}
           onClick={() => {
             setShown(i);
@@ -188,7 +190,7 @@ export default function HeroSlideControls({ labels }: { labels: string[] }) {
       ))}
       <button
         type="button"
-        aria-label={playing ? "Pause the photos" : "Play the photos"}
+        aria-label={playing ? t.pause : t.play}
         onClick={() => setPlaying((p) => !p)}
         className={`ml-1 grid size-11 place-items-center rounded-full text-white/75 transition-colors hover:text-white ${focus}`}
       >

@@ -2,32 +2,33 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { faqs } from "@/lib/content";
+import type { faqs } from "@/lib/content";
+import { localize } from "@/lib/i18n";
 import { toggleHeight } from "@/lib/motion";
 import { Eyebrow, Heading, raisePlus } from "../ui";
 import { Chevron } from "../icons";
 import SmileWave from "../SmileWave";
 import AskIdeaDental from "./AskIdeaDental";
+import { useShared, useStrings } from "../LangProvider";
 
 const INITIAL_OPEN = 0;
-/** How many questions the homepage shows; the rest live on /faq. */
-export const HOME_FAQ_COUNT = 6;
 
 type Props = {
-  /** Homepage: the first few questions beside the assistant, with a link to the full list. */
+  /** Homepage: the questions beside the assistant, with a link to the full list. */
   compact?: boolean;
-  /** A page's own subset of questions (service pages); defaults to the whole list. */
-  items?: typeof faqs;
+  /** The questions to show, in the page's language: all of them, or the page's own few. */
+  items: typeof faqs;
   /** The smile wave behind the list: for the FAQ page, where this section is the page. */
   wave?: boolean;
   /** Heading above the list when not compact. */
   title?: string;
 };
 
-export default function Faq({ compact = false, items: given, title, wave = false }: Props) {
+export default function Faq({ compact = false, items, title, wave = false }: Props) {
+  const { lang } = useShared();
+  const t = useStrings().faq;
   const root = useRef<HTMLElement>(null);
   const [open, setOpen] = useState<number | null>(INITIAL_OPEN);
-  const items = given ?? (compact ? faqs.slice(0, HOME_FAQ_COUNT) : faqs);
 
   // House expand/collapse (services-motion/analysis/transitions.md §B): the outgoing item
   // collapses faster so it's out of the way; the incoming one expands and its text waits a beat.
@@ -102,15 +103,15 @@ export default function Faq({ compact = false, items: given, title, wave = false
       <div className="container-x">
         <div className="grid gap-5 md:grid-cols-2 md:items-end md:gap-10 lg:gap-14">
           <div data-reveal>
-            <Eyebrow>FAQs</Eyebrow>
+            <Eyebrow>{t.eyebrow}</Eyebrow>
             <Heading className="mt-4">
-              Got Questions?
+              {t.heading[0]}
               <br />
-              We’re Here to Help.
+              {t.heading[1]}
             </Heading>
           </div>
           <p data-reveal className="max-w-[46ch] text-[15px] leading-relaxed text-muted md:mb-2">
-            Quick answers about our hours, prices, insurance, payment and what to expect at your first visit.
+            {t.intro}
           </p>
         </div>
 
@@ -119,11 +120,11 @@ export default function Faq({ compact = false, items: given, title, wave = false
             {list}
             <div data-reveal className="mt-8">
               <Link
-                href="/faq"
+                href={localize("/faq", lang)}
                 data-hover-scale
                 className="group inline-flex items-center gap-4 rounded-full border border-ink/70 py-1 pl-6 pr-1 text-[15px] font-medium text-ink transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
-                See more questions
+                {t.more}
                 <span className="grid size-10 place-items-center rounded-full bg-primary text-white">
                   <Chevron dir="right" className="size-4" />
                 </span>
@@ -133,11 +134,10 @@ export default function Faq({ compact = false, items: given, title, wave = false
 
           <div>
             <p data-reveal className="font-display text-[19px] font-semibold tracking-[-0.01em]">
-              Still have a question? Ask Idea Dental.
+              {t.askTitle}
             </p>
             <p data-reveal className="mt-2 text-[15px] leading-relaxed text-muted">
-              Our assistant answers questions about treatments, insurance and payment any time. For
-              appointments, text or call the office.
+              {t.askBody}
             </p>
             <div className="mt-6">
               <AskIdeaDental />

@@ -1,7 +1,8 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { pricing, type PriceRow } from "./content";
+import { pricing, priceKey, type PriceRow } from "./content";
+import type { Strings } from "./strings";
 
 /**
  * The visitor's estimate: which treatments they picked, how many of each, and the total.
@@ -13,12 +14,15 @@ import { pricing, type PriceRow } from "./content";
  *
  * It adds up the published prices and nothing else. A price published as a range keeps its range
  * in the total ("$2,500 – $5,500+"), and an open-ended one ("From $250") keeps its "From" or plus.
+ *
+ * Picks are kept by the English name of the treatment (priceKey), so they stay picked when the
+ * visitor switches language; the list and the message are written in the page's language.
  */
 
 export const MAX_QTY = 9;
 const KEY = "idea-dental-estimate";
 
-/** Quantity by treatment name; absent means not in the estimate. */
+/** Quantity by (English) treatment name; absent means not in the estimate. */
 type Picks = Readonly<Record<string, number>>;
 const NONE: Picks = {};
 
@@ -59,7 +63,7 @@ function subscribe(listener: () => void) {
   return () => void listeners.delete(listener);
 }
 
-/** Add (or with a negative number, remove) one treatment. */
+/** Add (or with a negative number, remove) one treatment, by its priceKey. */
 export function changeEstimate(item: string, by: number) {
   const n = Math.min(MAX_QTY, Math.max(0, (picks[item] ?? 0) + by));
   const next = { ...picks };
@@ -74,37 +78,39 @@ const dollars = (n: number) => "$" + n.toLocaleString("en-US");
 
 /**
  * The lowest and highest figure in a published price ("$2,500–$5,500+" has both, "$75" has one),
- * and whether the price is open-ended ("From $250", "$5,500+").
+ * and whether the price is open-ended ("From $250" or, in Spanish, "Desde $250"; "$5,500+").
  */
 function parsePrice(price: string) {
   const figures = [...price.matchAll(/\$([\d,]+)/g)].map((m) => Number(m[1].replace(/,/g, "")));
   const min = figures[0] ?? 0;
-  return { min, max: figures.at(-1) ?? min, open: /from|\+/i.test(price) };
+  return { min, max: figures.at(-1) ?? min, open: /from|desde|\+/i.test(price) };
 }
 
-function summarise(qty: Picks, rows: PriceRow[]) {
-  const picked = rows.filter((r) => qty[r.item]);
-  const low = picked.reduce((sum, r) => sum + parsePrice(r.price).min * qty[r.item], 0);
-  const high = picked.reduce((sum, r) => sum + parsePrice(r.price).max * qty[r.item], 0);
+function summarise(qty: Picks, rows: PriceRow[], words: Strings["estimate"]) {
+  const n = (r: PriceRow) => qty[priceKey(r)] ?? 0;
+  const picked = rows.filter(n);
+  const low = picked.reduce((sum, r) => sum + parsePrice(r.price).min * n(r), 0);
+  const high = picked.reduce((sum, r) => sum + parsePrice(r.price).max * n(r), 0);
   const open = picked.some((r) => parsePrice(r.price).open);
   // A range when any price is one; otherwise one figure, led by "From" when a price is open-ended.
-  const total = high > low ? `${dollars(low)} – ${dollars(high)}${open ? "+" : ""}` : (open ? "From " : "") + dollars(low);
-  const list = picked.map((r) => (qty[r.item] > 1 ? `${qty[r.item]} × ${r.item}` : r.item)).join(", ");
+  const total = high > low ? `${dollars(low)} – ${dollars(high)}${open ? "+" : ""}` : (open ? words.from : "") + dollars(low);
+  const list = picked.map((r) => (n(r) > 1 ? `${n(r)} × ${r.item}` : r.item)).join(", ");
   return {
     qty,
     /** How many different treatments are picked. */
     count: picked.length,
     total,
     list,
-    message: `Hi Idea Dental, I'd like to request an appointment. I'm interested in: ${list}. Website estimate: ${total.toLowerCase()}.`,
+    message: words.message(list, total.toLowerCase()),
   };
 }
 
-export function useEstimate() {
+/** The estimate, written with `rows` (the price list in the page's language) and its `words`. */
+export function useEstimate(rows: PriceRow[], words: Strings["estimate"]) {
   const qty = useSyncExternalStore(
     subscribe,
     () => picks,
     () => NONE,
   );
-  return summarise(qty, pricing);
+  return summarise(qty, rows, words);
 }

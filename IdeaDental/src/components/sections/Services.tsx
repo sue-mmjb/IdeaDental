@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { about, services, type ServiceCategory } from "@/lib/content";
+import type { ServiceCategory } from "@/lib/content";
+import { localize, type Lang } from "@/lib/i18n";
+import { site } from "@/lib/site";
 import { ArrowPill, Heading } from "../ui";
 import { ArrowUpRight } from "../icons";
 import SmileWave from "../SmileWave";
@@ -61,11 +63,11 @@ function QuestionCard({ s, className = "" }: { s: ServiceCategory; className?: s
   );
 }
 
-function ServiceCard({ s, large, className = "" }: { s: ServiceCategory; large?: boolean; className?: string }) {
+function ServiceCard({ s, large, lang, className = "" }: { s: ServiceCategory; large?: boolean; lang: Lang; className?: string }) {
   if (s.cutout) return <QuestionCard s={s} className={className} />;
   return (
     <Link
-      href={s.cta.href}
+      href={localize(s.cta.href, lang)}
       aria-label={`${s.label}: ${s.cta.label.toLowerCase()}`}
       data-reveal
       data-zoom-card
@@ -107,7 +109,8 @@ function ServiceCard({ s, large, className = "" }: { s: ServiceCategory; large?:
   );
 }
 
-export default function Services() {
+export default function Services({ lang }: { lang: Lang }) {
+  const { about, services, t } = site(lang);
   const [restorative, braces, cosmetic, faq] = services;
   return (
     <section id="services" className="relative isolate bg-surface py-10 md:py-20">
@@ -116,8 +119,8 @@ export default function Services() {
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-6">
           <div>
             <Heading data-reveal className="text-[clamp(28px,3.9vw,60px)]">
-              One office.
-              <br className="hidden md:block" /> Every stage of your smile.
+              {t.services.heading[0]}
+              <br className="hidden md:block" /> {t.services.heading[1]}
             </Heading>
             <p data-reveal className="mt-3 max-w-[52ch] text-[14px] leading-relaxed text-muted md:mt-5 md:text-[15px]">
               {about.underOneRoof}
@@ -125,7 +128,7 @@ export default function Services() {
           </div>
           <div data-reveal className="hidden shrink-0 whitespace-nowrap md:mb-2 md:block">
             <ArrowPill solid href="#contact" data-appointment>
-              Request an Appointment
+              {t.header.request}
             </ArrowPill>
           </div>
         </div>
@@ -134,12 +137,12 @@ export default function Services() {
         <div className="mt-6 grid gap-3 md:mt-12 md:gap-5">
           <div className="grid grid-cols-2 gap-3 md:h-[clamp(340px,30vw,460px)] md:grid-cols-[1.866fr_1fr] md:gap-5">
             {/* Dr. Vu, 2026-11-05: highlight braces, so they take the wide tile. */}
-            <ServiceCard s={braces} large />
-            <ServiceCard s={restorative} />
+            <ServiceCard s={braces} large lang={lang} />
+            <ServiceCard s={restorative} lang={lang} />
           </div>
           <div className="grid grid-cols-2 gap-3 md:h-[clamp(340px,30vw,460px)] md:grid-cols-[1.866fr_1fr] md:gap-5">
-            <ServiceCard s={cosmetic} large />
-            <ServiceCard s={faq} />
+            <ServiceCard s={cosmetic} large lang={lang} />
+            <ServiceCard s={faq} lang={lang} />
           </div>
         </div>
       </div>

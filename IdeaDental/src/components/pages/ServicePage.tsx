@@ -9,31 +9,28 @@ import CasePhoto from "@/components/CasePhoto";
 import CaseViewer from "@/components/CaseViewer";
 import SmileWave from "@/components/SmileWave";
 import { PrimaryButton, raisePlus } from "@/components/ui";
-import { business, results, reviewSummary } from "@/lib/content";
-import { costLine, faqsFor, pricesFor, servicePages, serviceSlugs } from "@/lib/services";
+import { alternates, localize, type Lang } from "@/lib/i18n";
+import { faqsFor, pricesFor, serviceSlugs } from "@/lib/services";
+import { site } from "@/lib/site";
 
-export const dynamicParams = false;
+/** For each language's app/.../services/[slug]/page.tsx: one page per service, the same slugs in both. */
+export const serviceParams = () => serviceSlugs.map((slug) => ({ slug }));
 
-export function generateStaticParams() {
-  return serviceSlugs.map((slug) => ({ slug }));
-}
-
-type Props = { params: Promise<{ slug: string }> };
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
-  const page = servicePages[slug];
-  return page ? { title: page.metaTitle, description: page.metaDescription } : {};
+export function serviceMeta(lang: Lang, slug: string): Metadata {
+  const page = site(lang).servicePages[slug];
+  return page ? { title: page.metaTitle, description: page.metaDescription, alternates: alternates(`/services/${slug}`) } : {};
 }
 
 /** One treatment, on its own page: Sue's service copy in the order her briefs set. */
-export default async function ServicePage({ params }: Props) {
-  const { slug } = await params;
-  const page = servicePages[slug];
+export default function ServicePage({ lang, slug }: { lang: Lang; slug: string }) {
+  const c = site(lang);
+  const { business, reviewSummary, costLine } = c;
+  const t = c.t.servicePage;
+  const page = c.servicePages[slug];
   if (!page) notFound();
 
-  const prices = pricesFor(page.cost.items);
-  const cases = page.gallery.map((k) => results.find((r) => r.key === k)).filter((r) => r !== undefined);
+  const prices = pricesFor(page.cost.items, c.pricing);
+  const cases = page.gallery.map((k) => c.results.find((r) => r.key === k)).filter((r) => r !== undefined);
 
   return (
     <>
@@ -44,20 +41,20 @@ export default async function ServicePage({ params }: Props) {
           <div className="absolute inset-0 -z-10 bg-linear-to-r from-night via-night/85 to-night/40" />
           <Header />
           <div className="container-x pb-14 pt-10 md:pb-20 md:pt-14">
-            <p className="text-[15px] text-white/70">Idea Dental · Houston, TX · Se habla español</p>
+            <p className="text-[15px] text-white/70">{t.kicker}</p>
             <h1 className="mt-4 max-w-[18ch] font-display text-[clamp(34px,4.6vw,68px)] font-semibold leading-[1.06] tracking-[-0.035em]">
               {page.h1}
             </h1>
             <p className="mt-5 max-w-[56ch] text-[16px] leading-relaxed text-white/80">{page.lead}</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <PrimaryButton href="/#contact" data-appointment className="px-7 py-3.5">
-                Request an Appointment
+              <PrimaryButton href={localize("/#contact", lang)} data-appointment className="px-7 py-3.5">
+                {c.t.header.request}
               </PrimaryButton>
               <Link
-                href="/#pricing"
+                href={localize("/#pricing", lang)}
                 className="inline-flex items-center gap-2 rounded-full border border-white/40 px-7 py-3.5 text-[15px] font-medium text-white transition-colors hover:border-white"
               >
-                See our prices
+                {t.prices}
               </Link>
             </div>
             <p className="mt-6 flex items-center gap-2 text-[14px] text-white/80">
@@ -113,12 +110,12 @@ export default async function ServicePage({ params }: Props) {
 
               <div data-reveal>
                 <h2 className="font-display text-[clamp(24px,2.4vw,34px)] font-semibold leading-[1.15] tracking-[-0.025em]">
-                  Cost &amp; payment
+                  {t.cost}
                 </h2>
                 <p className="mt-4 text-[16px] leading-[1.7] text-muted">{raisePlus(page.cost.intro)}</p>
                 {prices.length > 0 && (
                   <table className="mt-5 w-full border-collapse text-left">
-                    <caption className="sr-only">Prices</caption>
+                    <caption className="sr-only">{t.pricesCaption}</caption>
                     <tbody>
                       {prices.map((p) => (
                         <tr key={p.item} className="border-b border-line">
@@ -139,11 +136,11 @@ export default async function ServicePage({ params }: Props) {
             <aside className="md:pt-2">
               {cases.length > 0 && (
                 <div data-reveal>
-                  <p className="text-[13px] uppercase tracking-[0.12em] text-muted">Real patient results</p>
+                  <p className="text-[13px] uppercase tracking-[0.12em] text-muted">{t.results}</p>
                   <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-1">
                     {cases.map((r) => (
                       <figure key={r.key}>
-                        <CasePhoto result={r} sizes="(min-width: 768px) 320px, 45vw" />
+                        <CasePhoto result={r} lang={lang} sizes="(min-width: 768px) 320px, 45vw" />
                         <figcaption className="mt-2 text-[14px]">
                           <span className="font-medium">{r.treatment}</span>
                           {r.timing && <span className="text-muted"> · {r.timing}</span>}
@@ -151,27 +148,27 @@ export default async function ServicePage({ params }: Props) {
                       </figure>
                     ))}
                   </div>
-                  <Link href="/before-after" className="mt-4 inline-block text-[14px] font-medium text-primary hover:underline">
-                    See the full gallery →
+                  <Link href={localize("/before-after", lang)} className="mt-4 inline-block text-[14px] font-medium text-primary hover:underline">
+                    {t.gallery}
                   </Link>
                 </div>
               )}
               <div data-reveal className="mt-10 rounded-card bg-surface p-6 text-[15px] leading-relaxed text-muted">
-                Care provided by <span className="font-medium text-ink">Dr. Stephanie Vu, DDS</span>. Bilingual team,
-                English and Spanish. {business.address.line1}, {business.address.line2}.
+                {t.careBy} <span className="font-medium text-ink">{t.doctor}</span>. {t.team} {business.address.line1},{" "}
+                {business.address.line2}.
               </div>
             </aside>
           </div>
         </section>
 
-        <Faq items={faqsFor(page.faqs)} title={`Common questions about ${page.name.toLowerCase()}`} />
+        <Faq items={faqsFor(page.faqs, c.faqs)} title={page.faqTitle ?? t.faqTitle(page.name)} />
 
         {/* Related */}
         <section className="bg-surface py-10">
           <div className="container-x flex flex-wrap items-center gap-x-6 gap-y-3 text-[15px]">
-            <span className="text-muted">Related:</span>
+            <span className="text-muted">{t.related}</span>
             {page.related.map((r) => (
-              <Link key={r.href} href={r.href} className="font-medium text-ink underline-offset-4 hover:text-primary hover:underline">
+              <Link key={r.href} href={localize(r.href, lang)} className="font-medium text-ink underline-offset-4 hover:text-primary hover:underline">
                 {r.label}
               </Link>
             ))}
@@ -179,7 +176,7 @@ export default async function ServicePage({ params }: Props) {
         </section>
       </main>
       {cases.length > 0 && <CaseViewer cases={cases} />}
-      <Footer />
+      <Footer lang={lang} />
     </>
   );
 }

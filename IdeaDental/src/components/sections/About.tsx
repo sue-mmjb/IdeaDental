@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { about } from "@/lib/content";
+import type { Lang } from "@/lib/i18n";
+import { site } from "@/lib/site";
 import { Eyebrow } from "../ui";
 import s from "./about.module.css";
 
@@ -10,7 +11,8 @@ import s from "./about.module.css";
  * text; on a phone it sits under the text and fades out upwards (about.module.css).
  * The treatment area is used because no other part of the site shows it.
  */
-export default function About() {
+export default function About({ lang }: { lang: Lang }) {
+  const { about } = site(lang);
   return (
     <section id="about" className="relative isolate overflow-clip bg-paper pb-[68vw] pt-14 md:flex md:min-h-[clamp(440px,40vw,600px)] md:items-center md:py-20">
       <div aria-hidden className={s.backdrop}>

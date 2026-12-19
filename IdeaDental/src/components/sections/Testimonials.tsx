@@ -1,10 +1,11 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { reviewSummary, testimonials } from "@/lib/content";
+import type { reviewSummary as englishSummary, testimonials as englishTestimonials } from "@/lib/content";
 import { arrive, leave } from "@/lib/motion";
 import { Eyebrow, NavArrow } from "../ui";
 import { Quote } from "../icons";
+import { useStrings } from "../LangProvider";
 
 const initials = (name: string) =>
   name
@@ -14,7 +15,11 @@ const initials = (name: string) =>
     .replace(/[^A-Z]/gi, "")
     .slice(0, 2);
 
-export default function Testimonials() {
+type Props = { testimonials: typeof englishTestimonials; reviewSummary: typeof englishSummary };
+
+/** The reviews come from the page, in its language. */
+export default function Testimonials({ testimonials, reviewSummary }: Props) {
+  const words = useStrings().reviews;
   const root = useRef<HTMLElement>(null);
   const [index, setIndex] = useState(0);
   const t = testimonials[index];
@@ -30,16 +35,16 @@ export default function Testimonials() {
   return (
     <section
       ref={root}
-      aria-roledescription="carousel"
-      aria-label="Patient reviews"
+      aria-roledescription={words.carousel}
+      aria-label={words.region}
       className="bg-surface py-10 md:py-20"
     >
       <div className="container-x grid gap-8 md:grid-cols-[1fr_auto_1.15fr] md:gap-10 lg:gap-16">
         <div className="flex flex-col justify-between gap-6 md:gap-10">
           <div data-reveal>
-            <Eyebrow>Patient Reviews</Eyebrow>
+            <Eyebrow>{words.eyebrow}</Eyebrow>
             <p className="mt-3 font-display text-[clamp(17px,1.9vw,28px)] font-medium leading-[1.3] tracking-[-0.02em] text-ink/75 md:max-w-[26ch]">
-              See why Houston patients choose Idea Dental for affordable, compassionate dental care.
+              {words.intro}
             </p>
             <p className="mt-4 flex items-baseline gap-3 md:mt-6">
               <span className="font-display text-[28px] font-semibold tracking-[-0.02em] md:text-[34px]">
@@ -52,8 +57,8 @@ export default function Testimonials() {
             </p>
           </div>
           <div data-reveal className="hidden items-center gap-3 md:flex">
-            <NavArrow dir="left" active={false} onClick={() => go(-1)} />
-            <NavArrow dir="right" active onClick={() => go(1)} />
+            <NavArrow dir="left" active={false} aria-label={words.previous} onClick={() => go(-1)} />
+            <NavArrow dir="right" active aria-label={words.next} onClick={() => go(1)} />
             <p className="ml-3 text-[13px] tabular-nums text-muted" aria-live="polite">
               {index + 1} / {testimonials.length}
             </p>
@@ -79,13 +84,14 @@ export default function Testimonials() {
               </span>
               <div>
                 <p className="text-[16px] font-medium">{t.name}</p>
-                <p className="mt-0.5 text-[13px] text-muted">Idea Dental patient</p>
+                <p className="mt-0.5 text-[13px] text-muted">{words.patient}</p>
+                {words.translated && <p className="mt-0.5 text-[12px] text-muted">{words.translated}</p>}
               </div>
             </figcaption>
           </div>
           <div className="mt-5 flex items-center gap-3 md:hidden">
-            <NavArrow dir="left" active={false} onClick={() => go(-1)} />
-            <NavArrow dir="right" active onClick={() => go(1)} />
+            <NavArrow dir="left" active={false} aria-label={words.previous} onClick={() => go(-1)} />
+            <NavArrow dir="right" active aria-label={words.next} onClick={() => go(1)} />
             <p className="ml-2 text-[13px] tabular-nums text-muted">
               {index + 1} / {testimonials.length}
             </p>

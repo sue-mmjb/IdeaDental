@@ -11,7 +11,8 @@ const nextConfig: NextConfig =
         output: "export",
         basePath: pagesBasePath,
         trailingSlash: true,
-        env: { NEXT_PUBLIC_BASE_PATH: pagesBasePath },
+        // SITE_URL: the full address, for the hreflang links between English and Spanish pages.
+        env: { NEXT_PUBLIC_BASE_PATH: pagesBasePath, SITE_URL: `https://sue-mmjb.github.io${pagesBasePath}` },
         // No image-optimisation server on Pages: the loader just adds the sub-path to /images/... URLs.
         images: { loader: "custom", loaderFile: "./src/lib/image-loader.ts" },
       }

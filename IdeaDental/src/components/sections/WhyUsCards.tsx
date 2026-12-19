@@ -1,4 +1,4 @@
-import { whyUs } from "@/lib/content";
+import type { whyUs } from "@/lib/content";
 import { CalendarCheck, Family, PriceTag, ScanTooth, SpeechBubbles } from "../icons";
 
 /** One line icon per reason, in the order of `whyUs.reasons`. */
@@ -11,14 +11,14 @@ const icons = [PriceTag, SpeechBubbles, ScanTooth, CalendarCheck, Family];
  * on one screen with nothing to swipe (Dr. Vu, 2026-12-16).
  * Tablets: a card each, two per row, the fifth centred. Desktop: three, then two centred underneath.
  */
-export default function WhyUsCards() {
+export default function WhyUsCards({ reasons }: { reasons: typeof whyUs.reasons }) {
   return (
     <ul
       role="list"
       data-reveal
       className="mt-5 divide-y divide-line rounded-[18px] border border-brand/20 bg-white px-3.5 shadow-[0_1px_2px_rgb(15_42_51/0.04),0_10px_28px_-18px_rgb(15_42_51/0.22)] md:mt-12 md:grid md:auto-rows-fr md:grid-cols-4 md:gap-5 md:divide-y-0 md:rounded-none md:border-0 md:bg-transparent md:px-0 md:shadow-none lg:grid-cols-6 lg:gap-6"
     >
-      {whyUs.reasons.map((reason, i) => {
+      {reasons.map((reason, i) => {
         const Icon = icons[i];
         // The last row is centred: the fifth card on tablets, the fourth and fifth on desktop.
         const place = i === 4 ? "md:col-start-2 lg:col-start-auto" : i === 3 ? "lg:col-start-2" : "";

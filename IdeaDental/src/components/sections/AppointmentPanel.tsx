@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { OPEN_APPOINTMENT } from "@/lib/appointment";
-import { business, hours } from "@/lib/content";
+import { business, hours as englishHours } from "@/lib/content";
+import { localize } from "@/lib/i18n";
 import { Clock, Phone, Pin } from "../icons";
+import { useShared, useStrings } from "../LangProvider";
 
 /**
  * One small panel behind every "Request an Appointment" button.
@@ -25,17 +27,22 @@ import { Clock, Phone, Pin } from "../icons";
  * focus back to the button that opened it. Nothing is sent anywhere and no booking is claimed.
  */
 
-const usual = "Hi Idea Dental, I'd like to request an appointment.";
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 const action = `inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 py-3.5 text-[15px] font-medium transition-colors ${focus}`;
 
-/** Today's row of the office hours, by the clock in Houston rather than the visitor's own. */
-function todayInHouston() {
+/**
+ * Today's row of the office hours, by the clock in Houston rather than the visitor's own. The day
+ * is found in the English hours and shown from `hours`, the same list in the page's language.
+ */
+function todayInHouston(hours: typeof englishHours) {
   const day = new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: "America/Chicago" }).format(new Date());
-  return hours.find((h) => h.day === day) ?? null;
+  return hours[englishHours.findIndex((h) => h.day === day)] ?? null;
 }
 
 export default function AppointmentPanel() {
+  const { lang, hours } = useShared();
+  const t = useStrings().appointment;
+  const usual = t.message;
   const dialog = useRef<HTMLDialogElement>(null);
   const [today, setToday] = useState<(typeof hours)[number] | null>(null);
   const [copied, setCopied] = useState(false);
@@ -46,7 +53,7 @@ export default function AppointmentPanel() {
     const open = (text: string) => {
       const el = dialog.current;
       if (!el || typeof el.showModal !== "function") return;
-      setToday(todayInHouston());
+      setToday(todayInHouston(hours));
       setCopied(false);
       setMessage(text);
       if (!el.open) el.showModal();
@@ -67,7 +74,7 @@ export default function AppointmentPanel() {
       document.removeEventListener("click", onClick);
       window.removeEventListener(OPEN_APPOINTMENT, onRequest);
     };
-  }, []);
+  }, [hours, usual]);
 
   const close = () => dialog.current?.close();
 
@@ -92,11 +99,9 @@ export default function AppointmentPanel() {
       <div className="relative p-6 pb-[max(24px,env(safe-area-inset-bottom))] sm:p-8">
         <p className="text-[12px] uppercase tracking-[0.14em] text-muted">{business.name} · Houston, TX</p>
         <h2 id="appointment-title" className="mt-2 pr-10 font-display text-[26px] font-semibold leading-[1.1] tracking-[-0.03em] sm:text-[28px]">
-          Request an appointment
+          {t.title}
         </h2>
-        <p className="mt-2 text-left text-[15px] leading-relaxed text-muted">
-          We book by text or phone, in English or Spanish. Hablamos español.
-        </p>
+        <p className="mt-2 text-left text-[15px] leading-relaxed text-muted">{t.intro}</p>
 
         <div className="mt-5 flex gap-2">
           <a
@@ -104,10 +109,10 @@ export default function AppointmentPanel() {
             onClick={close}
             className={`${action} bg-primary text-white hover:bg-primary-hover`}
           >
-            Text us
+            {t.text}
           </a>
           <a href={business.phoneHref} onClick={close} className={`${action} border border-ink/30 text-ink hover:border-primary hover:text-primary`}>
-            <Phone className="size-4" /> Call us
+            <Phone className="size-4" /> {t.call}
           </a>
         </div>
 
@@ -115,7 +120,7 @@ export default function AppointmentPanel() {
         <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-surface px-4 py-3">
           <div className="min-w-0">
             <p className="font-display text-[20px] font-semibold leading-tight tracking-[-0.01em]">{business.phone}</p>
-            <p className="mt-0.5 text-left text-[12px] leading-snug text-muted">On a computer? Text or call this number from your phone.</p>
+            <p className="mt-0.5 text-left text-[12px] leading-snug text-muted">{t.computer}</p>
           </div>
           <button
             type="button"
@@ -123,7 +128,7 @@ export default function AppointmentPanel() {
             aria-live="polite"
             className={`shrink-0 rounded-full border border-ink/25 px-4 py-2 text-[13px] font-medium text-ink transition-colors hover:border-primary hover:text-primary ${focus}`}
           >
-            {copied ? "Copied" : "Copy"}
+            {copied ? t.copied : t.copy}
           </button>
         </div>
 
@@ -132,7 +137,7 @@ export default function AppointmentPanel() {
             <li className="flex gap-2.5">
               <Clock className="mt-0.5 size-4 shrink-0 text-primary" />
               <span>
-                <span className="text-muted">Today, {today.day}: </span>
+                <span className="text-muted">{t.today(today.day)}</span>
                 <span className="font-medium">{today.time}</span>
                 {today.note && <span className="text-muted"> · {today.note}</span>}
               </span>
@@ -144,19 +149,19 @@ export default function AppointmentPanel() {
               {business.address.line1}, {business.address.line2}
               <span className="text-muted"> · </span>
               <a href={business.mapsUrl} target="_blank" rel="noreferrer" className={`whitespace-nowrap text-primary underline-offset-4 hover:underline ${focus}`}>
-                Get directions
+                {t.directions}
               </a>
             </span>
           </li>
         </ul>
-        <Link href="/#contact" onClick={close} className={`mt-4 inline-block text-[13px] text-muted underline underline-offset-4 hover:text-primary ${focus}`}>
-          All office hours and details
+        <Link href={localize("/#contact", lang)} onClick={close} className={`mt-4 inline-block text-[13px] text-muted underline underline-offset-4 hover:text-primary ${focus}`}>
+          {t.details}
         </Link>
 
         {/* Last in the page order so the panel opens with focus on "Text us"; first to the eye. */}
         <button
           type="button"
-          aria-label="Close"
+          aria-label={t.close}
           onClick={close}
           className={`absolute right-4 top-4 grid size-10 place-items-center rounded-full text-ink/60 transition-colors hover:bg-surface hover:text-ink sm:right-5 sm:top-5 ${focus}`}
         >

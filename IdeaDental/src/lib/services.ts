@@ -4,7 +4,7 @@
 // whitening, no emergency service, no "orthodontist" claims, no free / $0 offers, and the
 // approved price list. Same-day treatment is paid in full; multi-visit care can go on a plan.
 
-import { faqs, pricing } from "./content";
+import { faqs, pricing, priceKey, type PriceRow } from "./content";
 
 export type ServiceSection = {
   heading: string;
@@ -26,8 +26,10 @@ export type ServicePage = {
   cost: { intro: string; items: string[] };
   /** Gallery cards to show, by `results` key. */
   gallery: string[];
-  /** Questions to embed, matched against the FAQ list by exact text. */
+  /** Questions to embed, matched against the (English) FAQ list by exact text. */
   faqs: string[];
+  /** Heading over those questions; by default "Common questions about" and the name. */
+  faqTitle?: string;
   related: { label: string; href: string }[];
 };
 
@@ -211,12 +213,15 @@ export const serviceSlugs = Object.keys(servicePages);
 
 export const costLine = insuranceLine;
 
-/** The FAQ entries a page embeds, in the page's order; unknown questions are skipped. */
-export function faqsFor(questions: string[]) {
-  return questions.map((q) => faqs.find((f) => f.q === q)).filter((f): f is (typeof faqs)[number] => Boolean(f));
+/**
+ * The FAQ entries a page embeds, in the page's order; unknown questions are skipped. `list` is the
+ * FAQ in the page's language, which follows the English order (content.es.ts).
+ */
+export function faqsFor(questions: string[], list: typeof faqs = faqs) {
+  return questions.map((q) => list[faqs.findIndex((f) => f.q === q)]).filter((f): f is (typeof faqs)[number] => Boolean(f));
 }
 
-/** The price rows a page shows, in the page's order. */
-export function pricesFor(items: string[]) {
-  return items.map((i) => pricing.find((p) => p.item === i)).filter((p): p is (typeof pricing)[number] => Boolean(p));
+/** The price rows a page shows, in the page's order, from the price list in the page's language. */
+export function pricesFor(items: string[], rows: PriceRow[] = pricing) {
+  return items.map((i) => rows.find((p) => priceKey(p) === i)).filter((p): p is PriceRow => Boolean(p));
 }

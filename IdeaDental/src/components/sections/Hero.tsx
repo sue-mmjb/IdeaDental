@@ -1,6 +1,8 @@
 import { getImageProps } from "next/image";
 import type { CSSProperties } from "react";
-import { business, hero, heroSlides, reviewSummary } from "@/lib/content";
+import { heroSlides } from "@/lib/content";
+import type { Lang } from "@/lib/i18n";
+import { site } from "@/lib/site";
 import { PrimaryButton } from "../ui";
 import { Phone } from "../icons";
 import Header from "./Header";
@@ -22,8 +24,8 @@ import s from "./hero.module.css";
  *
  * The lettering is live text, not part of any photo, so it is always spelled and drawn the same.
  */
-// Slide 1 is an AI-generated photo (scripts/hero-layers.py), so it is never called an Idea Dental patient.
-const HERO_ALT = "A young woman smiling during a dental checkup";
+// Slide 1 is an AI-generated photo (scripts/hero-layers.py), so it is never called an Idea Dental
+// patient: its alt text is strings.hero.alt, in each language.
 const NOTHING = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
 // A photo covering a tall phone screen is drawn far wider than the screen itself.
 const SIZES = "(min-width: 1024px) 104vw, 150vw";
@@ -136,7 +138,8 @@ function PatientOnPhones() {
 
 const PATIENT = { size: [2400, 1497], position: at("55% 50%", "70% 82%"), motion: s.zoom, first: true } as const;
 
-export default function Hero() {
+export default function Hero({ lang }: { lang: Lang }) {
+  const { business, hero, reviewSummary, t } = site(lang);
   return (
     <section
       id="top"
@@ -145,7 +148,7 @@ export default function Hero() {
     >
       <div className={s.stage}>
         <div data-hero-slide={0} data-state="active" data-ready="true" className={s.slide}>
-          <Layer src="/images/hero/girl-plate.webp" phoneSrc="/images/hero/girl.jpg" narrowSrc="/images/hero/girl-phone.jpg" depth={FAR} alt={HERO_ALT} {...PATIENT} />
+          <Layer src="/images/hero/girl-plate.webp" phoneSrc="/images/hero/girl.jpg" narrowSrc="/images/hero/girl-phone.jpg" depth={FAR} alt={t.hero.alt} {...PATIENT} />
           {/* The room sits back: tinted on its own, under the lettering, so the lettering reads
               bright against it and the patient and hands stand out in front. */}
           <div className="absolute inset-0 hidden bg-night/45 lg:block" />
@@ -172,7 +175,13 @@ export default function Hero() {
       <div className={`container-x absolute inset-x-0 bottom-0 pb-8 md:pb-12 2xl:pb-24 ${s.settle}`}>
         <div className="flex flex-col gap-5 md:gap-7">
           <div>
-            <h1 className="font-display text-[clamp(38px,5.4vw,88px)] font-semibold leading-[1.04] tracking-[-0.04em] [text-shadow:0_2px_28px_rgb(0_40_58/0.45)]">
+            {/* The Spanish headline runs a line longer; below 360px it is set a little smaller, so on a
+                short phone it stays clear of the menu bar as the English one does. */}
+            <h1
+              className={`font-display text-[clamp(38px,5.4vw,88px)] font-semibold leading-[1.04] tracking-[-0.04em] [text-shadow:0_2px_28px_rgb(0_40_58/0.45)] ${
+                lang === "es" ? "max-[359px]:text-[31px]" : ""
+              }`}
+            >
               {hero.headline.map((line) => (
                 <span key={line} className="block">
                   {line}
@@ -188,7 +197,7 @@ export default function Hero() {
                   <strong className="font-semibold text-white">{reviewSummary.rating}</strong> · {reviewSummary.count}
                 </span>
               </p>
-              <HeroSlideControls labels={[heroSlides.first, ...heroSlides.more.map((m) => m.label)]} />
+              <HeroSlideControls labels={t.hero.labels} />
             </div>
           </div>
 
@@ -200,15 +209,15 @@ export default function Hero() {
             <a
               href={business.phoneHref}
               data-appointment="desktop"
-              aria-label={`Call or text ${business.phone}`}
+              aria-label={t.header.callOrText(business.phone)}
               className="inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 text-[15px] text-white/90 max-[359px]:px-2.5 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-white"
             >
               <Phone className="size-4 shrink-0" />
-              <span className="hidden sm:inline">Call or text {business.phone}</span>
-              <span className="sm:hidden">Call</span>
+              <span className="hidden sm:inline">{t.header.callOrText(business.phone)}</span>
+              <span className="sm:hidden">{t.hero.call}</span>
             </a>
             <PrimaryButton href="#contact" data-appointment className="flex-1 whitespace-nowrap px-6 py-2.5 max-[359px]:px-3 max-[359px]:text-[14px] lg:flex-none">
-              Request an Appointment
+              {t.header.request}
             </PrimaryButton>
           </div>
         </div>

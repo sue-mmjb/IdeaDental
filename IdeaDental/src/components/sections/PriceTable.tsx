@@ -1,8 +1,9 @@
 "use client";
 
-import type { PriceRow } from "@/lib/content";
+import { priceKey, type PriceRow } from "@/lib/content";
 import { changeEstimate, MAX_QTY, useEstimate } from "@/lib/estimate";
 import { raisePlus } from "../ui";
+import { useStrings } from "../LangProvider";
 
 /**
  * The price list itself, with a plus on each row to add it to the estimate. Used twice: in the
@@ -33,7 +34,9 @@ type Props = {
 };
 
 export default function PriceTable({ rows, caption, quietHead = false }: Props) {
-  const { qty } = useEstimate();
+  const words = useStrings();
+  const t = words.priceTable;
+  const { qty } = useEstimate(rows, words.estimate);
   const type = "font-display text-[16px] tracking-[-0.01em] max-md:leading-snug md:text-[clamp(16px,1.3vw,19px)]";
   return (
     <table role="table" className="block w-full border-collapse text-left md:table">
@@ -41,23 +44,24 @@ export default function PriceTable({ rows, caption, quietHead = false }: Props) 
       <thead role="rowgroup" className={quietHead ? "sr-only" : "block md:table-header-group"}>
         <tr role="row" className="flex items-center border-b border-ink/80 text-[13px] uppercase tracking-[0.08em] text-muted md:table-row">
           <th role="columnheader" scope="col" className="min-w-0 flex-1 py-2 pr-4 font-medium md:py-4">
-            Treatment
+            {t.treatment}
           </th>
           <th role="columnheader" scope="col" className="py-2 text-right font-medium md:py-4">
-            Price
+            {t.price}
           </th>
           <th role="columnheader" scope="col" className="w-12 py-2 text-right font-medium md:w-[108px] md:py-4">
-            <span className="md:hidden">Add</span>
-            <span className="hidden md:inline">Estimate</span>
+            <span className="md:hidden">{t.add}</span>
+            <span className="hidden md:inline">{t.estimate}</span>
           </th>
         </tr>
       </thead>
       <tbody role="rowgroup" className="block md:table-row-group">
         {rows.map((p) => {
-          const n = qty[p.item] ?? 0;
+          const key = priceKey(p);
+          const n = qty[key] ?? 0;
           return (
             <tr
-              key={p.item}
+              key={key}
               role="row"
               className={`-mx-3 flex flex-wrap items-center border-b border-line px-3 transition-colors md:table-row ${
                 n ? "bg-primary/[0.07] max-md:shadow-[inset_3px_0_0_var(--color-primary)]" : ""
@@ -78,20 +82,20 @@ export default function PriceTable({ rows, caption, quietHead = false }: Props) 
                   <span className="hidden items-center rounded-full bg-primary text-white md:inline-flex">
                     <button
                       type="button"
-                      aria-label={`Remove one ${p.item}`}
-                      onClick={() => changeEstimate(p.item, -1)}
+                      aria-label={t.removeOne(p.item)}
+                      onClick={() => changeEstimate(key, -1)}
                       className={`grid size-8 place-items-center max-lg:size-11 rounded-full transition-colors hover:bg-primary-hover ${focus}`}
                     >
                       <Sign minus />
                     </button>
-                    <span className="min-w-4 text-center text-[13px] font-semibold tabular-nums" aria-label={`${n} in estimate`}>
+                    <span className="min-w-4 text-center text-[13px] font-semibold tabular-nums" aria-label={t.inEstimate(n)}>
                       {n}
                     </span>
                     <button
                       type="button"
-                      aria-label={`Add another ${p.item}`}
+                      aria-label={t.addAnother(p.item)}
                       disabled={n >= MAX_QTY}
-                      onClick={() => changeEstimate(p.item, 1)}
+                      onClick={() => changeEstimate(key, 1)}
                       className={`grid size-8 place-items-center max-lg:size-11 rounded-full transition-colors hover:bg-primary-hover disabled:opacity-40 ${focus}`}
                     >
                       <Sign />
@@ -103,9 +107,9 @@ export default function PriceTable({ rows, caption, quietHead = false }: Props) 
                     without making the circle, or the row, any larger. */}
                 <button
                   type="button"
-                  aria-label={n ? `Add another ${p.item}` : `Add ${p.item} to estimate`}
+                  aria-label={n ? t.addAnother(p.item) : t.addTo(p.item)}
                   disabled={n >= MAX_QTY}
-                  onClick={() => changeEstimate(p.item, 1)}
+                  onClick={() => changeEstimate(key, 1)}
                   className={`relative inline-grid size-9 place-items-center rounded-full border align-middle transition-colors before:absolute before:-inset-[7px] disabled:opacity-40 md:size-8 ${
                     n
                       ? "border-primary bg-primary text-white md:hidden"
@@ -121,15 +125,15 @@ export default function PriceTable({ rows, caption, quietHead = false }: Props) 
                     <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                       <path d="M3 8.5l3.2 3.2L13 4.8" />
                     </svg>
-                    {n} in estimate
+                    {t.inEstimate(n)}
                   </span>
                   <button
                     type="button"
-                    aria-label={`Remove one ${p.item}`}
-                    onClick={() => changeEstimate(p.item, -1)}
+                    aria-label={t.removeOne(p.item)}
+                    onClick={() => changeEstimate(key, -1)}
                     className={`relative inline-flex h-9 items-center gap-1.5 rounded-full border border-ink/25 bg-paper px-4 text-[14px] font-medium text-ink before:absolute before:-inset-x-1 before:-inset-y-1.5 ${focus}`}
                   >
-                    <Sign minus /> Remove
+                    <Sign minus /> {t.remove}
                   </button>
                 </td>
               )}

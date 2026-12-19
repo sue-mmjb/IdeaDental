@@ -128,3 +128,13 @@ export function Family({ className = "size-5" }: IconProps) {
     </svg>
   );
 }
+
+/** The language button: a globe, drawn like the rest at 1.5px on the 24-grid. */
+export function Globe({ className = "size-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className={className} aria-hidden>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M3.5 12h17M12 3.5c2.3 2.4 3.5 5.2 3.5 8.5s-1.2 6.1-3.5 8.5c-2.3-2.4-3.5-5.2-3.5-8.5S9.7 5.9 12 3.5Z" strokeLinejoin="round" />
+    </svg>
+  );
+}

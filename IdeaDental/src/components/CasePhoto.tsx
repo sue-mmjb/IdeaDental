@@ -1,15 +1,20 @@
 import Image from "next/image";
 import type { Result } from "@/lib/content";
+import type { Lang } from "@/lib/i18n";
+import { strings } from "@/lib/strings";
+
+type Props = { result: Result; sizes: string; eager?: boolean; lang: Lang };
 
 /** A before and after photo in a grid. A tap opens it full screen in the page's CaseViewer. */
-export default function CasePhoto({ result: r, sizes, eager = false }: { result: Result; sizes: string; eager?: boolean }) {
-  const name = `${r.treatment} before and after${r.timing ? `, ${r.timing}` : ""}`;
+export default function CasePhoto({ result: r, sizes, eager = false, lang }: Props) {
+  const t = strings[lang].casePhoto;
+  const name = t.name(r.treatment, r.timing);
   return (
     <button
       type="button"
       data-case={r.key}
       aria-haspopup="dialog"
-      aria-label={`Enlarge photo: ${name}`}
+      aria-label={t.enlarge(name)}
       className="group relative block aspect-[2/3] w-full cursor-zoom-in overflow-hidden rounded-card bg-surface"
     >
       <Image src={`/images/results/${r.key}.jpg`} alt={name} fill sizes={sizes} className="object-cover" loading={eager ? "eager" : "lazy"} />
