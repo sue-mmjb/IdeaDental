@@ -134,7 +134,9 @@ function PatientOnPhones() {
   );
 }
 
-const PATIENT = { size: [2400, 1497], position: at("55% 50%", "70% 82%"), motion: s.zoom, first: true } as const;
+// From laptop up the photo is cropped top and bottom on wide screens; keep its top, so her whole
+// face shows from the eyes down to the chin (Sue, 2026-12-19). Phones show the face in full anyway.
+const PATIENT = { size: [2400, 1497], position: at("55% 50%", "70% 5%"), motion: s.zoom, first: true } as const;
 
 export default function Hero() {
   return (
