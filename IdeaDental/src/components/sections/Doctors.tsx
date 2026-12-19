@@ -2,12 +2,16 @@
 
 import Image from "next/image";
 import { useRef, useState } from "react";
-import { doctors, intros } from "@/lib/content";
+import type { doctors as englishDoctors } from "@/lib/content";
 import { toggleHeight } from "@/lib/motion";
 import { Eyebrow, Heading } from "../ui";
 import { Chevron } from "../icons";
+import { useStrings } from "../LangProvider";
 
-function Doctor({ d }: { d: (typeof doctors)[number] }) {
+type Doctor = (typeof englishDoctors)[number];
+
+function Doctor({ d }: { d: Doctor }) {
+  const t = useStrings().doctors;
   const root = useRef<HTMLElement>(null);
   const [open, setOpen] = useState(false);
   const [lead, ...more] = d.bio;
@@ -30,7 +34,7 @@ function Doctor({ d }: { d: (typeof doctors)[number] }) {
         <div data-zoom-img className="absolute inset-0 will-change-transform">
           <Image
             src={d.photo}
-            alt={`Portrait of ${d.name}`}
+            alt={t.portrait(d.name)}
             fill
             sizes="(min-width: 768px) 45vw, 100vw"
             className="object-cover object-top"
@@ -88,7 +92,7 @@ function Doctor({ d }: { d: (typeof doctors)[number] }) {
         onClick={toggle}
         className="mt-1 inline-flex min-h-11 items-center gap-2 rounded-full text-[14px] font-medium text-ink transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:mt-3 md:text-[15px]"
       >
-        {open ? "Show less" : "Read full bio"}
+        {open ? t.less : t.more}
         <span data-bio-icon className={`inline-block transition-transform duration-200 ease-[cubic-bezier(0.65,0,0.35,1)] motion-reduce:transition-none ${open ? "rotate-180" : ""}`}>
           <Chevron dir="down" className="size-4" />
         </span>
@@ -97,18 +101,20 @@ function Doctor({ d }: { d: (typeof doctors)[number] }) {
   );
 }
 
-export default function Doctors() {
+/** The doctors and the line under the heading come from the page, in its language. */
+export default function Doctors({ doctors, intro }: { doctors: Doctor[]; intro: string }) {
+  const t = useStrings().doctors;
   return (
     <section id="doctors" className="bg-surface py-10 md:py-20">
       <div className="container-x">
         <div>
-          <Eyebrow data-reveal>Meet Our Doctors</Eyebrow>
+          <Eyebrow data-reveal>{t.eyebrow}</Eyebrow>
           <Heading data-reveal className="mt-3 text-[clamp(28px,3.9vw,60px)] md:mt-5">
-            The Doctors Behind
-            <br className="hidden md:block" /> Your Care
+            {t.heading[0]}
+            <br className="hidden md:block" /> {t.heading[1]}
           </Heading>
           <p data-reveal className="mt-3 max-w-[46ch] text-[14px] leading-relaxed text-muted md:mt-5 md:text-[15px]">
-            {intros.doctors}
+            {intro}
           </p>
         </div>
         <div className="mt-6 grid grid-cols-2 gap-4 md:mt-12 md:gap-8">

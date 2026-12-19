@@ -297,7 +297,11 @@ export const features = [
 
 // Client price list, 2026-10-01 (Ihna → Jun) — replaces the live site's old comparison table.
 // The update has no "other dentist" figures, so the comparison column is gone.
-export type PriceRow = { item: string; price: string; note?: string };
+// `key`: the English name, set on the Spanish rows (content.es.ts). The estimate is kept by it, so
+// treatments picked in one language are still picked in the other; an English row is its own key.
+export type PriceRow = { item: string; price: string; note?: string; key?: string };
+
+export const priceKey = (row: PriceRow) => row.key ?? row.item;
 
 export const pricing: PriceRow[] = [
   { item: "Adult cleaning", price: "$75" },

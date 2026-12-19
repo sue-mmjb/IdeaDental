@@ -3,7 +3,9 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { business } from "@/lib/content";
+import { localize } from "@/lib/i18n";
 import { Phone, PriceTag } from "../icons";
+import { useShared, useStrings } from "../LangProvider";
 import type { SheetHandle } from "./PricingSheet";
 
 // The price panel is not needed to show the page, so a phone does not download or run it up front.
@@ -21,6 +23,8 @@ const quiet =
   "flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-1 whitespace-nowrap rounded-full text-[12px] font-medium leading-none text-white/90 transition-colors active:bg-white/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white! sm:flex-row sm:gap-2 sm:text-[15px]";
 
 export default function ActionBar({ shown }: { shown: boolean }) {
+  const { lang } = useShared();
+  const t = useStrings().actionBar;
   const sheet = useRef<SheetHandle>(null);
   const [open, setOpen] = useState(false);
   const [load, setLoad] = useState(false);
@@ -59,9 +63,9 @@ export default function ActionBar({ shown }: { shown: boolean }) {
         }`}
       >
         <div className="pointer-events-auto mx-auto grid max-w-[560px] grid-cols-[22fr_24fr_54fr] items-center rounded-full border border-white/20 bg-night/95 p-1 shadow-[0_12px_32px_-8px_rgba(0,32,46,0.6)] backdrop-blur-md">
-          <a href={business.phoneHref} tabIndex={tabIndex} aria-label={`Call ${business.phone}`} className={quiet}>
+          <a href={business.phoneHref} tabIndex={tabIndex} aria-label={t.callLabel(business.phone)} className={quiet}>
             <Phone className="size-5" />
-            Call
+            {t.call}
           </a>
           <button
             type="button"
@@ -75,17 +79,16 @@ export default function ActionBar({ shown }: { shown: boolean }) {
             className={`relative before:absolute before:left-0 before:top-1/2 before:h-7 before:w-px before:-translate-y-1/2 before:bg-white/25 ${quiet}`}
           >
             <PriceTag className="size-5" />
-            Pricing
+            {t.pricing}
           </button>
           {/* An ordinary link on purpose: AppointmentPanel catches the click, and next/link would also jump to #contact. */}
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a
-            href="/#contact"
+            href={localize("/#contact", lang)}
             data-appointment
             tabIndex={tabIndex}
             className="flex min-h-[52px] min-w-0 items-center justify-center whitespace-nowrap rounded-full bg-primary px-2 text-[clamp(13px,3.9vw,16px)] font-medium text-white transition-colors active:bg-primary-hover focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white!"
           >
-            Request Appointment
+            {t.request}
           </a>
         </div>
       </div>

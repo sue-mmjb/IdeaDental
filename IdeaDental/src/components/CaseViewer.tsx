@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import type { Result } from "@/lib/content";
 import { Chevron } from "./icons";
+import { useStrings } from "./LangProvider";
 
 /**
  * The before and after photos, full screen, to look at closely. One viewer per page: any button
@@ -58,6 +59,7 @@ function Glyph({ d }: { d: string }) {
 }
 
 export default function CaseViewer({ cases }: { cases: Result[] }) {
+  const t = useStrings().viewer;
   const dialog = useRef<HTMLDialogElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState<number | null>(null);
@@ -256,11 +258,11 @@ export default function CaseViewer({ cases }: { cases: Result[] }) {
             </h2>
             {current && index !== null && (
               <p className="text-[13px] text-white/75">
-                {current.category} · {index + 1} of {cases.length}
+                {current.category} · {t.position(index + 1, cases.length)}
               </p>
             )}
           </div>
-          <button type="button" aria-label="Close photo" onClick={close} className={`${round} bg-white/10`}>
+          <button type="button" aria-label={t.close} onClick={close} className={`${round} bg-white/10`}>
             <Glyph d="M6 6l12 12M18 6 6 18" />
           </button>
         </div>
@@ -280,7 +282,7 @@ export default function CaseViewer({ cases }: { cases: Result[] }) {
           {current &&
             WINDOWS.map((w, i) => {
               const v = views[i];
-              const label = i === 0 ? "Before" : `After${current.timing ? ` · ${current.timing}` : ""}`;
+              const label = i === 0 ? t.before : `${t.after}${current.timing ? ` · ${current.timing}` : ""}`;
               return (
                 <figure key={i} data-pane={i} className="case-pane relative overflow-hidden rounded-xl bg-black">
                   <div
@@ -293,7 +295,7 @@ export default function CaseViewer({ cases }: { cases: Result[] }) {
                     <Image
                       key={current.key}
                       src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/images/results/${current.key}.jpg`}
-                      alt={`${current.treatment}, ${i === 0 ? "before" : `after${current.timing ? `, ${current.timing}` : ""}`}`}
+                      alt={`${current.treatment}, ${i === 0 ? t.before.toLowerCase() : `${t.after.toLowerCase()}${current.timing ? `, ${current.timing}` : ""}`}`}
                       width={400}
                       height={600}
                       unoptimized
@@ -313,16 +315,16 @@ export default function CaseViewer({ cases }: { cases: Result[] }) {
         </div>
 
         <div className="flex shrink-0 items-center justify-center gap-1 px-2 py-2 sm:gap-3">
-          <button type="button" aria-label="Previous case" onClick={() => go(-1)} disabled={cases.length < 2} className={round}>
+          <button type="button" aria-label={t.previous} onClick={() => go(-1)} disabled={cases.length < 2} className={round}>
             <Chevron dir="left" className="size-5" />
           </button>
-          <div role="group" aria-label="Zoom" className="flex items-center rounded-full bg-white/10">
-            <button type="button" aria-label="Zoom out" disabled={!zoomed} onClick={() => change(null, (v) => zoomAt(v, Math.max(1, v.z / STEP)))} className={round}>
+          <div role="group" aria-label={t.zoom} className="flex items-center rounded-full bg-white/10">
+            <button type="button" aria-label={t.zoomOut} disabled={!zoomed} onClick={() => change(null, (v) => zoomAt(v, Math.max(1, v.z / STEP)))} className={round}>
               <Glyph d="M6 12h12" />
             </button>
             <button
               type="button"
-              aria-label="Zoom in"
+              aria-label={t.zoomIn}
               disabled={views[0].z >= most - 0.01 && views[1].z >= most - 0.01}
               onClick={() => change(null, (v) => zoomAt(v, Math.min(most, v.z * STEP)))}
               className={round}
@@ -331,15 +333,15 @@ export default function CaseViewer({ cases }: { cases: Result[] }) {
             </button>
             <button
               type="button"
-              aria-label={`Reset zoom, now ${level.toFixed(1)} times`}
+              aria-label={t.resetLabel(level.toFixed(1))}
               disabled={!zoomed}
               onClick={() => setViews([HOME, HOME])}
               className={`h-12 min-w-[92px] rounded-full px-4 text-[14px] font-medium tabular-nums transition-colors hover:bg-white/15 disabled:opacity-60 disabled:hover:bg-transparent ${focus}`}
             >
-              {zoomed ? `Reset ${level.toFixed(1)}×` : "1.0×"}
+              {zoomed ? t.reset(level.toFixed(1)) : "1.0×"}
             </button>
           </div>
-          <button type="button" aria-label="Next case" onClick={() => go(1)} disabled={cases.length < 2} className={round}>
+          <button type="button" aria-label={t.next} onClick={() => go(1)} disabled={cases.length < 2} className={round}>
             <Chevron dir="right" className="size-5" />
           </button>
         </div>

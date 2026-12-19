@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { openAppointment } from "@/lib/appointment";
-import { insurance, pricing, pricingDisclaimer } from "@/lib/content";
 import { clearEstimate, useEstimate } from "@/lib/estimate";
+import { localize } from "@/lib/i18n";
 import { raisePlus } from "../ui";
+import { useShared, useStrings } from "../LangProvider";
 import PriceTable from "./PriceTable";
 
 /**
@@ -22,9 +23,14 @@ import PriceTable from "./PriceTable";
 
 const SLIDE = 300;
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
-/** "Crown & abutment" is found by "crown and", and extra spaces or capitals never matter. */
+/**
+ * "Crown & abutment" is found by "crown and", and extra spaces, capitals or accents never matter:
+ * "extraccion" finds "Extracción".
+ */
 const plain = (s: string) =>
   s
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/&/g, " and ")
     .replace(/[^a-z0-9]+/g, " ")
@@ -58,8 +64,12 @@ export default function PricingSheet({ handle, onToggle, onReady }: Props) {
   const [shown, setShown] = useState(false);
   const [typing, setTyping] = useState(false);
   const [query, setQuery] = useState("");
-  const { count, total, message } = useEstimate();
+  const { lang, pricing, pricingDisclaimer, insurance } = useShared();
+  const text = useStrings();
+  const t = text.sheet;
+  const { count, total, message } = useEstimate(pricing, text.estimate);
   const router = useRouter();
+  const fullPricing = localize("/#pricing", lang);
 
   const words = plain(query).split(" ").filter(Boolean);
   const rows = pricing.filter((p) => words.every((w) => plain(p.item).includes(w)));
@@ -218,11 +228,11 @@ export default function PricingSheet({ handle, onToggle, onReady }: Props) {
                 id="pricing-sheet-title"
                 className="font-display text-[26px] font-semibold leading-tight tracking-[-0.03em] outline-none! short:whitespace-nowrap short:text-[20px]"
               >
-                Our Prices
+                {t.title}
               </h2>
               <button
                 type="button"
-                aria-label="Close prices"
+                aria-label={t.close}
                 onClick={() => close()}
                 className={`-mr-2 grid size-12 shrink-0 place-items-center rounded-full text-ink/75 short:order-last ${focus}`}
               >
@@ -259,8 +269,8 @@ export default function PricingSheet({ handle, onToggle, onReady }: Props) {
                   setQuery(e.target.value);
                   if (scroller.current) scroller.current.scrollTop = 0;
                 }}
-                aria-label="Search treatments"
-                placeholder="Search treatments"
+                aria-label={t.search}
+                placeholder={t.search}
                 autoComplete="off"
                 enterKeyHint="search"
                 className={`h-12 w-full appearance-none rounded-full border border-ink/25 bg-white pl-12 pr-12 text-[16px] text-ink placeholder:text-muted [&::-webkit-search-cancel-button]:hidden ${focus}`}
@@ -268,7 +278,7 @@ export default function PricingSheet({ handle, onToggle, onReady }: Props) {
               {query && (
                 <button
                   type="button"
-                  aria-label="Clear search"
+                  aria-label={t.clearSearch}
                   onClick={() => {
                     setQuery("");
                     search.current?.focus();
@@ -281,28 +291,28 @@ export default function PricingSheet({ handle, onToggle, onReady }: Props) {
             </form>
           </div>
           <p role="status" className="sr-only">
-            {query && `${rows.length} ${rows.length === 1 ? "treatment" : "treatments"} found`}
+            {query && t.found(rows.length)}
           </p>
         </div>
 
         <div ref={scroller} data-sheet-list className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-6">
           {rows.length > 0 ? (
-            <PriceTable rows={rows} caption="Treatments we quote. Add treatments to build an estimate." quietHead />
+            <PriceTable rows={rows} caption={text.pricing.caption} quietHead />
           ) : (
-            <p className="py-8 text-center text-[16px] text-muted">No treatments match “{query.trim()}”.</p>
+            <p className="py-8 text-center text-[16px] text-muted">{t.noMatch(query.trim())}</p>
           )}
           <p className="mt-5 text-[14px] leading-relaxed text-muted">{pricingDisclaimer}</p>
           <p className="mt-3 text-[14px] leading-relaxed text-muted">{insurance}</p>
           <Link
-            href="/#pricing"
+            href={fullPricing}
             onClick={(e) => {
               if (e.metaKey || e.ctrlKey || e.shiftKey) return;
               e.preventDefault();
-              close(() => router.push("/#pricing"));
+              close(() => router.push(fullPricing));
             }}
             className={`mt-2 inline-flex min-h-12 items-center text-[15px] font-medium text-primary underline underline-offset-4 ${focus}`}
           >
-            View Full Pricing
+            {t.full}
           </Link>
         </div>
 
@@ -317,28 +327,24 @@ export default function PricingSheet({ handle, onToggle, onReady }: Props) {
               <>
                 <div className="flex items-center justify-between gap-3">
                   <p className="min-w-0">
-                    <span className="block text-[13px] text-muted">
-                      Estimated total · {count} {count === 1 ? "treatment" : "treatments"}
-                    </span>
+                    <span className="block text-[13px] text-muted">{t.total(count)}</span>
                     <span data-sheet-total className="block font-display text-[22px] font-semibold leading-tight tracking-[-0.02em] text-night">
                       {raisePlus(total)}
                     </span>
                   </p>
                   <button
                     type="button"
-                    aria-label="Clear estimate"
+                    aria-label={t.clearEstimate}
                     onClick={clearEstimate}
                     className={`-mr-3 grid h-12 shrink-0 place-items-center rounded-full px-3 text-[14px] font-medium text-muted ${focus}`}
                   >
-                    Clear
+                    {t.clear}
                   </button>
                 </div>
-                <p className="text-[13px] leading-snug text-muted short:hidden">
-                  Not a quote: final pricing is confirmed after the dentist evaluates your teeth.
-                </p>
+                <p className="text-[13px] leading-snug text-muted short:hidden">{t.notAQuote}</p>
               </>
             ) : (
-              <p className="text-[14px] leading-snug text-muted">Tap + to add up an estimated total.</p>
+              <p className="text-[14px] leading-snug text-muted">{t.tapPlus}</p>
             )}
           </div>
           <button
@@ -346,7 +352,7 @@ export default function PricingSheet({ handle, onToggle, onReady }: Props) {
             onClick={() => close(() => openAppointment(count > 0 ? message : undefined))}
             className={`mt-2.5 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-primary px-6 text-[16px] font-medium text-white transition-colors hover:bg-primary-hover sm:mt-0 sm:w-auto sm:shrink-0 ${focus}`}
           >
-            Request Appointment
+            {t.request}
           </button>
         </div>
       </div>
