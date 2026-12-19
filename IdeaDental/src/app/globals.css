@@ -77,6 +77,23 @@ main > section[id] {
   scroll-margin-top: 56px;
 }
 
+/*
+ * Sections after the first screen are laid out and painted only as they come near the screen. On a
+ * slow phone, laying out the whole long page up front kept it busy for about a second before it
+ * answered a tap. 900px stands in for a section's height until it has been seen once; from then on
+ * the browser remembers its real height. Nothing in these sections reaches outside them (checked),
+ * so the containment this brings clips nothing.
+ *
+ * A jump to a section (a link to /#pricing, the back button, a reload part-way down) needs the real
+ * heights of everything above it, so then the whole page is laid out as before: see JUMPS in
+ * layout.tsx, which sets data-jump.
+ */
+html:not([data-jump]) main > :not(:first-child),
+html:not([data-jump]) body > footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
+
 /* Horizontal rows scroll by finger, trackpad or arrows; the bar itself is noise. */
 @utility no-scrollbar {
   scrollbar-width: none;

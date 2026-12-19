@@ -17,7 +17,7 @@ export const ease = {
   linear: "none",
 } as const;
 
-/** Bezier control points registered with CustomEase under the names above. */
+/** Bezier control points for the names above (lib/motion.ts turns them into CSS curves). */
 export const bezier = {
   "house.out": "0.16,1,0.3,1",
   "house.in": "0.7,0,1,1",

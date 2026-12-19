@@ -6,8 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { business, nav } from "@/lib/content";
-import { gsap, useGSAP } from "@/lib/gsap";
-import { duration, ease } from "@/lib/motion-tokens";
+import { hidePanel, showPanel } from "@/lib/motion";
 import { PrimaryButton } from "../ui";
 import { Menu, Phone } from "../icons";
 import ActionBar from "./ActionBar";
@@ -45,31 +44,12 @@ export default function Header() {
   }, []);
 
   // Menu open/close: panel slides with house eases; links follow on open.
-  useGSAP(
-    () => {
-      const el = panel.current;
-      if (!el) return;
-      const links = el.querySelectorAll("[data-menu-item]");
-      if (open) {
-        gsap.set(el, { display: "flex" });
-        gsap.fromTo(el, { autoAlpha: 0, yPercent: -4 }, { autoAlpha: 1, yPercent: 0, duration: duration.enter, ease: ease.out });
-        gsap.fromTo(
-          links,
-          { autoAlpha: 0, y: 12 },
-          { autoAlpha: 1, y: 0, duration: duration.enter, ease: ease.out, stagger: 0.04, delay: 0.05 },
-        );
-      } else {
-        gsap.to(el, {
-          autoAlpha: 0,
-          yPercent: -4,
-          duration: duration.collapse,
-          ease: ease.in,
-          onComplete: () => gsap.set(el, { display: "none" }),
-        });
-      }
-    },
-    { dependencies: [open, mounted] },
-  );
+  useEffect(() => {
+    const el = panel.current;
+    if (!el) return;
+    if (open) showPanel(el, el.querySelectorAll("[data-menu-item]"));
+    else hidePanel(el);
+  }, [open, mounted]);
 
   // Escape closes the menu and returns focus to the toggle.
   useEffect(() => {

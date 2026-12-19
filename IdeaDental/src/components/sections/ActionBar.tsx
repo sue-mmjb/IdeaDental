@@ -1,14 +1,21 @@
 "use client";
 
-import { useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { business } from "@/lib/content";
 import { Phone, PriceTag } from "../icons";
-import PricingSheet, { type SheetHandle } from "./PricingSheet";
+import type { SheetHandle } from "./PricingSheet";
+
+// The price panel is not needed to show the page, so a phone does not download or run it up front.
+const PricingSheet = dynamic(() => import("./PricingSheet"), { ssr: false });
 
 /**
  * The phone and tablet bar: Call, Pricing and Request Appointment in one pill, one thumb away down
  * the whole page. Call dials, so it says "Call"; texting is in the panel the last button opens.
  * Call has 22% of the width, Pricing 24% and the appointment button the rest.
+ *
+ * The price panel loads once the page has settled, or as soon as a finger or the keyboard reaches
+ * the Pricing button; a tap before then opens it the moment it arrives.
  */
 const quiet =
   "flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-1 whitespace-nowrap rounded-full text-[12px] font-medium leading-none text-white/90 transition-colors active:bg-white/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white! sm:flex-row sm:gap-2 sm:text-[15px]";
@@ -16,7 +23,31 @@ const quiet =
 export default function ActionBar({ shown }: { shown: boolean }) {
   const sheet = useRef<SheetHandle>(null);
   const [open, setOpen] = useState(false);
+  const [load, setLoad] = useState(false);
+  const waiting = useRef(false);
   const tabIndex = shown ? 0 : -1;
+
+  useEffect(() => {
+    if (!shown || load) return;
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(() => setLoad(true), { timeout: 5000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = setTimeout(() => setLoad(true), 3000);
+    return () => clearTimeout(id);
+  }, [shown, load]);
+
+  const ready = useCallback(() => {
+    if (!waiting.current) return;
+    waiting.current = false;
+    sheet.current?.open();
+  }, []);
+
+  function openPrices() {
+    if (sheet.current) return sheet.current.open();
+    waiting.current = true;
+    setLoad(true);
+  }
 
   return (
     <>
@@ -38,7 +69,9 @@ export default function ActionBar({ shown }: { shown: boolean }) {
             aria-haspopup="dialog"
             aria-expanded={open}
             aria-controls="pricing-sheet"
-            onClick={() => sheet.current?.open()}
+            onPointerDown={() => setLoad(true)}
+            onFocus={() => setLoad(true)}
+            onClick={openPrices}
             className={`relative before:absolute before:left-0 before:top-1/2 before:h-7 before:w-px before:-translate-y-1/2 before:bg-white/25 ${quiet}`}
           >
             <PriceTag className="size-5" />
@@ -56,7 +89,7 @@ export default function ActionBar({ shown }: { shown: boolean }) {
           </a>
         </div>
       </div>
-      <PricingSheet ref={sheet} onToggle={setOpen} />
+      {load && <PricingSheet handle={sheet} onToggle={setOpen} onReady={ready} />}
     </>
   );
 }

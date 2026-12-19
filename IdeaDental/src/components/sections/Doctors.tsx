@@ -3,37 +3,23 @@
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { doctors, intros } from "@/lib/content";
-import { gsap, useGSAP } from "@/lib/gsap";
-import { delay, distance, duration, ease } from "@/lib/motion-tokens";
+import { toggleHeight } from "@/lib/motion";
 import { Eyebrow, Heading } from "../ui";
 import { Chevron } from "../icons";
 
 function Doctor({ d }: { d: (typeof doctors)[number] }) {
   const root = useRef<HTMLElement>(null);
   const [open, setOpen] = useState(false);
-  const { contextSafe } = useGSAP({ scope: root });
   const [lead, ...more] = d.bio;
 
   // Same expand/collapse choreography as the FAQ (house tokens).
-  const toggle = contextSafe(() => {
+  const toggle = () => {
     const next = !open;
-    const [panel] = gsap.utils.toArray<HTMLElement>("[data-bio-panel]"); // scoped to this article
-    const content = panel?.firstElementChild;
-    if (!panel || !content) return;
-    if (next) {
-      gsap.to(panel, { height: "auto", duration: duration.expand, ease: ease.out, overwrite: true });
-      gsap.fromTo(
-        content,
-        { autoAlpha: 0, y: distance.contentShift },
-        { autoAlpha: 1, y: 0, duration: duration.expand, delay: delay.expandContent, ease: ease.out },
-      );
-    } else {
-      gsap.to(panel, { height: 0, duration: duration.collapse, ease: ease.in, overwrite: true });
-      gsap.to(content, { autoAlpha: 0, y: -distance.contentShift, duration: duration.collapse, ease: ease.in });
-    }
-    gsap.to("[data-bio-icon]", { rotation: next ? 180 : 0, duration: duration.iconMorph, ease: ease.inOut });
+    const panel = root.current?.querySelector<HTMLElement>("[data-bio-panel]");
+    if (!panel) return;
+    toggleHeight(panel, next);
     setOpen(next);
-  });
+  };
 
   return (
     <article ref={root} data-reveal>
@@ -103,7 +89,7 @@ function Doctor({ d }: { d: (typeof doctors)[number] }) {
         className="mt-1 inline-flex min-h-11 items-center gap-2 rounded-full text-[14px] font-medium text-ink transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:mt-3 md:text-[15px]"
       >
         {open ? "Show less" : "Read full bio"}
-        <span data-bio-icon className="inline-block">
+        <span data-bio-icon className={`inline-block transition-transform duration-200 ease-[cubic-bezier(0.65,0,0.35,1)] motion-reduce:transition-none ${open ? "rotate-180" : ""}`}>
           <Chevron dir="down" className="size-4" />
         </span>
       </button>

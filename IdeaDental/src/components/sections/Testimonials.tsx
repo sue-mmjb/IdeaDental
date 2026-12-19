@@ -2,8 +2,7 @@
 
 import { useRef, useState } from "react";
 import { reviewSummary, testimonials } from "@/lib/content";
-import { gsap, useGSAP } from "@/lib/gsap";
-import { delay, distance, duration, ease } from "@/lib/motion-tokens";
+import { arrive, leave } from "@/lib/motion";
 import { Eyebrow, NavArrow } from "../ui";
 import { Quote } from "../icons";
 
@@ -20,25 +19,13 @@ export default function Testimonials() {
   const [index, setIndex] = useState(0);
   const t = testimonials[index];
 
-  const { contextSafe } = useGSAP({ scope: root });
 
   // House swap: outgoing quote collapses on ease.in, incoming expands on ease.out after a beat.
-  const go = contextSafe((dir: 1 | -1) => {
-    gsap.to("[data-quote]", {
-      autoAlpha: 0,
-      y: -distance.contentShift,
-      duration: duration.collapse,
-      ease: ease.in,
-      onComplete: () => {
-        setIndex((i) => (i + dir + testimonials.length) % testimonials.length);
-        gsap.fromTo(
-          "[data-quote]",
-          { autoAlpha: 0, y: distance.contentShift },
-          { autoAlpha: 1, y: 0, duration: duration.enter, delay: delay.expandContent, ease: ease.out },
-        );
-      },
-    });
-  });
+  const go = async (dir: 1 | -1) => {
+    await leave(root.current?.querySelectorAll("[data-quote]") ?? []);
+    setIndex((i) => (i + dir + testimonials.length) % testimonials.length);
+    requestAnimationFrame(() => arrive(root.current?.querySelectorAll("[data-quote]") ?? []));
+  };
 
   return (
     <section

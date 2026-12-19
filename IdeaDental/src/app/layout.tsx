@@ -44,6 +44,17 @@ const jsonLd = {
   })),
 };
 
+/**
+ * Runs before anything else on the page. Sections lower down are laid out only as they near the
+ * screen (globals.css), which a jump to one of them cannot wait for. So for a link to a section,
+ * back and forward, and a reload or return to a page, the whole page is laid out at once instead.
+ */
+const JUMPS = `(function(){var d=document.documentElement,j=function(){d.dataset.jump=""};
+var n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];
+if(location.hash||(n&&n.type!=="navigate"))j();
+addEventListener("popstate",j);
+addEventListener("click",function(e){var a=e.target instanceof Element&&e.target.closest("a[href*='#']");if(a&&!a.hasAttribute("data-appointment"))j()},true)})()`;
+
 // FAQPage built from the same FAQ list rendered on the page, so the two never drift.
 const faqLd = {
   "@context": "https://schema.org",
@@ -57,8 +68,10 @@ const faqLd = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${manrope.variable} antialiased`}>
+    // data-jump may be set by JUMPS before React takes over the page.
+    <html lang="en" className={`${inter.variable} ${manrope.variable} antialiased`} suppressHydrationWarning>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: JUMPS }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
         {children}
