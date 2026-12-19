@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { faqs } from "@/lib/content";
-import { gsap, useGSAP } from "@/lib/gsap";
-import { delay, distance, duration, ease } from "@/lib/motion-tokens";
+import { toggleHeight } from "@/lib/motion";
 import { Eyebrow, Heading, raisePlus } from "../ui";
 import { Chevron } from "../icons";
 import SmileWave from "../SmileWave";
@@ -28,38 +27,18 @@ type Props = {
 export default function Faq({ compact = false, items: given, title, wave = false }: Props) {
   const root = useRef<HTMLElement>(null);
   const [open, setOpen] = useState<number | null>(INITIAL_OPEN);
-  const { contextSafe } = useGSAP({ scope: root });
   const items = given ?? (compact ? faqs.slice(0, HOME_FAQ_COUNT) : faqs);
 
-  const toggle = contextSafe((i: number) => {
+  // House expand/collapse (services-motion/analysis/transitions.md §B): the outgoing item
+  // collapses faster so it's out of the way; the incoming one expands and its text waits a beat.
+  const toggle = (i: number) => {
     const next = open === i ? null : i;
-    const panels = gsap.utils.toArray<HTMLElement>("[data-faq-panel]");
-    const icons = gsap.utils.toArray<HTMLElement>("[data-faq-icon]");
-
-    // House expand/collapse (services-motion/analysis/transitions.md §B): the outgoing item
-    // collapses faster on ease.in so it's out of the way; the incoming one expands on ease.out and
-    // its text waits a beat for the container to make room.
-    panels.forEach((panel, idx) => {
-      const content = panel.firstElementChild;
-      const wasOpen = idx === open;
-      const expand = idx === next;
-      // Page height changed: let the reveals re-measure.
-
-      if (expand && !wasOpen) {
-        gsap.to(panel, { height: "auto", duration: duration.expand, ease: ease.out, overwrite: true });
-        gsap.fromTo(
-          content,
-          { autoAlpha: 0, y: distance.contentShift },
-          { autoAlpha: 1, y: 0, duration: duration.expand, delay: delay.expandContent, ease: ease.out, overwrite: true },
-        );
-      } else if (!expand && wasOpen) {
-        gsap.to(panel, { height: 0, duration: duration.collapse, ease: ease.in, overwrite: true });
-        gsap.to(content, { autoAlpha: 0, y: -distance.contentShift, duration: duration.collapse, ease: ease.in, overwrite: true });
-      }
-      gsap.to(icons[idx], { rotation: expand ? 180 : 0, duration: duration.iconMorph, ease: ease.inOut, overwrite: true });
+    root.current?.querySelectorAll<HTMLElement>("[data-faq-panel]").forEach((panel, idx) => {
+      if (idx === next && idx !== open) toggleHeight(panel, true);
+      else if (idx === open && idx !== next) toggleHeight(panel, false);
     });
     setOpen(next);
-  });
+  };
 
   const list = (
     <ul>
@@ -78,12 +57,12 @@ export default function Faq({ compact = false, items: given, title, wave = false
                 }`}
               >
                 {f.q}
-                <span data-faq-icon className={`shrink-0 ${isOpen ? "text-primary" : ""}`}>
+                <span data-faq-icon className={`shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.65,0,0.35,1)] motion-reduce:transition-none ${isOpen ? "rotate-180 text-primary" : ""}`}>
                   <Chevron dir="down" className="size-5" />
                 </span>
               </button>
             </h3>
-            {/* Height is owned by GSAP after mount; the style value never changes so React won't reset it. */}
+            {/* Height is owned by lib/motion after mount; the style value never changes so React won't reset it. */}
             <div
               id={`faq-panel-${i}`}
               role="region"

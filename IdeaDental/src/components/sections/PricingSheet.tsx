@@ -40,7 +40,15 @@ function Cross({ className }: { className: string }) {
 
 export type SheetHandle = { open: () => void };
 
-export default function PricingSheet({ ref, onToggle }: { ref: Ref<SheetHandle>; onToggle: (open: boolean) => void }) {
+type Props = {
+  /** Filled with the panel's open() once it is ready. Not called `ref`: this panel is loaded on demand. */
+  handle: Ref<SheetHandle>;
+  onToggle: (open: boolean) => void;
+  /** Called once, when the panel has loaded and can open. */
+  onReady?: () => void;
+};
+
+export default function PricingSheet({ handle, onToggle, onReady }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
@@ -56,7 +64,7 @@ export default function PricingSheet({ ref, onToggle }: { ref: Ref<SheetHandle>;
   const words = plain(query).split(" ").filter(Boolean);
   const rows = pricing.filter((p) => words.every((w) => plain(p.item).includes(w)));
 
-  useImperativeHandle(ref, () => ({
+  useImperativeHandle(handle, () => ({
     open() {
       const el = dialog.current;
       if (!el || el.open) return;
@@ -97,6 +105,7 @@ export default function PricingSheet({ ref, onToggle }: { ref: Ref<SheetHandle>;
     closeLatest.current = close;
   });
   useEffect(() => () => window.clearTimeout(closing.current), []);
+  useEffect(() => onReady?.(), [onReady]);
 
   // Pull down to close: from the header at any time, from the list only once it is at its top.
   useEffect(() => {
