@@ -4,7 +4,7 @@ Gemini API. Tim asked for the layered look: the hero photo split into planes tha
 slightly different speeds.
 
 What it does
-  1. Sends public/images/hero/teen.jpg to the image model three times:
+  1. Sends public/images/hero/girl.jpg to the image model three times:
        - "keep only the patient, paint everything else flat green"      -> patient mask
        - "keep only the gloved hands and tools, paint the rest magenta" -> hands mask
        - "remove the patient and the hands, continue the background"    -> background plate
@@ -13,14 +13,15 @@ What it does
      The masks are cleaned against each other first (a tool left in the patient picture, a bit
      of shirt left in the hands picture, the free models' corner sparkle).
      Only the background plate is model-painted, and it sits behind everything.
-  3. Writes public/images/hero/teen-{plate,patient,hands}.webp for laptops, teen-phone.jpg (the
-     part of the photo a phone shows) and teen-subject{,-phone}.webp (patient and hands in one,
+  3. Writes public/images/hero/girl-{plate,patient,hands}.webp for laptops, girl-phone.jpg (the
+     part of the photo a phone shows) and girl-subject{,-phone}.webp (patient and hands in one,
      for phones and tablets).
 
-The photo: a young woman, made by Sue in the Gemini app on 2026-12-16 ("teen mexican girl.jpeg"),
-trimmed to 2400x1497. She is AI-generated, not an Idea Dental patient, so she is never to be shown
-or described as a patient or a treatment result. She replaced the stock photo of a man, which is
-still at public/images/hero.jpg; his layers are in the git history (sue-mmjb/IdeaDental#46).
+The photo: the young woman Tim approved on 2026-12-19, made by Sue in the Gemini app (saved over
+"teen mexican girl.jpeg"), trimmed to 2400x1497. She is AI-generated, not an Idea Dental patient, so
+she is never to be shown or described as a patient or a treatment result. Earlier hero photos are in
+the git history: a stock photo of a man (sue-mmjb/IdeaDental#46, still at public/images/hero.jpg) and
+a first version of the young woman (sue-mmjb/IdeaDental#48).
 
 Setup (once)
   Put a Google AI Studio key in IdeaDental/.env.local (never committed; .env* is git-ignored):
@@ -67,10 +68,10 @@ from PIL import Image, ImageFilter
 from scipy import ndimage
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCE = ROOT / "public" / "images" / "hero" / "teen.jpg"
+SOURCE = ROOT / "public" / "images" / "hero" / "girl.jpg"
 OUT = ROOT / "public" / "images" / "hero"
-NAME = "teen"  # new photo, new name: browsers and the image cache keep old files for a while
-PHONE = (666, 1866)  # the columns a phone shows
+NAME = "girl"  # new photo, new name: browsers and the image cache keep old files for a while
+PHONE = (810, 2010)  # the columns a phone shows: her eyes and smile
 WORK = Path(__file__).resolve().parent / ".work"
 API = "https://generativelanguage.googleapis.com/v1beta"
 KEY_NAMES = ("GOOGLE_AI_STUDIO_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY")
@@ -83,7 +84,7 @@ SAME_FRAME = (
 PROMPTS = {
     "patient": (
         "Edit this dental photo. Keep the young woman exactly as she is: her head, all of her hair, face,"
-        " ear, neck, her clothing and the dental bib with its clip. Replace everything else, including the dentist's gloved hands, the dental"
+        " ear and earring, neck, her clothing and the dental bib with its clip. Replace everything else, including the dentist's gloved hands, the dental"
         " instruments, the chair and the entire background, with one flat, pure green colour (#00FF00), with no"
         " shading, gradient or texture." + SAME_FRAME
     ),
@@ -307,6 +308,17 @@ def build(source: Image.Image, raw: dict[str, Image.Image]) -> None:
         layer = source.convert("RGB")
         if name == "patient":
             patch = Image.fromarray((alphas["under"] * 255).astype(np.uint8), "L").resize(size, Image.LANCZOS)
+            # Also the finest tip of a tool, too thin for the hands picture to keep: close to the hands,
+            # where the model's patient (with no tool) is clearly darker or lighter than the photo.
+            # A difference counts when it starts by the hands, and is followed along to where it ends.
+            hands = np.asarray(soften(alphas["hands"], size)) > 128
+            near = ndimage.binary_dilation(hands, iterations=round(size[0] * 0.025))
+            reach = ndimage.binary_dilation(hands, iterations=round(size[0] * 0.05))
+            gap = np.abs(np.asarray(keyed.resize(size, Image.LANCZOS).convert("L"), np.float32) - np.asarray(source.convert("L"), np.float32))
+            pieces, _ = ndimage.label((gap > 45) & reach & (np.asarray(mask) > 200), structure=np.ones((3, 3)))
+            starts = np.unique(pieces[near & (pieces > 0)])
+            tip = ndimage.binary_dilation(np.isin(pieces, starts[starts > 0]), iterations=3)
+            patch = Image.fromarray(np.maximum(np.asarray(patch), tip.astype(np.uint8) * 255))
             patch = patch.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(2))
             skin = np.asarray(keyed.resize(size, Image.LANCZOS)).copy()
             skin[..., 1] = np.minimum(skin[..., 1], np.maximum(skin[..., 0], skin[..., 2]))  # no green spill

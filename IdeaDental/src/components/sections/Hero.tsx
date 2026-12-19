@@ -120,8 +120,8 @@ function LayeredSlide({ index, slide }: { index: number; slide: (typeof heroSlid
 /** Phones and tablets: the patient again, cut out, over the lettering. HeroSlideControls loads it last. */
 function PatientOnPhones() {
   const image = { sizes: SIZES, alt: "" };
-  const tablet = getImageProps({ src: "/images/hero/teen-subject.webp", width: 2400, height: 1497, ...image }).props;
-  const phone = getImageProps({ src: "/images/hero/teen-subject-phone.webp", width: 1200, height: 1497, ...image, sizes: "100vw" }).props;
+  const tablet = getImageProps({ src: "/images/hero/girl-subject.webp", width: 2400, height: 1497, ...image }).props;
+  const phone = getImageProps({ src: "/images/hero/girl-subject-phone.webp", width: 1200, height: 1497, ...image, sizes: "100vw" }).props;
   return (
     <div data-later className={`${s.plane} ${s.later} pointer-events-none lg:hidden`}>
       <div className={`${s.drift} ${s.zoom}`}>
@@ -145,14 +145,14 @@ export default function Hero() {
     >
       <div className={s.stage}>
         <div data-hero-slide={0} data-state="active" data-ready="true" className={s.slide}>
-          <Layer src="/images/hero/teen-plate.webp" phoneSrc="/images/hero/teen.jpg" narrowSrc="/images/hero/teen-phone.jpg" depth={FAR} alt={HERO_ALT} {...PATIENT} />
+          <Layer src="/images/hero/girl-plate.webp" phoneSrc="/images/hero/girl.jpg" narrowSrc="/images/hero/girl-phone.jpg" depth={FAR} alt={HERO_ALT} {...PATIENT} />
           {/* The room sits back: tinted on its own, under the lettering, so the lettering reads
               bright against it and the patient and hands stand out in front. */}
           <div className="absolute inset-0 hidden bg-night/45 lg:block" />
           <Lettering waits />
           <PatientOnPhones />
-          <Layer src="/images/hero/teen-patient.webp" depth={NEAR} {...PATIENT} />
-          <Layer src="/images/hero/teen-hands.webp" depth={NEAREST} {...PATIENT} />
+          <Layer src="/images/hero/girl-patient.webp" depth={NEAR} {...PATIENT} />
+          <Layer src="/images/hero/girl-hands.webp" depth={NEAREST} {...PATIENT} />
           {/* Her forehead is bright where the menu is. */}
           <div className="absolute inset-x-0 top-0 hidden h-[24%] bg-linear-to-b from-night/55 via-night/40 via-50% to-transparent lg:block" />
         </div>
