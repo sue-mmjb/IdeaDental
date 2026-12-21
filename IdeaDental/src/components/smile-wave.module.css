@@ -2,12 +2,17 @@
  * The smile wave (see SmileWave.tsx).
  *
  * Colours: two powder blues from the logo's blue and a near white, chosen to stay visible on the
- * two paper tones of the page without competing with the text over them.
+ * two paper tones of the page without competing with the text over them. The second shade each
+ * curve fades to, and the timing, were designed by Astra (ChatGPT) for Sue on 2026-12-21: a deeper
+ * powder blue, a pale ice blue and a deeper light blue.
  */
 .wave {
   --wave-mist: #a9d6ea;
   --wave-ice: #bfe1f0;
   --wave-pearl: #fbfdfd;
+  --wave-sky: #83c5e3;
+  --wave-frost: #ddf2f8;
+  --wave-deep: #96cfe5;
 
   position: absolute;
   inset-inline: 0;
@@ -42,6 +47,15 @@
 }
 .pearl {
   color: var(--wave-pearl);
+}
+.sky {
+  color: var(--wave-sky);
+}
+.deep {
+  color: var(--wave-deep);
+}
+.frost {
+  color: var(--wave-frost);
 }
 .side {
   stop-color: currentColor;
@@ -79,10 +93,46 @@
   }
 }
 
+/* The shade shift: the second copy of a curve fades in over the first and out again, each curve
+   at its own pace, so the blues never change all at once. Opacity only. */
+.shiftA,
+.shiftB,
+.shiftC {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .shiftA {
+    animation:
+      drift-a 34s ease-in-out infinite alternate,
+      shade 14s ease-in-out 0s infinite alternate;
+  }
+  .shiftB {
+    animation:
+      drift-b 27s ease-in-out infinite alternate,
+      shade 19s ease-in-out -6s infinite alternate;
+  }
+  .shiftC {
+    animation:
+      drift-a 22s ease-in-out infinite alternate-reverse,
+      shade 23s ease-in-out -11s infinite alternate;
+  }
+}
+@keyframes shade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .driftA,
   .driftB,
-  .driftC {
+  .driftC,
+  .shiftA,
+  .shiftB,
+  .shiftC {
     animation: none;
   }
 }

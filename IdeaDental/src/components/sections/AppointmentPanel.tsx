@@ -33,10 +33,21 @@ const action = `inline-flex flex-1 items-center justify-center gap-2 whitespace-
 /**
  * Today's row of the office hours, by the clock in Houston rather than the visitor's own. The day
  * is found in the English hours and shown from `hours`, the same list in the page's language.
+ *
+ * Saturdays are open only on the 2nd and 4th of the month (the hours note and the FAQ say so). On
+ * any other Saturday today shows as closed, in the words the list already uses for a closed day,
+ * so no wording is added or changed.
  */
 function todayInHouston(hours: typeof englishHours) {
-  const day = new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: "America/Chicago" }).format(new Date());
-  return hours[englishHours.findIndex((h) => h.day === day)] ?? null;
+  const parts = new Intl.DateTimeFormat("en-US", { weekday: "long", day: "numeric", timeZone: "America/Chicago" }).formatToParts(new Date());
+  const day = parts.find((p) => p.type === "weekday")?.value;
+  const row = hours[englishHours.findIndex((h) => h.day === day)] ?? null;
+  const week = Math.ceil(Number(parts.find((p) => p.type === "day")?.value) / 7);
+  if (row && day === "Saturday" && week !== 2 && week !== 4) {
+    const closed = hours[englishHours.findIndex((h) => h.time === "Closed")];
+    if (closed) return { ...row, time: closed.time, note: "" };
+  }
+  return row;
 }
 
 export default function AppointmentPanel() {
