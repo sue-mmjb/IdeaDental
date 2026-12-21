@@ -1,0 +1,156 @@
+/*
+ * The frosted blue glow (see FrostGlow.tsx).
+ *
+ * Each glow is a box no bigger than its light, so a phone holds only small layers in memory, with
+ * a radial gradient that fades from the middle to nothing at its edge: there is never a line.
+ * Where it sits and how big it is: --x and --y (its middle, as a share of the section), --w (its
+ * width, as a share of the section's width) and --tint (its colour at full strength).
+ *
+ * Brand colours: primary glow #A9D6EA, secondary glow #BFE1F0, blue accent #009ADB. Their strength
+ * at the middle of a glow is 10–20%; the accent is kept fainter still, as a hint of depth.
+ */
+.glow {
+  position: absolute;
+  inset: 0;
+  z-index: -10;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.glow span {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  aspect-ratio: 1.3 / 1;
+  translate: -50% -50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--tint) / var(--peak)) 0%,
+    rgb(var(--tint) / calc(var(--peak) * 0.55)) 38%,
+    rgb(var(--tint) / calc(var(--peak) * 0.18)) 70%,
+    rgb(var(--tint) / 0) 100%
+  );
+}
+
+/* The three colours, as RGB numbers so their strength can be set per glow. */
+.glow {
+  --primary: 169 214 234; /* #A9D6EA */
+  --secondary: 191 225 240; /* #BFE1F0 */
+  --accent: 0 154 219; /* #009ADB */
+}
+
+/* Services: gathered towards the upper right. */
+.services .a {
+  --x: 82%;
+  --y: 10%;
+  --w: 78%;
+  --tint: var(--primary);
+  --peak: 0.2;
+}
+.services .b {
+  --x: 64%;
+  --y: 26%;
+  --w: 62%;
+  --tint: var(--secondary);
+  --peak: 0.17;
+}
+.services .c {
+  --x: 90%;
+  --y: 4%;
+  --w: 40%;
+  --tint: var(--accent);
+  --peak: 0.08;
+}
+
+/* Technology: towards the right, with a smaller glow at the lower left. */
+.technology .a {
+  --x: 86%;
+  --y: 42%;
+  --w: 74%;
+  --tint: var(--primary);
+  --peak: 0.2;
+}
+.technology .b {
+  --x: 10%;
+  --y: 88%;
+  --w: 52%;
+  --tint: var(--secondary);
+  --peak: 0.15;
+}
+.technology .c {
+  --x: 94%;
+  --y: 30%;
+  --w: 38%;
+  --tint: var(--accent);
+  --peak: 0.07;
+}
+
+/* Soft: lighter and more spread out, so text stays easy to read. */
+.soft .a {
+  --x: 50%;
+  --y: 4%;
+  --w: 110%;
+  --tint: var(--secondary);
+  --peak: 0.16;
+}
+.soft .b {
+  --x: 88%;
+  --y: 22%;
+  --w: 70%;
+  --tint: var(--primary);
+  --peak: 0.12;
+}
+.soft .c {
+  --x: 8%;
+  --y: 40%;
+  --w: 60%;
+  --tint: var(--secondary);
+  --peak: 0.1;
+}
+
+/* Powder blue to almost nothing and back, each glow on its own clock, drifting only a little. */
+@media (prefers-reduced-motion: no-preference) {
+  .glow span {
+    will-change: transform, opacity;
+  }
+  .a {
+    animation: glow-a 20s ease-in-out 0s infinite alternate;
+  }
+  .b {
+    animation: glow-b 26s ease-in-out -7s infinite alternate;
+  }
+  .c {
+    animation: glow-c 32s ease-in-out -13s infinite alternate;
+  }
+}
+@keyframes glow-a {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0.3;
+    transform: translate3d(-3%, 2%, 0) scale(1.06);
+  }
+}
+@keyframes glow-b {
+  from {
+    opacity: 0.35;
+    transform: translate3d(2%, -1%, 0) scale(1.04);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(-2%, 2%, 0) scale(1);
+  }
+}
+@keyframes glow-c {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 2%, 0) scale(0.96);
+  }
+  to {
+    opacity: 0.25;
+    transform: translate3d(3%, -2%, 0) scale(1.04);
+  }
+}
