@@ -229,12 +229,11 @@ The prices are the English ones; only "From" becomes "Desde".
 
 ### Chat button and chat panel (phone bar)
 
-Under the title the panel repeats what the FAQ section says about the assistant (section C), and its
+The button shows the assistant's round logo, without words. Under the title the panel repeats what the FAQ section says about the assistant (section C), and its
 two buttons are those of the appointment panel.
 
 | # | English | Español |
 |---|---|---|
-| A-124 | Chat | Chat |
 | A-125 | Chat: ask a question | Chat: haga una pregunta <br>*Note: Screen-reader label.* |
 | A-126 | Ask Idea Dental | Pregúntele a Idea Dental |
 | A-127 | Close the chat | Cerrar el chat <br>*Note: Screen-reader label.* |

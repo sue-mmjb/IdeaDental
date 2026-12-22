@@ -1,11 +1,12 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { openChat } from "@/lib/assistant";
 import { business } from "@/lib/content";
 import { localize } from "@/lib/i18n";
-import { ChatBubble, Phone, PriceTag } from "../icons";
+import { Phone, PriceTag } from "../icons";
 import { useShared, useStrings } from "../LangProvider";
 import type { SheetHandle } from "./Sheet";
 
@@ -13,10 +14,13 @@ import type { SheetHandle } from "./Sheet";
 const PricingSheet = dynamic(() => import("./PricingSheet"), { ssr: false });
 
 /**
- * The phone and tablet bar: Call, Pricing and Request Appointment in one pill, and Chat in a circle
- * of its own beside it, one thumb away down the whole page. Call dials, so it says "Call"; texting is
+ * The phone and tablet bar: Call, Pricing and Request Appointment in one pill, and the assistant
+ * in a circle of its own beside it, one thumb away down the whole page. Call dials, so it says "Call"; texting is
  * in the panel the appointment button opens. Call has 22% of the pill, Pricing 24% and the
  * appointment button the rest: it stays the largest, on two lines only where one does not fit.
+ *
+ * The circle shows the assistant's own round logo (the picture from its CustomGPT account), so it looks
+ * the same here as inside the chat. It is drawn whole, never cropped by the circle.
  *
  * The price panel loads once the page has settled, or as soon as a finger or the keyboard reaches
  * the Pricing button; a tap before then opens it the moment it arrives.
@@ -24,8 +28,9 @@ const PricingSheet = dynamic(() => import("./PricingSheet"), { ssr: false });
 const quiet =
   "flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-1 whitespace-nowrap rounded-full text-[12px] font-medium leading-none text-white/90 transition-colors active:bg-white/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white! sm:flex-row sm:gap-2 sm:text-[15px]";
 
-const glass =
-  "pointer-events-auto border border-white/20 bg-night/95 shadow-[0_12px_32px_-8px_rgba(0,32,46,0.6)] backdrop-blur-md";
+const raised = "pointer-events-auto shadow-[0_12px_32px_-8px_rgba(0,32,46,0.6)]";
+// Served as is, so the GitHub Pages sub-path is added here (as for the logo in Header.tsx).
+const CHAT_LOGO = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/images/chat-logo.png`;
 
 export default function ActionBar({ shown }: { shown: boolean }) {
   const { lang } = useShared();
@@ -68,7 +73,7 @@ export default function ActionBar({ shown }: { shown: boolean }) {
         }`}
       >
         <div className="mx-auto flex max-w-[600px] items-stretch gap-2">
-          <div className={`grid min-w-0 flex-1 grid-cols-[22fr_24fr_54fr] items-center rounded-full p-1 ${glass}`}>
+          <div className={`grid min-w-0 flex-1 grid-cols-[22fr_24fr_54fr] items-center rounded-full border border-white/20 bg-night/95 p-1 backdrop-blur-md ${raised}`}>
             <a href={business.phoneHref} tabIndex={tabIndex} aria-label={t.callLabel(business.phone)} className={quiet}>
               <Phone className="size-5" />
               {t.call}
@@ -103,10 +108,9 @@ export default function ActionBar({ shown }: { shown: boolean }) {
             aria-haspopup="dialog"
             aria-label={t.chatLabel}
             onClick={openChat}
-            className={`flex size-[62px] shrink-0 flex-col items-center justify-center gap-1 rounded-full text-[12px] font-medium leading-none text-white/90 transition-colors active:bg-primary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white! ${glass}`}
+            className={`grid size-[62px] shrink-0 place-items-center overflow-hidden rounded-full border-2 border-night bg-white transition-transform active:scale-95 motion-reduce:transition-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary ${raised}`}
           >
-            <ChatBubble className="size-[22px]" />
-            {t.chat}
+            <Image src={CHAT_LOGO} alt="" width={52} height={52} unoptimized className="size-[52px]" />
           </button>
         </div>
       </div>

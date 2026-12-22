@@ -15,7 +15,8 @@ import { delay } from "@/lib/motion-tokens";
  *                 "wide" = a card from tablet up, a row of one card on phones; "flat" = patient photos,
  *                 never tilted
  *
- * Prices, contact details and the booking buttons are not marked: they are there from the start.
+ * Prices, contact details, the booking buttons and the whole footer are not marked: they are there
+ * from the start.
  *
  * Nothing can stay hidden: only this script hides anything, so without it the page is simply there.
  * It never hides what is already on screen. What is reached from above, by a jump or with the
