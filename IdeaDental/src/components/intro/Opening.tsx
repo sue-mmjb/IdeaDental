@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { EASE } from "@/lib/motion";
-import { MODEL, SCREEN } from "./gate";
+import { MODEL, PLACE, SCREEN } from "./gate";
 import s from "./opening.module.css";
 import Stars from "./Stars";
 
@@ -14,13 +14,17 @@ import Stars from "./Stars";
  * and the homepage is there. About four seconds in all.
  *
  * It never stands between a visitor and the site:
- *   - Computers only, once per visit, and only when the visit starts on the homepage. Phones,
- *     tablets, people who ask for less motion or less data, and search engines go straight in, and
- *     download none of it. gate.ts decides, before anything is painted.
+ *   - Computers only. Phones, tablets, people who ask for less motion or less data, and search engines
+ *     go straight in, and download none of it.
  *   - Skip, scrolling down, a click or any key opens the site at once.
  *   - The homepage loads underneath meanwhile. If the 3D is not ready in time, or cannot be drawn,
  *     the cover simply lifts; if scripts fail altogether, the stylesheet lifts it. Once it has
  *     begun to lift, a late scene does not start: the cover never comes back over the page.
+ *
+ * It plays every time the homepage opens (Sue, 2026-12-23): on arrival and on a refresh (gate.ts
+ * decides, before anything is painted), and on coming home from another page of the site (decided
+ * here). Not for a link to a section, such as /#pricing, nor for Back to a place further down the
+ * page: those visitors are on their way to something.
  *
  * The visitor can turn the tooth with the mouse and drag it all the way round; while they play
  * with it, it stays a little longer. Scrolling up at the very top of the homepage brings the scene back
@@ -52,8 +56,38 @@ const fetchMolar = () =>
     return r.arrayBuffer();
   });
 
+const matches = (query: string) => matchMedia(query).matches;
+/** The same conditions as in gate.ts. */
+const allowed = () =>
+  matches(SCREEN) && !matches("(prefers-reduced-motion: reduce)") && !(navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
+
+/** Whether the last move between pages was Back or Forward: any click after it is a new move. */
+let back = false;
+if (typeof window !== "undefined") {
+  window.addEventListener("popstate", () => (back = true));
+  window.addEventListener("click", () => (back = false), true);
+}
+
+/** The place on the homepage, kept for Back. Storage can be switched off; then Back starts at the top. */
+const keepPlace = () => {
+  try {
+    sessionStorage.setItem(PLACE, String(Math.round(scrollY)));
+  } catch {}
+};
+const wasFurtherDown = () => {
+  try {
+    return Number(sessionStorage.getItem(PLACE)) > innerHeight / 2;
+  } catch {
+    return false;
+  }
+};
+
+const never = () => () => {};
+
 export default function Opening({ skip }: { skip: string }) {
   const cover = useRef<HTMLDivElement>(null);
+  /** False when this page was loaded by the browser (gate.ts has decided), true on coming home from another page. */
+  const [cameHome] = useState(useSyncExternalStore(never, () => true, () => false));
   /** Counts the showings. Each has a cover of its own (its key), so nothing is left over from the last. */
   const [take, setTake] = useState(0);
 
@@ -69,7 +103,7 @@ export default function Opening({ skip }: { skip: string }) {
       if (!fromTop || scrollY > 0 || e.ctrlKey) return;
       if (document.documentElement.dataset.opening || document.querySelector("dialog[open]")) return;
       pulled = Math.max(0, pulled - e.deltaY * (e.deltaMode === WheelEvent.DOM_DELTA_LINE ? 33 : 1));
-      if (pulled < PULL || !matchMedia(SCREEN).matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (pulled < PULL || !allowed()) return;
       fromTop = false;
       setTake((n) => n + 1);
     };
@@ -77,13 +111,35 @@ export default function Opening({ skip }: { skip: string }) {
     return () => window.removeEventListener("wheel", wheel);
   }, []);
 
-  useEffect(() => {
+  // Leaving the homepage, for another page of the site or for good; and coming back to it as it was left
+  // (the browser may keep the whole page), which at the top is an arrival like any other.
+  useLayoutEffect(() => {
+    const returned = (e: PageTransitionEvent) => {
+      if (e.persisted && scrollY <= 0 && !document.documentElement.dataset.opening && allowed()) setTake((n) => n + 1);
+    };
+    window.addEventListener("pagehide", keepPlace);
+    window.addEventListener("pageshow", returned);
+    return () => {
+      keepPlace();
+      window.removeEventListener("pagehide", keepPlace);
+      window.removeEventListener("pageshow", returned);
+    };
+  }, []);
+
+  // Before the browser paints, so the homepage never flashes by ahead of the cover.
+  useLayoutEffect(() => {
     const page = document.documentElement;
     const el = cover.current;
     if (!el) return;
-    if (take) {
+    if (take || cameHome) {
+      if (!take && (location.hash || !allowed() || (back && wasFurtherDown()))) {
+        delete page.dataset.opening;
+        return;
+      }
       page.dataset.opening = "wait";
       window.__molar = window.__molar?.catch(fetchMolar) ?? fetchMolar();
+    }
+    if (take) {
       el.animate([{ transform: "translateY(-100%)" }, { transform: "none" }], { duration: 700, easing: EASE.out });
     }
     const model = window.__molar;
@@ -112,7 +168,7 @@ export default function Opening({ skip }: { skip: string }) {
       el.removeEventListener("animationend", lifted);
       stop();
     };
-  }, [take]);
+  }, [take, cameHome]);
 
   return (
     <div key={take} ref={cover} className={s.cover}>

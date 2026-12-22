@@ -7,6 +7,7 @@
  *   data-float      an ornament that drifts ahead of the page
  *   data-page-hero  the dark band of an inner page: photo and words fall behind at their own pace
  *   whole sections  from laptop up, a section's content falls behind as the next one slides over it
+ *                   (not Contact and the footer: they stay still)
  *
  * All of it follows the scroll position itself, with no script and no timer, so it also plays in
  * reverse. Only position, size and tilt change, and in the middle of the screen everything is exactly
@@ -101,12 +102,10 @@
     }
 
     @media (min-width: 64rem) {
-      main > section:not(:first-child),
-      section#contact {
+      main > section:not(:first-child) {
         view-timeline: --section block;
       }
-      main > section:not(:first-child) > .container-x,
-      section#contact > .container-x {
+      main > section:not(:first-child) > .container-x {
         animation: depth-leave linear both;
         animation-timeline: --section;
         animation-range: exit 0% exit 100%;
@@ -119,7 +118,7 @@
         --leave: 20px;
       }
       /* The soft shapes behind a section fall back once its top edge has left the screen. */
-      section.isolate > [aria-hidden]:first-child:not([data-still]) {
+      section.isolate:not(#contact) > [aria-hidden]:first-child:not([data-still]) {
         animation: depth-backdrop linear both;
         animation-timeline: --section;
         animation-range: exit-crossing 0% exit-crossing 100%;

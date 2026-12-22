@@ -10,7 +10,7 @@ import FrostGlow from "../FrostGlow";
  *
  * 1. Contact (#contact): the approved closing line and both CTAs, then ONE key/value card with
  *    the practice details. Label left, value right, one row per fact, so it reads the same on a
- *    phone as on a desktop with nothing floating.
+ *    phone as on a desktop with nothing floating. It fits one screen and stays still (Sue, 2026-12-23).
  * 2. Footer: brand, Visit, Explore and Services columns on the night background, a single line
  *    of small print, then the logo pressed page-wide into the background (FooterMark).
  *    The brand column carries the language button, so it is at the foot of every page too.
@@ -21,10 +21,10 @@ import FrostGlow from "../FrostGlow";
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    // Phones: label above the value, full width, so nothing wraps into a stray word. From sm: label left, value right.
-    <div className="grid gap-2 border-b border-line py-4 last:border-0 sm:grid-cols-[140px_1fr] sm:gap-4">
-      <dt className="text-[12px] uppercase tracking-[0.12em] text-muted sm:pt-0.5">{label}</dt>
-      <dd className="text-[15px] leading-relaxed text-ink sm:text-right">{children}</dd>
+    // Label left, value right. The row grows with the card, so the lines spread out on a tall screen.
+    <div className="grid grow grid-cols-[auto_1fr] content-center gap-x-2 border-b border-line py-[3px] last:border-0 sm:gap-x-4">
+      <dt className="pt-[3px] text-[11px] uppercase leading-[1.3] tracking-[0.12em] text-muted max-[389px]:tracking-[0.06em] md:text-[12px]">{label}</dt>
+      <dd className="text-balance text-right text-[13px] leading-[1.4] text-ink md:text-[15px]">{children}</dd>
     </div>
   );
 }
@@ -34,63 +34,63 @@ export default function Footer({ lang }: { lang: Lang }) {
   const t = words.footer;
   return (
     <>
-      {/* Contact */}
-      <section id="contact" className="relative isolate bg-surface py-14 md:py-20">
+      {/* Contact: one screen under the menu (57px) and, below lg, above the call / appointment bar. The
+          card takes the height that is left, up to 720px, and shares it out between its rows. */}
+      <section
+        id="contact"
+        className="relative isolate flex min-h-[calc(100svh-57px)] scroll-mt-[57px] flex-col bg-surface pb-[calc(68px+max(12px,env(safe-area-inset-bottom)))] pt-[clamp(8px,calc(6svh-27px),56px)] lg:pb-[clamp(12px,3.4svh,56px)]"
+      >
         <FrostGlow />
-        <div className="container-x">
+        <div className="container-x flex w-full flex-1 flex-col justify-center">
           <div className="text-center">
-            <p data-reveal className="text-[13px] uppercase tracking-[0.14em] text-muted">
+            <p className="text-[12px] uppercase leading-[1.3] tracking-[0.14em] text-muted md:text-[13px]">
               {business.name} · Houston, TX
             </p>
-            <h2
-              data-reveal
-              className="mx-auto mt-4 max-w-[18ch] font-display text-[clamp(32px,4vw,56px)] font-semibold leading-[1.05] tracking-[-0.04em]"
-            >
+            <h2 className="mx-auto mt-[clamp(4px,1.2svh,16px)] font-display text-[clamp(26px,min(4.6svh,8.4vw),34px)] font-semibold leading-[1.05] tracking-[-0.04em] max-md:[:lang(es)_&]:text-[clamp(24px,min(4.6svh,7.6vw),32px)] md:text-[clamp(32px,min(6.2svh,5vw),56px)]">
               {t.heading}
             </h2>
-            <p data-reveal className="mx-auto mt-4 max-w-[60ch] text-[16px] leading-relaxed text-muted">
+            <p className="mx-auto mt-[clamp(4px,1.2svh,16px)] max-w-[60ch] text-balance text-[14px] leading-[1.35] text-muted md:text-[16px]">
               {t.intro}
             </p>
-            <div className="mt-7 flex flex-wrap justify-center gap-3">
+            <div className="mt-[clamp(8px,2.2svh,28px)] flex justify-center">
               <a
                 href={business.smsHref}
                 data-appointment="desktop"
                 data-hover-scale
-                className="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3.5 text-[15px] font-medium text-white transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                className="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-[clamp(9px,calc(3svh-11px),14px)] text-[15px] font-medium leading-[1.5] text-white transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 {t.request}
               </a>
             </div>
           </div>
 
-          <dl className="mx-auto mt-10 max-w-[760px] rounded-card bg-white px-5 py-2 ring-1 ring-line sm:px-8 md:mt-12">
+          <dl className="mx-auto mt-[clamp(8px,calc(5svh-22px),44px)] flex max-h-[720px] w-full max-w-[760px] flex-1 flex-col rounded-card bg-white px-4 py-1 ring-1 ring-line max-[389px]:-mx-2 max-[389px]:w-auto max-[389px]:px-3 sm:px-8 md:py-2">
             <Row label={t.address}>
               {business.address.line1}
               <br />
               {business.address.line2}
               <span className="text-muted"> · </span>
-              <a href={business.mapsUrl} target="_blank" rel="noreferrer" className="whitespace-nowrap text-primary underline-offset-4 hover:underline">
+              <a href={business.mapsUrl} target="_blank" rel="noreferrer" className="-my-1 inline-block whitespace-nowrap py-1 text-primary underline-offset-4 hover:underline">
                 {t.directions}
               </a>
             </Row>
             <Row label={t.phone}>
-              <a href={business.phoneHref} className="font-display text-[18px] font-semibold tracking-[-0.01em] hover:text-primary">
+              <a href={business.phoneHref} className="-my-0.5 inline-block py-0.5 font-display text-[16px] font-semibold leading-[1.4] tracking-[-0.01em] hover:text-primary md:text-[18px]">
                 {business.phone}
               </a>
             </Row>
             <Row label={t.fax}>{business.fax}</Row>
-            {/* Office hours: one row per day, time and note on the right, after the schedule table Sue approved. */}
-            <div className="border-b border-line py-4">
-              <dt className="text-[12px] uppercase tracking-[0.12em] text-muted">{t.hours}</dt>
-              <dd className="mt-2">
-                <ul className="divide-y divide-line/70">
+            {/* Office hours: one line per day, the note beside the time, after the schedule table Sue approved.
+                The times share one width, so the notes line up too. */}
+            <div className="flex grow-[7] flex-col border-b border-line pt-[5px]">
+              <dt className="text-[11px] uppercase leading-[1.3] tracking-[0.12em] text-muted max-[389px]:tracking-[0.06em] md:text-[12px]">{t.hours}</dt>
+              <dd className="flex flex-1 flex-col">
+                <ul className="flex flex-1 flex-col divide-y divide-line/70">
                   {hours.map((h) => (
-                    <li key={h.day} className="flex items-baseline justify-between gap-3 py-1.5 text-[14px] leading-relaxed">
+                    <li key={h.day} className="flex flex-1 items-center gap-1.5 py-px text-[13px] leading-[1.35] sm:gap-4 md:text-[14px]">
                       <span className="shrink-0 text-muted">{h.day}</span>
-                      <span className="text-right">
-                        <span className="block whitespace-nowrap font-medium tabular-nums text-ink">{h.time}</span>
-                        {h.note && <span className="block text-[12px] text-muted">{h.note}</span>}
-                      </span>
+                      <span className="flex-1 text-balance text-right text-[11px] leading-[1.1] text-muted max-md:[:lang(es)_&]:text-[10.5px] md:text-[13px]">{h.note}</span>
+                      <span className="min-w-[9.7em] shrink-0 whitespace-nowrap text-right font-medium tabular-nums text-ink [:lang(es)_&]:min-w-[10.7em]">{h.time}</span>
                     </li>
                   ))}
                 </ul>
