@@ -94,6 +94,10 @@ html:not([data-jump]) body > footer {
   content-visibility: auto;
   contain-intrinsic-size: auto 900px;
 }
+/* The footer is as tall as the screen under the menu (Footer.tsx). */
+html:not([data-jump]) body > footer {
+  contain-intrinsic-size: auto calc(100svh - 57px);
+}
 
 /* Horizontal rows scroll by finger, trackpad or arrows; the bar itself is noise. */
 @utility no-scrollbar {
