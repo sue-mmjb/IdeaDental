@@ -31,10 +31,17 @@
   animation: lift 500ms ease-in 3s forwards;
 }
 :global(html[data-opening="lift"]) .cover {
-  animation: lift 450ms ease-in forwards;
+  animation: lift-now 450ms ease-in forwards;
   pointer-events: none;
 }
 @keyframes lift {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+/* The same under its own name, so that it starts afresh and fades whenever it is called for. */
+@keyframes lift-now {
   to {
     opacity: 0;
     visibility: hidden;

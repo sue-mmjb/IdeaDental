@@ -3,7 +3,8 @@ import { startMolar, type MolarMesh } from "./molar";
 
 /**
  * Plays the opening scene on its cover (see Opening.tsx) and returns a function that ends it at
- * once. Returns nothing if this browser cannot draw it.
+ * once. Returns nothing if this browser cannot draw it, or took so long to get ready that the cover
+ * is already lifting (`late`).
  *
  * Everything that moves is a transform, an opacity or the 3D canvas; the page underneath is not
  * touched until the end, when its logo and headline arrive together with the scene leaving.
@@ -30,7 +31,7 @@ const part = (t: number, [from, to]: readonly [number, number]) => clamp((t - fr
 const gentle = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
 const settle = (t: number) => 1 - (1 - t) ** 3;
 
-export function play(cover: HTMLElement, mesh: MolarMesh) {
+export function play(cover: HTMLElement, mesh: MolarMesh, late: () => boolean) {
   const page = document.documentElement;
   const find = <T extends HTMLElement>(name: string) => cover.querySelector<T>(`[data-${name}]`)!;
   const canvas = find<HTMLCanvasElement>("tooth");
@@ -38,6 +39,10 @@ export function play(cover: HTMLElement, mesh: MolarMesh) {
   const molar = startMolar(canvas, mesh);
   if (!molar) return null;
   const { draw, stop } = molar;
+  if (late()) {
+    stop();
+    return null;
+  }
 
   page.dataset.opening = "play";
   const listening = new AbortController();

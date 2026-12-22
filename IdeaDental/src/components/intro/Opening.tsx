@@ -15,7 +15,8 @@ import s from "./opening.module.css";
  *     download none of it. gate.ts decides, before anything is painted.
  *   - Skip, scrolling, a click or any key opens the site at once.
  *   - The homepage loads underneath meanwhile. If the 3D is not ready in time, or cannot be drawn,
- *     the cover simply lifts; if scripts fail altogether, the stylesheet lifts it.
+ *     the cover simply lifts; if scripts fail altogether, the stylesheet lifts it. Once it has
+ *     begun to lift, a late scene does not start: the cover never comes back over the page.
  *
  * The visitor can turn the tooth with the mouse and drag it all the way round; while they play
  * with it, it stays a little longer. Add ?opening to the address to see it again.
@@ -31,6 +32,10 @@ declare global {
   }
 }
 
+/** Whether the stylesheet has begun to lift the cover, by the clock and not by the last frame drawn. */
+const lifting = (cover: HTMLElement) =>
+  cover.getAnimations().some((a) => a instanceof CSSAnimation && a.startTime !== null && performance.now() - Number(a.startTime) >= Number(a.effect?.getTiming().delay));
+
 export default function Opening({ skip }: { skip: string }) {
   const cover = useRef<HTMLDivElement>(null);
 
@@ -38,19 +43,29 @@ export default function Opening({ skip }: { skip: string }) {
     const page = document.documentElement;
     const el = cover.current;
     const model = window.__molar;
-    if (!el || !model || page.dataset.opening !== "wait") return;
+    if (!el || page.dataset.opening !== "wait") return;
+    // Lifted: take the cover away for good, so it is not there on a later return to the homepage.
+    const lifted = (e: AnimationEvent) => e.target === el && delete page.dataset.opening;
+    el.addEventListener("animationend", lifted);
+    if (el.getAnimations().some((a) => a.playState === "finished")) delete page.dataset.opening;
+    if (!model) return;
     let stop = () => {};
     let left = false;
-    const giveUp = () => void (page.dataset.opening = "lift");
+    const giveUp = () => {
+      if (page.dataset.opening && !lifting(el)) page.dataset.opening = "lift";
+    };
     const scene = import("./play");
     const mesh = Promise.all([import("./molar"), model]).then(([{ readMolar }, file]) => readMolar(file));
-    Promise.all([scene, mesh]).then(([{ play }, molar]) => {
-      if (left || page.dataset.opening !== "wait") return;
-      stop = play(el, molar) ?? giveUp;
-      if (stop === giveUp) giveUp();
-    }, giveUp);
+    Promise.all([scene, mesh])
+      .then(([{ play }, molar]) => {
+        if (left || page.dataset.opening !== "wait" || lifting(el)) return;
+        stop = play(el, molar, () => lifting(el)) ?? giveUp;
+        if (stop === giveUp) giveUp();
+      })
+      .catch(giveUp);
     return () => {
       left = true;
+      el.removeEventListener("animationend", lifted);
       stop();
     };
   }, []);
