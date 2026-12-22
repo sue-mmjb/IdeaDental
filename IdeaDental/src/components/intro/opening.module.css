@@ -16,7 +16,7 @@
   z-index: 60;
   display: block;
   overflow: hidden;
-  background: #00304a;
+  background: #04182a;
   color: #fff;
   cursor: grab;
   user-select: none;
@@ -48,15 +48,25 @@
   }
 }
 
-/* The studio: deep navy with a soft pool of the logo's blue behind the tooth. */
+/* The studio, graded like a film still: midnight blue that falls off to almost black, one soft pool
+   of the logo's blue behind the tooth, a breath of light from the upper left where the key light
+   stands, and a fine grain that also keeps the dark tones from showing bands. */
 .glow {
   position: absolute;
   inset: -6%;
   background:
-    radial-gradient(38% 46% at 50% 43%, rgb(0 154 219 / 0.5), rgb(0 154 219 / 0.16) 52%, rgb(0 154 219 / 0) 100%),
-    radial-gradient(85% 90% at 50% 40%, #00405c 0%, #003149 48%, #001c2b 100%);
+    linear-gradient(118deg, rgb(96 178 240 / 0.12), rgb(96 178 240 / 0.03) 28%, rgb(96 178 240 / 0) 44%),
+    radial-gradient(30% 41% at 50% 42%, rgb(44 158 226 / 0.56), rgb(16 112 182 / 0.25) 46%, rgb(8 78 138 / 0) 100%),
+    radial-gradient(46% 15% at 50% 86%, rgb(48 140 198 / 0.17), rgb(48 140 198 / 0) 100%),
+    radial-gradient(82% 92% at 50% 40%, #0a3a60 0%, #062743 34%, #03172a 64%, #010a14 100%);
   transform: translate3d(calc(var(--mx) * -10px), calc(var(--my) * -7px), 0);
   animation: glow-in 700ms ease-out both;
+}
+.grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.32;
+  pointer-events: none;
 }
 @keyframes glow-in {
   from {
@@ -72,7 +82,9 @@
   width: min(92vw, 168vh);
   aspect-ratio: 1428 / 528;
   translate: -50% -50%;
-  background: linear-gradient(180deg, rgb(190 230 250 / 0.2), rgb(120 200 240 / 0.05));
+  background: linear-gradient(180deg, rgb(178 220 248 / 0.17), rgb(110 180 226 / 0.035));
+  /* Without its two stars: those stand beside the tooth itself (Stars.tsx). */
+  clip-path: polygon(0 0, 69% 0, 69% 12.5%, 73.5% 12.5%, 72.1% 17%, 74.9% 25.4%, 77.8% 17%, 74.9% 8.7%, 74.9% 0, 100% 0, 100% 100%, 0 100%);
   mask-size: 100% 100%;
   mask-repeat: no-repeat;
   transform: translate3d(calc(var(--mx) * -22px), calc(var(--my) * -12px), 0);
@@ -87,6 +99,90 @@
   width: min(82vh, 60vw, 900px);
   height: min(82vh, 60vw, 900px);
   translate: -50% -50%;
+}
+
+/* The two stars (Stars.tsx), in the same frame as the tooth. */
+.stars {
+  position: absolute;
+  left: 50%;
+  top: 43%;
+  width: min(82vh, 60vw, 900px);
+  height: min(82vh, 60vw, 900px);
+  translate: -50% -50%;
+  pointer-events: none;
+}
+.star {
+  position: absolute;
+  left: calc(var(--x) - var(--reach));
+  top: calc(var(--y) - var(--reach));
+  width: calc(var(--reach) * 2);
+  height: calc(var(--reach) * 2);
+}
+.star svg,
+.flare {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.body,
+.flare {
+  opacity: 0;
+}
+:global(html[data-opening="play"]) .body {
+  animation: star-in 700ms cubic-bezier(0.16, 1, 0.3, 1) var(--at) both;
+}
+:global(html[data-opening="play"]) .flare {
+  animation: star-flare 2.7s var(--at) infinite both;
+}
+:global(html[data-opening="play"]) .turn {
+  animation: ray-turn 2.7s linear var(--at) infinite both;
+}
+:global(html[data-opening="play"]) .counter {
+  animation: ray-counter 2.7s linear var(--at) infinite both;
+}
+@keyframes star-in {
+  from {
+    opacity: 0;
+    transform: scale(0.2) rotate(-50deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes star-flare {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  16% {
+    opacity: 1;
+    transform: none;
+    animation-timing-function: ease-in-out;
+  }
+  78%,
+  100% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+@keyframes ray-turn {
+  from {
+    transform: rotate(-16deg);
+  }
+  to {
+    transform: rotate(44deg);
+  }
+}
+@keyframes ray-counter {
+  from {
+    transform: rotate(64deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
 }
 
 .logo {

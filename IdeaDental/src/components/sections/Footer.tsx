@@ -104,29 +104,34 @@ export default function Footer({ lang }: { lang: Lang }) {
 
       {/* Footer: on phones a tight two-column grid (brand, Visit | Explore, Services, small print) that fits
           one screen; from md the four columns of the design. */}
-      <footer className="bg-night text-white">
-        <div className="container-x pt-8 md:pt-16">
-          <div className="grid grid-cols-2 gap-x-6 gap-y-7 md:grid-cols-[1.5fr_1fr_1fr_1.3fr] md:gap-10">
-            <div className="col-span-2 md:col-span-1">
+      {/* One screen, whatever the device (Sue, 2026-12-23): the lines sit closer together on a low screen
+          and further apart on a tall one (--row), and the big logo takes the height that is left. 57px is
+          the menu at the top; below lg the padding at the foot clears the call / appointment bar. Only a
+          screen too low for the text itself (a phone on its side) makes it longer than the screen. The
+          Spanish names are longer, so on phones they are set a little smaller: one line each. */}
+      <footer className="overflow-clip bg-night text-white [--row:clamp(24px,3.5svh,36px)] lg:[--row:clamp(24px,3.4svh,38px)]">
+        <div className="container-x flex min-h-[calc(100svh-57px)] flex-col pb-[calc(68px+max(12px,env(safe-area-inset-bottom)))] pt-[clamp(8px,calc(6svh-30px),32px)] md:pt-[clamp(20px,4.4svh,60px)] lg:pb-[clamp(10px,2svh,24px)]">
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] gap-x-5 gap-y-[clamp(8px,calc(7svh-38px),26px)] md:grid-cols-[1.5fr_1fr_1fr_1.3fr] md:gap-10">
+            <div className="col-span-2 grid grid-cols-[1fr_auto] items-center md:col-span-1 md:block">
               {/* The name set in type, not the logo image: the logo itself stays in the top menu. */}
               <Link
                 href={localize("/", lang)}
                 aria-label={t.home(business.name)}
-                className="inline-block font-display text-[28px] font-bold leading-none tracking-[-0.03em] text-white md:text-[34px]"
+                className="inline-block font-display text-[26px] font-bold leading-none tracking-[-0.03em] text-white md:text-[34px]"
               >
                 {business.name}
               </Link>
-              <p className="mt-3 max-w-[36ch] text-[15px] leading-relaxed text-white/85 md:mt-4 md:text-[16px]">{t.about}</p>
-              <p className="mt-2 text-[14px] leading-relaxed text-white/70 md:text-[15px]">{t.careBy}</p>
+              <p className="col-span-2 mt-[clamp(2px,calc(4svh-24px),12px)] text-[14px] leading-[1.35] text-white/85 md:mt-[clamp(8px,1.7svh,16px)] md:max-w-[36ch] md:text-[16px] md:leading-normal">{t.about}</p>
+              <p className="col-span-2 mt-1 text-[13px] leading-[1.4] text-white/70 md:mt-2 md:text-[15px]">{t.careBy}</p>
               <LanguageLink
                 icon
-                className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-white/30 px-4 text-[14px] font-medium text-white transition-colors hover:border-white md:mt-5"
+                className="col-start-2 row-start-1 inline-flex min-h-10 items-center gap-2 rounded-full border border-white/30 px-4 text-[14px] font-medium text-white transition-colors hover:border-white md:mt-[clamp(8px,1.9svh,20px)] md:min-h-11"
               />
             </div>
 
             <div>
               <h3 className="text-[12px] font-medium uppercase tracking-[0.14em] text-white/60 md:text-[13px]">{t.visit}</h3>
-              <address className="mt-2 text-[14px] not-italic leading-relaxed text-white/85 md:mt-3 md:text-[15px]">
+              <address className="mt-1 text-[14px] not-italic leading-[1.45] text-white/85 md:mt-2 md:text-[15px] md:leading-relaxed">
                 <a
                   href={business.mapsUrl}
                   target="_blank"
@@ -145,10 +150,10 @@ export default function Footer({ lang }: { lang: Lang }) {
 
             <div>
               <h3 className="text-[12px] font-medium uppercase tracking-[0.14em] text-white/60 md:text-[13px]">{t.explore}</h3>
-              <ul className="mt-1 text-[14px] text-white/85 md:mt-2 md:text-[15px]">
+              <ul className="mt-0.5 grid grid-cols-[auto_1fr] gap-x-4 text-[14px] text-white/85 max-md:[:lang(es)_&]:gap-x-2 max-md:[:lang(es)_&]:text-[clamp(12px,3.3vw,14px)] max-md:[:lang(es)_&]:tracking-[-0.01em] md:mt-1 md:grid-cols-1 md:text-[15px]">
                 {nav.map((item) => (
                   <li key={item.href}>
-                    <Link href={localize(item.href, lang)} className="inline-block py-1.5 transition-colors hover:text-white md:py-1">
+                    <Link href={localize(item.href, lang)} className="inline-flex min-h-(--row) items-center leading-tight transition-colors hover:text-white">
                       {item.label}
                     </Link>
                   </li>
@@ -158,10 +163,10 @@ export default function Footer({ lang }: { lang: Lang }) {
 
             <div className="col-span-2 md:col-span-1">
               <h3 className="text-[12px] font-medium uppercase tracking-[0.14em] text-white/60 md:text-[13px]">{t.services}</h3>
-              <ul className="mt-1 grid grid-cols-2 gap-x-6 text-[14px] text-white/85 md:mt-2 md:grid-cols-1 md:text-[15px]">
+              <ul className="mt-0.5 grid grid-cols-[auto_1fr] gap-x-5 text-[14px] text-white/85 max-md:[:lang(es)_&]:gap-x-2 max-md:[:lang(es)_&]:text-[clamp(12px,3.3vw,14px)] max-md:[:lang(es)_&]:tracking-[-0.01em] md:mt-1 md:grid-cols-1 md:text-[15px]">
                 {t.serviceList.map((item) => (
                   <li key={item.label}>
-                    <Link href={localize(item.href, lang)} className="inline-block py-1.5 transition-colors hover:text-white md:py-1">
+                    <Link href={localize(item.href, lang)} className="inline-flex min-h-(--row) items-center leading-tight transition-colors hover:text-white">
                       {item.label}
                     </Link>
                   </li>
@@ -170,14 +175,13 @@ export default function Footer({ lang }: { lang: Lang }) {
             </div>
           </div>
 
-          <div className="mt-6 flex items-center justify-between gap-4 border-t border-white/10 py-4 text-[12px] text-white/55 md:mt-12 md:py-6 md:text-[13px]">
+          <div className="mt-[clamp(4px,calc(5svh-29px),20px)] flex items-center justify-between gap-4 border-t border-white/10 py-[clamp(5px,calc(3svh-15px),14px)] text-[clamp(11px,3.05vw,12px)] leading-[1.35] text-white/55 md:mt-[clamp(12px,3.2svh,44px)] md:py-[clamp(10px,2svh,22px)] md:text-[13px]">
             {/* Year comes from the build, so it never goes stale; Vercel rebuilds on every deploy. */}
             <p>{t.rights(new Date().getFullYear(), business.name)}</p>
             <p className="shrink-0">{t.spanish}</p>
           </div>
 
-          {/* Below lg the bottom padding keeps the mark clear of the fixed call / appointment bar. */}
-          <FooterMark className="pb-24 pt-2 md:pt-4 lg:pb-0" />
+          <FooterMark />
         </div>
       </footer>
     </>

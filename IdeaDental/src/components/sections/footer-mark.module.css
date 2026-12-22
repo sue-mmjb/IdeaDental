@@ -15,9 +15,17 @@
  * The sheen sits in a frame (surface) that fades out towards all four sides of the mark, so the
  * light dies away before the mark's edge instead of being cut off square there.
  */
+/* The height the footer has left on one screen; the mark fills it, or the width, whichever ends first. */
+.room {
+  display: grid;
+  flex: 1 1 0;
+  min-height: 48px;
+  place-items: center;
+  container-type: size;
+}
 .wrap {
+  width: min(100cqw, 270.4cqh);
   container-type: inline-size; /* cqw below is a share of the mark's width, so it all scales together */
-  overflow: hidden;
   /* The footer's own colour again. The sheen blends with what is behind it, and a container like
      this one is blended on its own, so without a colour of its own there would be nothing behind. */
   background: var(--color-night);
