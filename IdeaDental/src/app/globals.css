@@ -108,6 +108,12 @@ html:has(dialog:is([data-appointment-panel], [data-modal])[open]) {
   overflow: hidden;
 }
 
+/* The strip above the assistant holds "start a new conversation". Until there is one to end it is an
+   empty band of colour, so in the chat panel it takes no room. */
+#customgpt_sheet > div:not(:has(.cgptcb-chat-box-action:not([style*="display: none"]))) {
+  --cgpt-chat-box-header-height: 0px !important;
+}
+
 /* Everything that moves with the scroll is in depth.css. This is the one row that moves by itself. */
 @media (prefers-reduced-motion: no-preference) {
   [data-marquee-track] {

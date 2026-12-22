@@ -2,25 +2,30 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { openChat } from "@/lib/assistant";
 import { business } from "@/lib/content";
 import { localize } from "@/lib/i18n";
-import { Phone, PriceTag } from "../icons";
+import { ChatBubble, Phone, PriceTag } from "../icons";
 import { useShared, useStrings } from "../LangProvider";
-import type { SheetHandle } from "./PricingSheet";
+import type { SheetHandle } from "./Sheet";
 
 // The price panel is not needed to show the page, so a phone does not download or run it up front.
 const PricingSheet = dynamic(() => import("./PricingSheet"), { ssr: false });
 
 /**
- * The phone and tablet bar: Call, Pricing and Request Appointment in one pill, one thumb away down
- * the whole page. Call dials, so it says "Call"; texting is in the panel the last button opens.
- * Call has 22% of the width, Pricing 24% and the appointment button the rest.
+ * The phone and tablet bar: Call, Pricing and Request Appointment in one pill, and Chat in a circle
+ * of its own beside it, one thumb away down the whole page. Call dials, so it says "Call"; texting is
+ * in the panel the appointment button opens. Call has 22% of the pill, Pricing 24% and the
+ * appointment button the rest: it stays the largest, on two lines only where one does not fit.
  *
  * The price panel loads once the page has settled, or as soon as a finger or the keyboard reaches
  * the Pricing button; a tap before then opens it the moment it arrives.
  */
 const quiet =
   "flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-1 whitespace-nowrap rounded-full text-[12px] font-medium leading-none text-white/90 transition-colors active:bg-white/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white! sm:flex-row sm:gap-2 sm:text-[15px]";
+
+const glass =
+  "pointer-events-auto border border-white/20 bg-night/95 shadow-[0_12px_32px_-8px_rgba(0,32,46,0.6)] backdrop-blur-md";
 
 export default function ActionBar({ shown }: { shown: boolean }) {
   const { lang } = useShared();
@@ -62,34 +67,47 @@ export default function ActionBar({ shown }: { shown: boolean }) {
           shown ? "translate-y-0" : "invisible translate-y-full"
         }`}
       >
-        <div className="pointer-events-auto mx-auto grid max-w-[560px] grid-cols-[22fr_24fr_54fr] items-center rounded-full border border-white/20 bg-night/95 p-1 shadow-[0_12px_32px_-8px_rgba(0,32,46,0.6)] backdrop-blur-md">
-          <a href={business.phoneHref} tabIndex={tabIndex} aria-label={t.callLabel(business.phone)} className={quiet}>
-            <Phone className="size-5" />
-            {t.call}
-          </a>
+        <div className="mx-auto flex max-w-[600px] items-stretch gap-2">
+          <div className={`grid min-w-0 flex-1 grid-cols-[22fr_24fr_54fr] items-center rounded-full p-1 ${glass}`}>
+            <a href={business.phoneHref} tabIndex={tabIndex} aria-label={t.callLabel(business.phone)} className={quiet}>
+              <Phone className="size-5" />
+              {t.call}
+            </a>
+            <button
+              type="button"
+              tabIndex={tabIndex}
+              aria-haspopup="dialog"
+              aria-expanded={open}
+              aria-controls="pricing-sheet"
+              onPointerDown={() => setLoad(true)}
+              onFocus={() => setLoad(true)}
+              onClick={openPrices}
+              className={`relative before:absolute before:left-0 before:top-1/2 before:h-7 before:w-px before:-translate-y-1/2 before:bg-white/25 ${quiet}`}
+            >
+              <PriceTag className="size-5" />
+              {t.pricing}
+            </button>
+            {/* An ordinary link on purpose: AppointmentPanel catches the click, and next/link would also jump to #contact. */}
+            <a
+              href={localize("/#contact", lang)}
+              data-appointment
+              tabIndex={tabIndex}
+              className="flex min-h-[52px] min-w-0 items-center justify-center text-balance rounded-full bg-primary px-1.5 text-center text-[clamp(13px,3.65vw,16px)] font-medium leading-[1.15] text-white transition-colors active:bg-primary-hover focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white!"
+            >
+              {t.request}
+            </a>
+          </div>
           <button
             type="button"
             tabIndex={tabIndex}
             aria-haspopup="dialog"
-            aria-expanded={open}
-            aria-controls="pricing-sheet"
-            onPointerDown={() => setLoad(true)}
-            onFocus={() => setLoad(true)}
-            onClick={openPrices}
-            className={`relative before:absolute before:left-0 before:top-1/2 before:h-7 before:w-px before:-translate-y-1/2 before:bg-white/25 ${quiet}`}
+            aria-label={t.chatLabel}
+            onClick={openChat}
+            className={`flex size-[62px] shrink-0 flex-col items-center justify-center gap-1 rounded-full text-[12px] font-medium leading-none text-white/90 transition-colors active:bg-primary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white! ${glass}`}
           >
-            <PriceTag className="size-5" />
-            {t.pricing}
+            <ChatBubble className="size-[22px]" />
+            {t.chat}
           </button>
-          {/* An ordinary link on purpose: AppointmentPanel catches the click, and next/link would also jump to #contact. */}
-          <a
-            href={localize("/#contact", lang)}
-            data-appointment
-            tabIndex={tabIndex}
-            className="flex min-h-[52px] min-w-0 items-center justify-center whitespace-nowrap rounded-full bg-primary px-2 text-[clamp(13px,3.9vw,16px)] font-medium text-white transition-colors active:bg-primary-hover focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white!"
-          >
-            {t.request}
-          </a>
         </div>
       </div>
       {load && <PricingSheet handle={sheet} onToggle={setOpen} onReady={ready} />}
