@@ -12,7 +12,8 @@ import { delay } from "@/lib/motion-tokens";
  *
  *   data-reveal   headings, text, questions: fade and rise ("phone" = as one block on phones only)
  *   data-tile     cards: come up from deeper, turning in from their side (--side, -1 or 1)
- *                 "wide" = a card of its own from tablet up only; "flat" = patient photos, never tilted
+ *                 "wide" = a card from tablet up, a row of one card on phones; "flat" = patient photos,
+ *                 never tilted
  *
  * Prices, contact details and the booking buttons are not marked: they are there from the start.
  *
@@ -21,29 +22,29 @@ import { delay } from "@/lib/motion-tokens";
  * keyboard shows at once. In print and with "reduce motion" nothing is hidden (depth.css).
  */
 const WIDE = "(min-width: 48rem)";
-/** A block pops once it is this far up from the foot of the screen. */
-const LINE = "0px 0px -12% 0px";
+/** A block pops once it is this far up from the foot of the screen; on phones that is clear of the
+ *  call and appointment bar (ActionBar.tsx), which would hide it. */
+const LINE = { wide: "0px 0px -12% 0px", phone: "0px 0px -19% 0px" };
 /** Below that line it pops too, once the page has been still for this long (milliseconds). */
 const REST = 500;
-/** However many arrive together, the last one does not wait longer than this many steps; quicker on phones. */
-const STEPS = { wide: 5, phone: 2 };
+/** However many arrive together, the last one does not wait longer than this many steps. */
+const STEPS = { wide: 5, phone: 4 };
 
 function pop(el: HTMLElement, order: number, wide: boolean) {
   delete el.dataset.pop;
   const tile = el.dataset.tile;
-  let from = `translateY(${wide ? 56 : 30}px)`;
-  if (tile === "flat") from = `translateY(${wide ? 110 : 54}px) scale(${wide ? 0.84 : 0.9})`;
+  let from = `translateY(${wide ? 56 : 48}px)`;
+  if (tile === "wide" && !wide) from = "translateY(26px)";
+  else if (tile === "flat") from = `translateY(${wide ? 110 : 90}px) scale(0.84)`;
   else if (tile !== undefined) {
     const side = Number(getComputedStyle(el).getPropertyValue("--side")) || 0;
-    from = wide
-      ? `perspective(1100px) translate(${side * 90}px, 130px) rotateX(26deg) rotateY(${side * 16}deg) scale(0.78)`
-      : `translate(${side * 20}px, 54px) scale(0.88)`;
+    from = `perspective(1100px) translate(${side * (wide ? 90 : 46)}px, ${wide ? 130 : 100}px) rotateX(26deg) rotateY(${side * 16}deg) scale(0.78)`;
   }
   const wait = Math.min(order, wide ? STEPS.wide : STEPS.phone) * delay.stagger * 1000;
-  const run = { duration: (tile === undefined ? 700 : 900) * (wide ? 1 : 0.75), delay: wait, fill: "backwards" } as const;
+  const run = { duration: tile === undefined ? 700 : 900, delay: wait, fill: "backwards" } as const;
   el.animate([{ transform: from }, { transform: "none" }], { ...run, easing: EASE.out });
   // The fade is over well before the movement, so a block can be read while it settles.
-  el.animate([{ opacity: 0 }, { opacity: 1 }], { ...run, duration: wide ? 420 : 280, easing: "ease-out" });
+  el.animate([{ opacity: 0 }, { opacity: 1 }], { ...run, duration: wide ? 420 : 360, easing: "ease-out" });
 }
 
 export default function Pop() {
@@ -52,7 +53,7 @@ export default function Pop() {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const wide = matchMedia(WIDE).matches;
     const blocks = document.querySelectorAll<HTMLElement>(
-      wide ? "[data-reveal]:not([data-reveal=phone]), [data-tile]" : "[data-reveal], [data-tile]:not([data-tile=wide])",
+      wide ? "[data-reveal]:not([data-reveal=phone]), [data-tile]" : "[data-reveal], [data-tile]",
     );
     const known = new WeakSet<Element>();
     const done = (el: Element) => {
@@ -79,7 +80,7 @@ export default function Pop() {
           }
         }
       },
-      { rootMargin: LINE },
+      { rootMargin: wide ? LINE.wide : LINE.phone },
     );
 
     // What is in sight but still below the line when the scrolling stops.
