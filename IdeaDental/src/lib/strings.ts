@@ -49,6 +49,9 @@ const en = {
     callOrText: (phone: string) => `Call or text ${phone}`,
   },
 
+  /** The opening scene on a computer (components/intro). */
+  opening: { skip: "Skip" },
+
   /** The bar at the foot of a phone screen. */
   actionBar: {
     call: "Call",
@@ -299,6 +302,8 @@ const es: Strings = {
     book: "Cita",
     callOrText: (phone: string) => `Llame o envíe un texto al ${phone}`,
   },
+
+  opening: { skip: "Saltar" },
 
   actionBar: {
     call: "Llamar",

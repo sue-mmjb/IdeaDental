@@ -1,0 +1,120 @@
+/*
+ * The opening scene (see Opening.tsx and play.ts). Shown only while <html> carries data-opening:
+ *   wait   the cover is up and the 3D is on its way
+ *   play   the scene is running (play.ts moves everything)
+ *   lift   it is over, or could not start: the cover fades and is gone
+ */
+.cover {
+  display: none;
+}
+
+:global(html[data-opening]) .cover {
+  --mx: 0;
+  --my: 0;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: block;
+  overflow: hidden;
+  background: #00304a;
+  color: #fff;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+:global(html[data-opening]) .cover:active {
+  cursor: grabbing;
+}
+
+/* If nothing has started after three seconds (scripts blocked, a very slow line), open the site. */
+:global(html[data-opening="wait"]) .cover {
+  animation: lift 500ms ease-in 3s forwards;
+}
+:global(html[data-opening="lift"]) .cover {
+  animation: lift 450ms ease-in forwards;
+  pointer-events: none;
+}
+@keyframes lift {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* The studio: deep navy with a soft pool of the logo's blue behind the tooth. */
+.glow {
+  position: absolute;
+  inset: -6%;
+  background:
+    radial-gradient(38% 46% at 50% 43%, rgb(0 154 219 / 0.5), rgb(0 154 219 / 0.16) 52%, rgb(0 154 219 / 0) 100%),
+    radial-gradient(85% 90% at 50% 40%, #00405c 0%, #003149 48%, #001c2b 100%);
+  transform: translate3d(calc(var(--mx) * -10px), calc(var(--my) * -7px), 0);
+  animation: glow-in 700ms ease-out both;
+}
+@keyframes glow-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The logo's outline, giant and faint, on the wall behind: the same mark as at the foot of the page. */
+.mark {
+  position: absolute;
+  left: 50%;
+  top: 43%;
+  width: min(92vw, 168vh);
+  aspect-ratio: 1428 / 528;
+  translate: -50% -50%;
+  background: linear-gradient(180deg, rgb(190 230 250 / 0.2), rgb(120 200 240 / 0.05));
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  transform: translate3d(calc(var(--mx) * -22px), calc(var(--my) * -12px), 0);
+  /* Up from the first moment, so the wait for the 3D, if any, already shows the name. */
+  animation: glow-in 1600ms ease-out 100ms both;
+}
+
+.tooth {
+  position: absolute;
+  left: 50%;
+  top: 43%;
+  width: min(82vh, 60vw, 900px);
+  height: min(82vh, 60vw, 900px);
+  translate: -50% -50%;
+}
+
+.logo {
+  position: absolute;
+  left: 50%;
+  top: 87%;
+  width: clamp(250px, 40vh, 380px);
+  height: auto;
+  margin-left: calc(clamp(250px, 40vh, 380px) / -2);
+  transform-origin: 0 0;
+  opacity: 0;
+  translate: 0 -50%;
+  filter: drop-shadow(0 2px 10px rgb(0 0 0 / 0.45));
+}
+
+.skip {
+  position: absolute;
+  right: clamp(20px, 3vw, 44px);
+  bottom: clamp(20px, 4vh, 40px);
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgb(255 255 255 / 0.32);
+  border-radius: 999px;
+  padding: 0 18px 0 20px;
+  background: rgb(0 48 74 / 0.45);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+.skip:hover {
+  border-color: rgb(255 255 255 / 0.7);
+  background: rgb(255 255 255 / 0.12);
+}

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { inter, manrope } from "@/app/fonts";
+import { OPENING } from "@/components/intro/gate";
 import AppointmentPanel from "@/components/sections/AppointmentPanel";
 import type { Lang } from "@/lib/i18n";
 import { site, type Site } from "@/lib/site";
@@ -85,9 +86,10 @@ export default function SiteDocument({ lang, children }: { lang: Lang; children:
     pricingDisclaimer: c.pricingDisclaimer,
   };
   return (
-    // data-jump may be set by JUMPS before React takes over the page.
+    // data-jump and data-opening may be set by JUMPS and OPENING before React takes over the page.
     <html lang={lang} className={`${inter.variable} ${manrope.variable} antialiased`} suppressHydrationWarning>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: OPENING }} />
         <script dangerouslySetInnerHTML={{ __html: JUMPS }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(dentistLd(c)) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd(c, lang)) }} />

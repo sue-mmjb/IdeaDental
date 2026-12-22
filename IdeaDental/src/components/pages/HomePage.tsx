@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Opening from "@/components/intro/Opening";
 import Hero from "@/components/sections/Hero";
 import About from "@/components/sections/About";
 import Services from "@/components/sections/Services";
@@ -23,6 +24,7 @@ export default function HomePage({ lang }: { lang: Lang }) {
   const c = site(lang);
   return (
     <>
+      <Opening skip={c.t.opening.skip} />
       <main>
         <Hero lang={lang} />
         <About lang={lang} />
