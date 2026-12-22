@@ -55,7 +55,7 @@ export default function AskIdeaDental() {
       ref={card}
       id="ask"
       data-reveal
-      className="overflow-hidden rounded-card border border-line bg-white text-left shadow-[0_2px_4px_rgba(15,42,51,0.04),0_18px_40px_-16px_rgba(15,42,51,0.22)]"
+      className="overflow-hidden rounded-card border md:[--rise:170px] border-line bg-white text-left shadow-[0_2px_4px_rgba(15,42,51,0.04),0_18px_40px_-16px_rgba(15,42,51,0.22)]"
     >
       <div id={EMBED.div_id} className="min-h-[500px]" />
     </div>

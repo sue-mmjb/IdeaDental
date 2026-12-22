@@ -16,6 +16,7 @@ export default function PageHeroPhoto({ src, position = "50% 50%" }: { src: stri
       className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-full md:w-[60%] md:[mask-image:linear-gradient(to_right,transparent,#000_58%)]"
     >
       <Image
+        data-hero-photo
         src={src}
         alt=""
         fill

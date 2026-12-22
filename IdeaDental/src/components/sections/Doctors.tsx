@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import type { doctors as englishDoctors } from "@/lib/content";
 import { toggleHeight } from "@/lib/motion";
 import { Eyebrow, Heading } from "../ui";
@@ -10,7 +10,7 @@ import { useStrings } from "../LangProvider";
 
 type Doctor = (typeof englishDoctors)[number];
 
-function Doctor({ d }: { d: Doctor }) {
+function Doctor({ d, n }: { d: Doctor; n: number }) {
   const t = useStrings().doctors;
   const root = useRef<HTMLElement>(null);
   const [open, setOpen] = useState(false);
@@ -26,12 +26,12 @@ function Doctor({ d }: { d: Doctor }) {
   };
 
   return (
-    <article ref={root} data-reveal>
+    <article ref={root} data-tile style={{ "--n": n } as CSSProperties}>
       <div data-zoom-card className="@container relative aspect-[3/4] overflow-hidden rounded-card bg-surface md:aspect-[1400/900]">
         {/* Three planes that zoom as one: the portrait, the name, and the doctor cut out of the same
             portrait on top, so the lettering passes behind them. From md only: on phones the face
             fills the tile and would hide the lettering, so phones get the plain portrait. */}
-        <div data-zoom-img className="absolute inset-0 will-change-transform">
+        <div data-zoom-img className="absolute inset-0 will-change-transform [--near:1.08] [--slip:3%]">
           <Image
             src={d.photo}
             alt={t.portrait(d.name)}
@@ -118,8 +118,8 @@ export default function Doctors({ doctors, intro }: { doctors: Doctor[]; intro: 
           </p>
         </div>
         <div className="mt-6 grid grid-cols-2 gap-4 md:mt-12 md:gap-8">
-          {doctors.map((d) => (
-            <Doctor key={d.key} d={d} />
+          {doctors.map((d, n) => (
+            <Doctor key={d.key} d={d} n={n} />
           ))}
         </div>
       </div>

@@ -65,9 +65,11 @@ export default function Testimonials({ testimonials, reviewSummary }: Props) {
           </div>
         </div>
 
-        <Quote className="hidden h-16 w-20 text-primary/25 md:block" />
+        <div data-float className="hidden md:block">
+          <Quote className="h-16 w-20 text-primary/25" />
+        </div>
 
-        <figure data-reveal>
+        <figure data-reveal className="md:[--rise:170px]">
           <div data-quote>
             <blockquote>
               <p className="font-display text-[clamp(24px,3.7vw,58px)] font-semibold leading-[1.1] tracking-[-0.035em]">

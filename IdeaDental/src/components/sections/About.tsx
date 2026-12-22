@@ -15,7 +15,7 @@ export default function About({ lang }: { lang: Lang }) {
   const { about } = site(lang);
   return (
     <section id="about" className="relative isolate overflow-clip bg-paper pb-[68vw] pt-14 md:flex md:min-h-[clamp(440px,40vw,600px)] md:items-center md:py-20">
-      <div aria-hidden className={s.backdrop}>
+      <div aria-hidden data-still className={s.backdrop}>
         <div className={s.photo}>
           <Image src="/images/treatment-area.jpg" alt="" fill sizes="(min-width: 1640px) 1080px, (min-width: 768px) 66vw, 100vw" className="object-cover object-[50%_60%] opacity-80" />
         </div>

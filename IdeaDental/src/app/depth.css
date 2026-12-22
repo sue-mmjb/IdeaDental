@@ -1,0 +1,246 @@
+/*
+ * Depth: how every tile, picture and block of text moves as the page scrolls, on every page.
+ *
+ *   data-reveal     text and rows rise into place; each one further down a group rises a little further
+ *   data-tile       cards come up from deeper in the page, one column after another (--n, from 0)
+ *   data-zoom-card  a frame whose picture (data-zoom-img) passes more slowly than the frame itself
+ *   data-float      an ornament that drifts ahead of the page
+ *   data-page-hero  the dark band of an inner page: photo and words fall behind at their own pace
+ *   whole sections  from laptop up, a section's content falls behind as the next one slides over it
+ *
+ * All of it follows the scroll position itself, with no script and no timer, so it also plays in
+ * reverse. Three rules keep it safe:
+ *   - Only position, size and tilt change. Nothing is ever transparent: not in a fast scroll, a
+ *     print or a full-page screenshot. Hidden content is what once made whole sections look blank.
+ *   - In the middle of the screen everything is exactly where, and exactly as, it is without this.
+ *   - What is lower in a group never moves less than what is above it, so nothing can overlap.
+ * With "reduce motion" set, in print, and in browsers without scroll-driven animation, the page
+ * simply stands still.
+ *
+ * An ancestor with `overflow: hidden` would break the measurement: use `overflow: clip` on
+ * sections, and a named timeline (as in data-zoom-card) for anything inside a frame.
+ */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    :root {
+      --depth-ease: cubic-bezier(0.3, 0.55, 0.45, 1);
+      --depth-text: min(46vh, 440px);
+      --depth-tile: min(74vh, 760px);
+    }
+
+    /* Text and rows. --rise overrides the step for one element. */
+    [data-reveal] {
+      --step: 20px;
+      animation: depth-rise var(--depth-ease) both;
+      animation-timeline: view(block);
+      animation-range: entry 0px entry var(--depth-text);
+    }
+    [data-reveal] + [data-reveal] {
+      --step: 28px;
+    }
+    [data-reveal] + [data-reveal] + [data-reveal] {
+      --step: 36px;
+    }
+
+    /* Tiles. */
+    [data-tile] {
+      --far: calc(56px + var(--n, 0) * 34px);
+      --lean: 0deg;
+      --small: 0.95;
+      animation: depth-tile var(--depth-ease) both;
+      animation-timeline: view(block);
+      animation-range: entry 0px entry var(--depth-tile);
+    }
+
+    /* Pictures inside a frame: --near is how much closer they start, --slip how far they travel.
+       --near must be at least 1 + 2 x --slip, or an edge of the picture would show. */
+    [data-zoom-card] {
+      view-timeline: --card block;
+    }
+    [data-zoom-img] {
+      animation: depth-picture linear both;
+      animation-timeline: --card;
+    }
+
+    /* Doctor cards: the name behind each portrait drifts up as the card crosses the screen. */
+    [data-name-behind] {
+      animation: name-drift linear both;
+      animation-timeline: --card;
+    }
+
+    /* About: the heading turns from slate to ink, left to right, as it rises into view. */
+    [data-reveal-overlay] {
+      animation: ink-in linear both;
+      animation-timeline: view(block);
+      animation-range: entry 4vh entry 30vh;
+    }
+
+    [data-float] {
+      animation: depth-float linear both;
+      animation-timeline: view(block);
+    }
+
+    /* Inner pages: the words arrive one after another, then the band's planes part on scroll. */
+    [data-page-hero] > .container-x {
+      animation: depth-words linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 600px;
+    }
+    [data-hero-photo] {
+      transform-origin: 50% 100%;
+      animation:
+        depth-photo-in 1.6s cubic-bezier(0.16, 1, 0.3, 1) both,
+        depth-photo linear both;
+      animation-timeline: auto, scroll(root block);
+      animation-range: normal, 0 600px;
+    }
+
+    @media (min-width: 48rem) {
+      [data-reveal] {
+        --step: 48px;
+      }
+      [data-reveal] + [data-reveal] {
+        --step: 72px;
+      }
+      [data-reveal] + [data-reveal] + [data-reveal] {
+        --step: 96px;
+      }
+      [data-tile] {
+        --far: calc(130px + var(--n, 0) * 90px);
+        --lean: 18deg;
+        --small: 0.86;
+      }
+      /* Patient photos rise with the rest, but are never tilted. */
+      [data-tile="flat"] {
+        --lean: 0deg;
+        --small: 0.9;
+      }
+    }
+    /* Rows of one card on a phone, cards of their own from tablet up. */
+    @media (max-width: 47.99rem) {
+      [data-tile="wide"] {
+        animation: none;
+      }
+    }
+
+    @media (min-width: 64rem) {
+      main > section:not(:first-child),
+      section#contact {
+        view-timeline: --section block;
+      }
+      main > section:not(:first-child) > .container-x,
+      section#contact > .container-x {
+        animation: depth-leave linear both;
+        animation-timeline: --section;
+        animation-range: exit 0% exit 100%;
+      }
+      /* Two sections of one colour: there is no edge to slide under, so the content stays inside. */
+      main > section.bg-paper:has(+ section.bg-paper) {
+        --leave: 48px;
+      }
+      main > section.bg-surface:last-child {
+        --leave: 20px;
+      }
+      /* The soft shapes behind a section fall back once its top edge has left the screen. */
+      section.isolate > [aria-hidden]:first-child:not([data-still]) {
+        animation: depth-backdrop linear both;
+        animation-timeline: --section;
+        animation-range: exit-crossing 0% exit-crossing 100%;
+      }
+    }
+  }
+
+  @media screen {
+    [data-page-hero] > .container-x > * {
+      animation: depth-arrive 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    [data-page-hero] > .container-x > :nth-child(2) {
+      --from: 34px;
+      animation-duration: 1s;
+    }
+    [data-page-hero] > .container-x > :nth-child(3) {
+      --from: 48px;
+      animation-duration: 1.1s;
+    }
+    [data-page-hero] > .container-x > :nth-child(n + 4) {
+      --from: 62px;
+      animation-duration: 1.2s;
+    }
+  }
+}
+
+@keyframes depth-rise {
+  from {
+    transform: translateY(var(--rise, var(--step)));
+  }
+}
+@keyframes depth-tile {
+  from {
+    transform: perspective(1200px) translateY(var(--far)) rotateX(var(--lean)) scale(var(--small));
+  }
+}
+@keyframes depth-picture {
+  from {
+    transform: translateY(calc(var(--slip, 10%) * -1)) scale(var(--near, 1.24));
+  }
+  50% {
+    transform: none;
+  }
+  to {
+    transform: translateY(var(--slip, 10%)) scale(var(--near, 1.24));
+  }
+}
+@keyframes depth-float {
+  from {
+    transform: translateY(90px);
+  }
+  to {
+    transform: translateY(-90px);
+  }
+}
+@keyframes depth-leave {
+  to {
+    transform: translateY(var(--leave, 130px));
+  }
+}
+@keyframes depth-backdrop {
+  to {
+    transform: translateY(24%);
+  }
+}
+@keyframes depth-arrive {
+  from {
+    transform: translateY(var(--from, 20px));
+  }
+}
+@keyframes depth-words {
+  to {
+    transform: translateY(44px);
+  }
+}
+@keyframes depth-photo {
+  to {
+    transform: translateY(80px) scale(1.24);
+  }
+}
+@keyframes depth-photo-in {
+  from {
+    scale: 1.08;
+  }
+}
+@keyframes ink-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes name-drift {
+  from {
+    transform: translateY(45%);
+  }
+  to {
+    transform: translateY(-45%);
+  }
+}
