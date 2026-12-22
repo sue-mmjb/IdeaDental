@@ -75,6 +75,11 @@
   .photo {
     object-position: var(--at, 50% 50%);
   }
+  /* The whole picture moves right; where it begins, it comes up out of the navy. */
+  .aside {
+    inset-inline: 6% -9%;
+    mask-image: linear-gradient(to right, transparent, #000 20%);
+  }
 }
 
 /* Phones and tablets: the cut-out patient arrives after the page has loaded. Until then the first
