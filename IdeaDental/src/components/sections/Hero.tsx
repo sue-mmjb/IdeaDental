@@ -44,7 +44,7 @@ function Lettering({ waits, wideOnly }: { waits?: boolean; wideOnly?: boolean })
     <div
       aria-hidden
       data-lettering
-      className={`${s.lettering} ${waits ? s.waits : ""} ${wideOnly ? "max-lg:hidden" : ""} container-x absolute inset-x-0 top-[14%] select-none whitespace-nowrap bg-linear-to-b from-white/60 via-white/30 to-white/0 bg-clip-text font-display text-[17vw] font-semibold leading-[0.9] tracking-[-0.05em] text-transparent max-lg:top-[17%] max-lg:text-right md:text-[14.5vw] lg:from-white/95 lg:via-white/70 lg:to-white/25 2xl:text-[232px]`}
+      className={`${s.lettering} ${waits ? s.waits : ""} ${wideOnly ? "max-lg:hidden" : ""} container-x absolute inset-x-0 top-[14%] select-none whitespace-nowrap bg-linear-to-b from-white/60 via-white/30 to-white/0 bg-clip-text font-display text-[17vw] font-semibold leading-[0.9] tracking-[-0.05em] text-transparent max-lg:top-[17%] max-lg:text-right md:text-[14.5vw] lg:top-[12%] lg:from-white/60 lg:via-white/40 lg:to-white/10 2xl:text-[232px]`}
     >
       Idea Dental
     </div>
@@ -64,16 +64,18 @@ type LayerProps = {
   alt?: string;
   /** The first slide loads at once; the others wait for HeroSlideControls. */
   first?: boolean;
+  /** From laptop up, set to the right, so the headline has the left of the screen to itself. */
+  aside?: boolean;
 };
 
 /** One plane of a slide. The planes of a slide share one box, size and crop, so they register exactly. */
-function Layer({ src, phoneSrc, narrowSrc, size: [width, height], position, motion, depth: near, alt = "", first }: LayerProps) {
+function Layer({ src, phoneSrc, narrowSrc, size: [width, height], position, motion, depth: near, alt = "", first, aside }: LayerProps) {
   const shared = { width, height, sizes: SIZES, alt };
   const desktop = getImageProps({ src, ...shared }).props;
   const phone = phoneSrc ? getImageProps({ src: phoneSrc, ...shared }).props : undefined;
   const narrow = narrowSrc ? getImageProps({ src: narrowSrc, width: 1200, height: 1497, sizes: "100vw", alt }).props : undefined;
   return (
-    <div className={`${s.plane} ${s.mouse} pointer-events-none`} style={depth(near)}>
+    <div className={`${s.plane} ${s.mouse} ${aside ? s.aside : ""} pointer-events-none`} style={depth(near)}>
       <div className={`${s.drift} ${s.lag}`}>
         <div className={`${s.drift} ${motion}`}>
           <picture>
@@ -138,7 +140,7 @@ function PatientOnPhones() {
 
 // From laptop up the photo is cropped top and bottom on wide screens; keep its top, so her whole
 // face shows from the eyes down to the chin (Sue, 2026-12-19). Phones show the face in full anyway.
-const PATIENT = { size: [2400, 1497], position: at("55% 50%", "70% 5%"), motion: s.zoom, first: true } as const;
+const PATIENT = { size: [2400, 1497], position: at("55% 50%", "70% 5%"), motion: s.zoom, first: true, aside: true } as const;
 
 export default function Hero({ lang }: { lang: Lang }) {
   const { business, hero, reviewSummary, t } = site(lang);
@@ -177,15 +179,18 @@ export default function Hero({ lang }: { lang: Lang }) {
       <div className={`container-x absolute inset-x-0 bottom-0 pb-8 md:pb-12 2xl:pb-24 ${s.settle}`}>
         <div className="flex flex-col gap-5 md:gap-7">
           <div>
-            {/* The Spanish headline runs a line longer; below 360px it is set a little smaller, so on a
-                short phone it stays clear of the menu bar as the English one does. */}
+            {/* The Spanish headline runs longer, so it is set a little smaller. */}
             <h1
-              className={`font-display text-[clamp(38px,5.4vw,88px)] font-semibold leading-[1.04] tracking-[-0.04em] [text-shadow:0_2px_28px_rgb(0_40_58/0.45)] ${
-                lang === "es" ? "max-[359px]:text-[31px]" : ""
+              className={`font-display font-semibold leading-[1.04] tracking-[-0.04em] [text-shadow:0_2px_28px_rgb(0_40_58/0.45)] ${
+                lang === "es"
+                  ? "text-[clamp(28px,8.6vw,54px)] lg:text-[clamp(44px,min(4vw,7.4svh),66px)]"
+                  : "text-[clamp(31px,9.4vw,58px)] lg:text-[clamp(50px,min(4.8vw,8.6svh),80px)]"
               }`}
             >
-              {hero.headline.map((line) => (
-                <span key={line} className="block">
+              {/* The first line breaks in two, so from laptop up the words stay beside her face and never
+                  cross her smile (Astra's proposal, 2026-12-23). The second is smaller, in pale blue. */}
+              {hero.headline.map((line, i) => (
+                <span key={line} className={`block text-balance ${i ? "mt-[0.12em] max-w-[13em] text-[0.8em] leading-[1.1] text-[#c4e8f7]" : lang === "es" ? "max-w-[12em]" : "max-w-[9em]"}`}>
                   {line}
                 </span>
               ))}
@@ -194,7 +199,7 @@ export default function Hero({ lang }: { lang: Lang }) {
             {/* On a narrow phone the photo controls drop onto a line of their own under the rating. */}
             <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4">
               <p className="flex items-center gap-2 whitespace-nowrap py-2 text-[14px] text-white/85">
-                <span aria-hidden className="tracking-[0.1em] text-accent">★★★★★</span>
+                <span aria-hidden className="tracking-[0.1em] text-[#c4e8f7]">★★★★★</span>
                 <span>
                   <strong className="font-semibold text-white">{reviewSummary.rating}</strong> · {reviewSummary.count}
                 </span>
@@ -218,7 +223,7 @@ export default function Hero({ lang }: { lang: Lang }) {
               <span className="hidden sm:inline">{t.header.callOrText(business.phone)}</span>
               <span className="sm:hidden">{t.hero.call}</span>
             </a>
-            <PrimaryButton href="#contact" data-appointment className="flex-1 whitespace-nowrap px-6 py-2.5 max-[359px]:px-3 max-[359px]:text-[14px] lg:flex-none">
+            <PrimaryButton href="#contact" data-appointment className="flex-1 whitespace-nowrap px-6 py-2.5 max-[359px]:px-3 max-[359px]:text-[14px] lg:flex-none lg:bg-white lg:text-night lg:hover:bg-[#dcf0f9]">
               {t.header.request}
             </PrimaryButton>
           </div>

@@ -6,36 +6,33 @@ import { CalendarCheck, Family, PriceTag, ScanTooth, SpeechBubbles } from "../ic
 const icons = [PriceTag, SpeechBubbles, ScanTooth, CalendarCheck, Family];
 
 /**
- * The five reasons.
+ * The five reasons, parted by fine lines instead of boxes. They follow the heading in its grid
+ * (WhyUs.tsx), so with it they fill two by three cells on tablets and three by two on computers.
  *
- * Phones: all five in one card, as short rows with the icon on the left, so they are seen together
- * on one screen with nothing to swipe (Dr. Vu, 2026-12-16).
- * Tablets: a card each, two per row, the fifth centred. Desktop: three, then two centred underneath.
+ * Phones: short rows with the icon on the left, so all five are seen together on one screen with
+ * nothing to swipe (Dr. Vu, 2026-12-16).
  */
+const TWO = ["md:border-l md:pl-8", "md:border-t md:pr-8", "md:border-t md:border-l md:pl-8", "md:border-t md:pr-8", "md:border-t md:border-l md:pl-8"];
+const THREE = ["lg:border-l lg:px-8", "lg:border-t-0 lg:border-l lg:pl-8 lg:pr-0", "lg:border-t lg:border-l-0 lg:pl-0 lg:pr-8", "lg:border-l lg:px-8", "lg:pl-8"];
+
 export default function WhyUsCards({ reasons }: { reasons: typeof whyUs.reasons }) {
   return (
-    <ul
-      role="list"
-      data-reveal="phone"
-      className="mt-5 divide-y divide-line rounded-[18px] border border-brand/20 bg-white px-3.5 shadow-[0_1px_2px_rgb(15_42_51/0.04),0_10px_28px_-18px_rgb(15_42_51/0.22)] md:mt-12 md:grid md:auto-rows-fr md:grid-cols-4 md:gap-5 md:divide-y-0 md:rounded-none md:border-0 md:bg-transparent md:px-0 md:shadow-none lg:grid-cols-6 lg:gap-6"
-    >
+    <ul role="list" data-reveal="phone" className="mt-5 divide-y divide-white/15 border-t border-white/15 md:contents">
       {reasons.map((reason, i) => {
         const Icon = icons[i];
-        // The last row is centred: the fifth card on tablets, the fourth and fifth on desktop.
-        const place = i === 4 ? "md:col-start-2 lg:col-start-auto" : i === 3 ? "lg:col-start-2" : "";
         return (
           <li
             key={reason.title}
             data-tile="wide"
-            style={{ "--s2": [-1, 1, -1, 1, 0][i], "--s3": [-1, 0, 1, -1, 1][i] } as CSSProperties}
-            className={`flex gap-3 py-2.5 [--side:var(--s2)] md:col-span-2 md:flex-col md:gap-5 md:rounded-[18px] md:border md:border-brand/20 md:bg-white md:p-7 md:shadow-[0_1px_2px_rgb(15_42_51/0.04),0_10px_28px_-18px_rgb(15_42_51/0.22)] md:transition-[translate,box-shadow,border-color] md:duration-300 md:ease-out md:hover:-translate-y-1 md:hover:border-brand/45 md:hover:shadow-[0_2px_4px_rgb(15_42_51/0.05),0_20px_38px_-20px_rgb(0_123_176/0.4)] motion-reduce:transition-none motion-reduce:md:hover:translate-y-0 lg:[--side:var(--s3)] ${place}`}
+            style={{ "--s2": [1, -1, 1, -1, 1][i], "--s3": [0, 1, -1, 0, 1][i] } as CSSProperties}
+            className={`flex gap-3.5 py-3 [--side:var(--s2)] md:flex-col md:gap-4 md:border-0 md:border-solid md:border-white/15 lg:[--side:var(--s3)] ${i ? "md:py-9" : "md:pt-0 md:pb-9"} ${i === 1 ? "lg:pt-0" : ""} ${TWO[i]} ${THREE[i]}`}
           >
-            <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-full bg-brand/12 text-primary md:mt-0 md:size-14">
-              <Icon className="size-5 md:size-7" />
+            <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-full border border-white/20 bg-white/8 text-[#bfe4f5] md:mt-0 md:size-13">
+              <Icon className="size-5 md:size-6" />
             </span>
             <div className="min-w-0">
-              <h3 className="font-display text-[16px] font-bold tracking-[-0.015em] text-ink md:text-[20px]">{reason.title}</h3>
-              <p className="mt-0.5 text-[13.5px] leading-[1.4] text-muted md:mt-2 md:text-[15px] md:leading-relaxed">{reason.body}</p>
+              <h3 className="font-display text-[16px] font-bold tracking-[-0.015em] md:text-[20px]">{reason.title}</h3>
+              <p className="mt-0.5 text-[13.5px] leading-[1.4] text-white/80 md:mt-2 md:text-[15px] md:leading-relaxed">{reason.body}</p>
             </div>
           </li>
         );

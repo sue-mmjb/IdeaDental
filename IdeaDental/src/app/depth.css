@@ -50,12 +50,6 @@
       animation-timeline: --card;
     }
 
-    /* Doctor cards: the name behind each portrait drifts up as the card crosses the screen. */
-    [data-name-behind] {
-      animation: name-drift linear both;
-      animation-timeline: --card;
-    }
-
     /* About: the heading turns from slate to ink, left to right, as it rises into view. */
     [data-reveal-overlay] {
       animation: ink-in linear both;
@@ -205,13 +199,5 @@
   }
   to {
     clip-path: inset(0 0 0 0);
-  }
-}
-@keyframes name-drift {
-  from {
-    transform: translateY(75%);
-  }
-  to {
-    transform: translateY(-75%);
   }
 }

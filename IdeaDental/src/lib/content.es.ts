@@ -201,9 +201,8 @@ export const results: Result[] = translate(en.results, (r) => r.key, {
 
 export const doctors: typeof en.doctors = translate(en.doctors, (d) => d.key, {
   vu: {
-    // In Spanish a woman doctor is "Dra.", also in the name set behind her portrait.
+    // In Spanish a woman doctor is "Dra.".
     name: "Dra. Stephanie Vu",
-    behind: { words: ["Dra.", "Vu"] },
     bio: [
       "La Dra. Vu es una dentista dedicada que brinda una atención excepcional a los pacientes de Idea Dental en Houston. Ofrece odontología general y restaurativa, frenos e implantes a pacientes de todas las edades, en inglés y en español.",
       "La Dra. Vu obtuvo su licenciatura en Biología en la Universidad de Texas en Austin. Descubrió su pasión por la odontología durante sus estudios universitarios, como voluntaria en la San Jose Clinic de Houston, y decidió estudiar para dentista.",

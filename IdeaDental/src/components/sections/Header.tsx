@@ -126,7 +126,7 @@ export default function Header() {
           />
           {/* Wrapper owns visibility: the button's own inline-flex would otherwise beat `hidden`. */}
           <span className="hidden sm:block">
-            <PrimaryButton href={contact} data-appointment className="px-6 py-2.5 lg:max-xl:px-4 lg:max-xl:text-[14px]">
+            <PrimaryButton href={contact} data-appointment className="px-6 py-2.5 lg:bg-white lg:text-night lg:hover:bg-[#dcf0f9] lg:max-xl:px-4 lg:max-xl:text-[14px]">
               {t.request}
             </PrimaryButton>
           </span>

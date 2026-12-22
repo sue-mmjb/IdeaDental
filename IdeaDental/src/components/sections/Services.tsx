@@ -8,100 +8,72 @@ import { ArrowUpRight } from "../icons";
 import FrostGlow from "../FrostGlow";
 
 /**
- * Service cards. Four tiles: on phones a two-by-two grid of equal tiles, from md two rows with
- * the wide tile on the left. The copy sits over a dark gradient at the foot of each tile.
+ * Service cards, after Astra's proposal of 2026-12-23. Phones: four rows, picture on the left and the
+ * full description beside it. From md: two rows of a wide card and a narrow one. The wide cards are
+ * photos with the copy over a navy gradient; the narrow ones (`light`) hold an artwork on pale blue
+ * with the copy below it, so the eye goes to the two photos.
  *
- * The photos come from different places (a clinical close-up, a 3D render, a patient photo), so
- * every photo tile gets the same treatment to read as one set: SET_GRADE pulls their colour
- * towards each other, and SET_SCRIM is the hero's navy instead of plain black. Display only:
- * the files are untouched, and the grade is kept light so teeth keep their real shade.
+ * SET_GRADE and SET_SCRIM make the photos read as one set. Display only: the files are untouched, and
+ * the grade is kept light so teeth keep their real shade.
  */
 const SET_GRADE = "saturate-[0.78] contrast-[1.05]";
-// The navy holds to the copy at the foot of the tile. On phones the copy fills over half of a small
-// tile, so it runs the full height; from md it is gone by two thirds up, clear of the teeth.
-const SET_SCRIM =
-  "bg-linear-to-t from-night/95 via-night/60 via-50% to-night/5 md:via-night/55 md:via-30% md:to-transparent md:to-68%";
+// The navy holds to the copy at the foot of the card and is gone by two thirds up, clear of the teeth.
+const SET_SCRIM = "bg-linear-to-t from-night/95 via-night/55 via-30% to-transparent to-68%";
 
-/** The question card: on phones a night tile like the others, from md ink on paper with the artwork above the text. */
-function QuestionCard({ s, className = "" }: { s: ServiceCategory; className?: string }) {
-  return (
-    <Link
-      href={s.cta.href}
-      aria-label={`${s.label}: ${s.cta.label.toLowerCase()}`}
-      data-tile
-      data-zoom-card
-      className={`group relative block aspect-[4/5] overflow-hidden rounded-card bg-linear-to-b from-brand/55 via-primary/70 via-45% to-night text-white md:flex md:aspect-auto md:flex-col md:bg-white md:bg-none md:text-ink md:ring-1 md:ring-line ${className}`}
-    >
-      <div className="absolute left-1/2 top-[3%] w-[54%] -translate-x-1/2 drop-shadow-[0_18px_24px_rgba(0,30,45,0.35)] md:static md:flex md:min-h-0 md:w-full md:flex-1 md:translate-x-0 md:items-center md:justify-center md:px-7 md:pt-7 md:drop-shadow-none">
-        <Image
-          data-zoom-img
-          src={s.image}
-          alt={s.alt}
-          width={468}
-          height={476}
-          sizes="(min-width: 768px) 20vw, 40vw"
-          className="h-auto w-full object-contain [--near:1] [--slip:-14%] md:h-full md:max-h-[220px] md:w-auto"
-        />
-      </div>
-      <div className="absolute inset-x-0 bottom-0 p-3 md:static md:p-7 md:pt-4">
-        <div className="max-w-[40ch]">
-          <h3 className="font-display text-[17px] font-semibold tracking-[-0.02em] md:text-[clamp(22px,1.9vw,30px)] md:tracking-[-0.03em]">
-            {s.label}
-          </h3>
-          <p className="mt-1 line-clamp-2 text-[12px] leading-snug text-white/80 md:mt-2 md:line-clamp-none md:text-[14px] md:leading-relaxed md:text-muted">
-            {s.description}
-          </p>
-          <p className="mt-2 text-[12px] font-medium text-white md:mt-6 md:pr-14 md:text-[14px] md:text-accent">
-            {s.cta.label} <span aria-hidden>→</span>
-          </p>
-        </div>
-      </div>
-      <span className="absolute bottom-7 right-7 hidden size-11 shrink-0 place-items-center rounded-full border border-ink/25 text-ink transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-white md:grid">
-        <ArrowUpRight className="size-5" />
-      </span>
-    </Link>
-  );
-}
-
-function ServiceCard({ s, large, lang, className = "" }: { s: ServiceCategory; large?: boolean; lang: Lang; className?: string }) {
-  if (s.cutout) return <QuestionCard s={s} className={className} />;
+function ServiceCard({ s, light, lang, className = "" }: { s: ServiceCategory; light?: boolean; lang: Lang; className?: string }) {
   return (
     <Link
       href={localize(s.cta.href, lang)}
       aria-label={`${s.label}: ${s.cta.label.toLowerCase()}`}
       data-tile
       data-zoom-card
-      className={`group relative block aspect-[4/5] overflow-hidden rounded-card bg-night text-white md:aspect-auto ${className}`}
+      className={`group relative flex overflow-hidden rounded-card bg-white text-ink ring-1 ring-inset ring-line md:flex-col ${
+        light ? "md:bg-linear-to-b md:from-[#eef7fc] md:to-[#d3e8f3] md:ring-brand/20" : "md:justify-end md:bg-night md:text-white md:ring-0"
+      } ${className}`}
     >
-      <Image
-        data-zoom-img
-        src={s.image}
-        alt={s.alt}
-        fill
-        // The photo is cropped to fill the card, so it is drawn wider than the card itself: on a
-        // phone a landscape photo in these tall cards is close to the full screen width.
-        sizes={large ? "(min-width: 768px) 62vw, 100vw" : "(min-width: 768px) 55vw, 100vw"}
-        className={`object-cover ${SET_GRADE}`}
-      />
-      <div className={`absolute inset-0 ${SET_SCRIM}`} />
-      <div className="pointer-events-none absolute inset-0 rounded-card ring-1 ring-inset ring-white/15" />
-      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-3 md:p-7">
+      <div
+        className={`relative w-[31%] shrink-0 overflow-hidden ${
+          light ? "bg-linear-to-b from-[#e6f3fa] to-[#cfe6f2] md:min-h-0 md:w-full md:shrink md:flex-1 md:bg-none" : "bg-night md:absolute md:inset-0 md:w-auto"
+        }`}
+      >
+        <Image
+          data-zoom-img
+          src={s.image}
+          alt={s.alt}
+          fill
+          // A photo is cropped to fill its frame, so it is drawn wider than the frame itself.
+          sizes={light ? "(min-width: 768px) 34vw, 45vw" : "(min-width: 768px) 62vw, 75vw"}
+          className={
+            s.cutout
+              ? "object-contain p-2.5 [--near:1] [--slip:-5%] md:p-6 md:pb-0"
+              : // The artwork stands on white; multiplied, the white takes the card's own pale blue.
+                `object-cover ${light ? "mix-blend-multiply md:[mask-image:linear-gradient(to_bottom,#000_72%,transparent)]" : SET_GRADE}`
+          }
+        />
+      </div>
+      {!light && <div className={`absolute inset-0 hidden md:block ${SET_SCRIM}`} />}
+      <div className={`relative flex min-w-0 flex-1 items-center gap-4 px-3.5 py-3 md:flex-none md:items-end md:justify-between ${light ? "md:p-6 md:pt-3" : "md:p-7"}`}>
         <div className="max-w-[46ch]">
           <h3
             className={`font-display text-[17px] font-semibold tracking-[-0.02em] md:tracking-[-0.03em] ${
-              large ? "md:text-[clamp(26px,2.7vw,42px)]" : "md:text-[clamp(22px,1.9vw,30px)]"
+              light ? "md:text-[clamp(22px,1.9vw,30px)]" : "md:text-[clamp(26px,2.7vw,42px)]"
             }`}
           >
             {s.label}
           </h3>
-          <p className={`mt-1 line-clamp-2 text-[12px] leading-snug text-white/80 md:mt-2 md:text-[14px] md:leading-relaxed ${large ? "md:line-clamp-3" : "md:line-clamp-2"}`}>
+          <p className={`mt-0.5 text-[13px] leading-[1.4] text-muted md:mt-2 md:text-[14px] md:leading-relaxed ${light ? "md:text-ink/75" : "md:text-white/80"}`}>
             {s.description}
           </p>
-          <p className="mt-2 text-[12px] font-medium text-white md:mt-4 md:text-[14px]">
+          <p className={`mt-1 text-[13px] font-medium text-primary md:mt-4 md:text-[14px] ${light ? "md:text-primary-hover" : "md:text-white"}`}>
             {s.cta.label} <span aria-hidden>→</span>
           </p>
         </div>
-        <span className="hidden size-11 shrink-0 place-items-center rounded-full border border-white/50 transition-colors group-hover:border-primary group-hover:bg-primary md:grid">
+        <span
+          // On a tablet the narrow card has no room for it beside the text.
+          className={`hidden size-11 shrink-0 place-items-center rounded-full border transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-white ${
+            light ? "border-primary/35 text-ink lg:grid" : "border-white/50 md:grid"
+          }`}
+        >
           <ArrowUpRight className="size-5" />
         </span>
       </div>
@@ -133,16 +105,16 @@ export default function Services({ lang }: { lang: Lang }) {
           </div>
         </div>
 
-        {/* Phones: two by two. From tablet up: two rows of a wide card and a narrow one, 65% to 35%. */}
-        <div className="mt-6 grid gap-3 md:mt-12 md:gap-5">
-          <div className="grid grid-cols-2 gap-3 md:h-[clamp(340px,30vw,460px)] md:grid-cols-[1.866fr_1fr] md:gap-5">
+        {/* Phones: one under the other. From tablet up: two rows of a wide card and a narrow one, 65% to 35%. */}
+        <div className="mt-6 grid gap-2.5 md:mt-12 md:gap-5">
+          <div className="grid gap-2.5 md:h-[clamp(340px,30vw,460px)] md:grid-cols-[1.5fr_1fr] md:gap-5 lg:grid-cols-[1.866fr_1fr]">
             {/* Dr. Vu, 2026-11-05: highlight braces, so they take the wide tile. */}
-            <ServiceCard s={braces} large lang={lang} className="[--side:-1]" />
-            <ServiceCard s={restorative} lang={lang} className="[--side:1]" />
+            <ServiceCard s={braces} lang={lang} className="[--side:-1]" />
+            <ServiceCard s={restorative} light lang={lang} className="[--side:1]" />
           </div>
-          <div className="grid grid-cols-2 gap-3 md:h-[clamp(340px,30vw,460px)] md:grid-cols-[1.866fr_1fr] md:gap-5">
-            <ServiceCard s={cosmetic} large lang={lang} className="[--side:-1]" />
-            <ServiceCard s={faq} lang={lang} className="[--side:1]" />
+          <div className="grid gap-2.5 md:h-[clamp(340px,30vw,460px)] md:grid-cols-[1.5fr_1fr] md:gap-5 lg:grid-cols-[1.866fr_1fr]">
+            <ServiceCard s={cosmetic} lang={lang} className="[--side:-1]" />
+            <ServiceCard s={faq} light lang={lang} className="[--side:1]" />
           </div>
         </div>
       </div>

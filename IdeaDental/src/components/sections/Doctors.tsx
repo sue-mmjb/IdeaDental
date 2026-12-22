@@ -27,48 +27,24 @@ function Doctor({ d, n }: { d: Doctor; n: number }) {
 
   return (
     <article ref={root} data-tile style={{ "--side": n ? 1 : -1 } as CSSProperties}>
-      <div data-zoom-card className="@container relative aspect-[3/4] overflow-hidden rounded-card bg-surface md:aspect-[1400/900]">
-        {/* Three planes that zoom as one: the portrait, the name, and the doctor cut out of the same
-            portrait on top, so the lettering passes behind them. From md only: on phones the face
-            fills the tile and would hide the lettering, so phones get the plain portrait. */}
-        <div data-zoom-img className="absolute inset-0 will-change-transform [--near:1.18] [--slip:7%]">
-          <Image
-            src={d.photo}
-            alt={t.portrait(d.name)}
-            fill
-            sizes="(min-width: 768px) 45vw, 100vw"
-            className="object-cover object-top"
-          />
-          <div
-            data-name-behind
-            aria-hidden
-            className={`pointer-events-none absolute inset-x-0 top-[31%] hidden h-[1em] select-none font-display text-[15.5cqw] font-semibold leading-none tracking-[-0.04em] md:block ${
-              d.behind.tone === "ink" ? "text-night/35" : "text-white/85"
-            }`}
-          >
-            <span className="absolute top-0 whitespace-nowrap" style={{ right: `${100 - d.behind.split[0]}%` }}>
-              {d.behind.words[0]}
-            </span>
-            <span className="absolute top-0 whitespace-nowrap" style={{ left: `${d.behind.split[1]}%` }}>
-              {d.behind.words[1]}
-            </span>
-          </div>
-          <Image
-            src={d.behind.cutout}
-            alt=""
-            fill
-            sizes="(min-width: 768px) 45vw, 1px"
-            className="hidden object-cover object-top md:block"
-          />
-        </div>
-        <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/10 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 p-3 text-white md:p-7">
-          <h3 className="font-display text-[clamp(17px,2.6vw,40px)] font-semibold tracking-[-0.03em]">{d.name}</h3>
+      <div data-zoom-card className="relative aspect-[3/4] overflow-hidden rounded-card bg-surface md:aspect-[6/7]">
+        <Image
+          data-zoom-img
+          src={d.photo}
+          alt={t.portrait(d.name)}
+          fill
+          // The portraits are landscape and cropped to these tall cards, so they are drawn about twice as wide.
+          sizes="(min-width: 1024px) 55vw, (min-width: 768px) 90vw, 100vw"
+          className="object-cover object-top [--near:1.1] [--slip:4%]"
+        />
+        <div className="absolute inset-0 bg-linear-to-t from-night/90 via-night/25 via-35% to-transparent to-60%" />
+        <div className="absolute inset-x-0 bottom-0 p-3 text-white md:p-6">
+          <h3 className="font-display text-[clamp(17px,2vw,30px)] font-semibold tracking-[-0.03em]">{d.name}</h3>
           <p className="mt-0.5 text-[12px] text-white/85 md:mt-1 md:text-[14px]">{d.credentials}</p>
         </div>
       </div>
 
-      <p className="mt-6 hidden max-w-[60ch] text-[15px] leading-relaxed text-muted sm:block">{lead}</p>
+      <p className="mt-5 hidden max-w-[60ch] text-[15px] leading-relaxed text-muted sm:block">{lead}</p>
       <div
         id={`bio-${d.key}`}
         data-bio-panel
@@ -90,7 +66,7 @@ function Doctor({ d, n }: { d: Doctor; n: number }) {
         aria-expanded={open}
         aria-controls={`bio-${d.key}`}
         onClick={toggle}
-        className="mt-1 inline-flex min-h-11 items-center gap-2 rounded-full text-[14px] font-medium text-ink transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:mt-3 md:text-[15px]"
+        className="mt-1 inline-flex min-h-11 items-center gap-2 rounded-full text-[14px] font-medium text-primary-hover transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:mt-3 md:text-[15px]"
       >
         {open ? t.less : t.more}
         <span data-bio-icon className={`inline-block transition-transform duration-200 ease-[cubic-bezier(0.65,0,0.35,1)] motion-reduce:transition-none ${open ? "rotate-180" : ""}`}>
@@ -101,23 +77,26 @@ function Doctor({ d, n }: { d: Doctor; n: number }) {
   );
 }
 
-/** The doctors and the line under the heading come from the page, in its language. */
+/**
+ * The heading beside the portraits from laptop up, above them on smaller screens. The doctors and the
+ * line under the heading come from the page, in its language.
+ */
 export default function Doctors({ doctors, intro }: { doctors: Doctor[]; intro: string }) {
   const t = useStrings().doctors;
   return (
-    <section id="doctors" className="bg-surface py-10 md:py-20">
-      <div className="container-x">
-        <div>
+    <section id="doctors" className="bg-paper py-10 md:py-20">
+      <div className="container-x lg:grid lg:grid-cols-[1fr_2.1fr] lg:gap-10">
+        <div className="lg:pt-8">
           <Eyebrow data-reveal>{t.eyebrow}</Eyebrow>
-          <Heading data-reveal className="mt-3 text-[clamp(28px,3.9vw,60px)] md:mt-5">
+          <Heading data-reveal className="mt-3 text-[clamp(28px,3.9vw,60px)] md:mt-5 lg:text-balance lg:text-[clamp(32px,3.2vw,52px)]">
             {t.heading[0]}
-            <br className="hidden md:block" /> {t.heading[1]}
+            <br className="hidden md:block lg:hidden" /> {t.heading[1]}
           </Heading>
           <p data-reveal className="mt-3 max-w-[46ch] text-[14px] leading-relaxed text-muted md:mt-5 md:text-[15px]">
             {intro}
           </p>
         </div>
-        <div className="mt-6 grid grid-cols-2 gap-4 md:mt-12 md:gap-8">
+        <div className="mt-6 grid grid-cols-2 gap-4 md:mt-12 md:gap-6 lg:mt-0">
           {doctors.map((d, n) => (
             <Doctor key={d.key} d={d} n={n} />
           ))}
