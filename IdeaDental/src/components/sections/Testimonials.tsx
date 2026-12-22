@@ -65,7 +65,9 @@ export default function Testimonials({ testimonials, reviewSummary }: Props) {
           </div>
         </div>
 
-        <Quote className="hidden h-16 w-20 text-primary/25 md:block" />
+        <div data-float className="hidden md:block">
+          <Quote className="h-16 w-20 text-primary/25" />
+        </div>
 
         <figure data-reveal>
           <div data-quote>

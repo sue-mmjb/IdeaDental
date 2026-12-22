@@ -20,7 +20,7 @@ export default function BeforeAfterPage({ lang }: { lang: Lang }) {
   return (
     <>
       <main>
-        <div className="relative isolate overflow-hidden bg-night text-white">
+        <div data-page-hero className="relative isolate overflow-hidden bg-night text-white">
           <PageHeroPhoto src="/images/team-treatment.jpg" position="50% 30%" />
           <Header />
           <div className="container-x pb-12 pt-10 md:pb-16 md:pt-14">
@@ -36,7 +36,7 @@ export default function BeforeAfterPage({ lang }: { lang: Lang }) {
           <SmileWave />
           <div className="container-x grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4 lg:gap-6">
             {results.map((r, i) => (
-              <figure key={r.key} data-reveal>
+              <figure key={r.key} data-tile="flat">
                 <CasePhoto result={r} lang={lang} eager={i < 4} sizes="(min-width: 1024px) 24vw, (min-width: 640px) 32vw, 48vw" />
                 <figcaption className="mt-3 px-1">
                   <p className="font-display text-[16px] font-semibold tracking-[-0.01em]">

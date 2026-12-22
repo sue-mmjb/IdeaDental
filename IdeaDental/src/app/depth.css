@@ -1,0 +1,218 @@
+/*
+ * Depth: how pictures, cards and whole sections move against each other as the page scrolls.
+ * (How each block of content first pops into view is Pop.tsx.)
+ *
+ *   data-tile       cards tip away as they leave at the top
+ *   data-zoom-card  a frame whose picture (data-zoom-img) passes more slowly than the frame itself
+ *   data-float      an ornament that drifts ahead of the page
+ *   data-page-hero  the dark band of an inner page: photo and words fall behind at their own pace
+ *   whole sections  from laptop up, a section's content falls behind as the next one slides over it
+ *
+ * All of it follows the scroll position itself, with no script and no timer, so it also plays in
+ * reverse. Only position, size and tilt change, and in the middle of the screen everything is exactly
+ * where, and exactly as, it is without this. With "reduce motion" set, in print, and in browsers
+ * without scroll-driven animation, these parts simply stand still.
+ *
+ * An ancestor with `overflow: hidden` would break the measurement: use `overflow: clip` on
+ * sections, and a named timeline (as in data-zoom-card) for anything inside a frame.
+ */
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* Waiting below the screen to pop into view (Pop.tsx). */
+  [data-pop="wait"] {
+    opacity: 0;
+  }
+
+  /* What is still on its way shows only inside its own section: never over the next one, and never
+     wider than the page. */
+  main > section:not(:first-child),
+  section#contact {
+    overflow: clip;
+  }
+
+  @supports (animation-timeline: view()) {
+    /* Cards leave by tipping back and shrinking. Never downwards: the row below is right behind. */
+    [data-tile] {
+      --lean: 0deg;
+      --gone: 0.95;
+      animation: depth-tile-away ease-in forwards;
+      animation-timeline: view(block);
+      animation-range: exit 0% exit 100%;
+    }
+
+    /* Pictures inside a frame: --near is how much closer they start, --slip how far they travel.
+       --near must be at least 1 + 2 x --slip, or an edge of the picture would show. */
+    [data-zoom-card] {
+      view-timeline: --card block;
+    }
+    [data-zoom-img] {
+      animation: depth-picture linear both;
+      animation-timeline: --card;
+    }
+
+    /* Doctor cards: the name behind each portrait drifts up as the card crosses the screen. */
+    [data-name-behind] {
+      animation: name-drift linear both;
+      animation-timeline: --card;
+    }
+
+    /* About: the heading turns from slate to ink, left to right, as it rises into view. */
+    [data-reveal-overlay] {
+      animation: ink-in linear both;
+      animation-timeline: view(block);
+      animation-range: entry 4vh entry 30vh;
+    }
+
+    [data-float] {
+      animation: depth-float linear both;
+      animation-timeline: view(block);
+    }
+
+    /* Inner pages: the words arrive one after another, then the band's planes part on scroll. */
+    [data-page-hero] > .container-x {
+      animation: depth-words linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 600px;
+    }
+    [data-hero-photo] {
+      transform-origin: 50% 100%;
+      animation:
+        depth-photo-in 1.6s cubic-bezier(0.16, 1, 0.3, 1) both,
+        depth-photo linear both;
+      animation-timeline: auto, scroll(root block);
+      animation-range: normal, 0 600px;
+    }
+
+    @media (min-width: 48rem) {
+      [data-tile] {
+        --lean: 34deg;
+        --gone: 0.84;
+      }
+      /* Patient photos are never tilted. */
+      [data-tile="flat"] {
+        --lean: 0deg;
+        --gone: 0.92;
+      }
+    }
+    /* On a phone these are rows of one card, not cards. */
+    @media (max-width: 47.99rem) {
+      [data-tile="wide"] {
+        animation: none;
+      }
+    }
+
+    @media (min-width: 64rem) {
+      main > section:not(:first-child),
+      section#contact {
+        view-timeline: --section block;
+      }
+      main > section:not(:first-child) > .container-x,
+      section#contact > .container-x {
+        animation: depth-leave linear both;
+        animation-timeline: --section;
+        animation-range: exit 0% exit 100%;
+      }
+      /* Two sections of one colour: there is no edge to slide under, so the content stays inside. */
+      main > section.bg-paper:has(+ section.bg-paper) {
+        --leave: 48px;
+      }
+      main > section.bg-surface:last-child {
+        --leave: 20px;
+      }
+      /* The soft shapes behind a section fall back once its top edge has left the screen. */
+      section.isolate > [aria-hidden]:first-child:not([data-still]) {
+        animation: depth-backdrop linear both;
+        animation-timeline: --section;
+        animation-range: exit-crossing 0% exit-crossing 100%;
+      }
+    }
+  }
+
+  @media screen {
+    [data-page-hero] > .container-x > * {
+      animation: depth-arrive 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    [data-page-hero] > .container-x > :nth-child(2) {
+      --from: 56px;
+      animation-duration: 1s;
+    }
+    [data-page-hero] > .container-x > :nth-child(3) {
+      --from: 84px;
+      animation-duration: 1.1s;
+    }
+    [data-page-hero] > .container-x > :nth-child(n + 4) {
+      --from: 112px;
+      animation-duration: 1.2s;
+    }
+  }
+}
+
+@keyframes depth-tile-away {
+  to {
+    transform: perspective(1100px) rotateX(var(--lean)) scale(var(--gone));
+  }
+}
+@keyframes depth-picture {
+  from {
+    transform: translateY(calc(var(--slip, 16%) * -1)) scale(var(--near, 1.38));
+  }
+  50% {
+    transform: none;
+  }
+  to {
+    transform: translateY(var(--slip, 16%)) scale(var(--near, 1.38));
+  }
+}
+@keyframes depth-float {
+  from {
+    transform: translateY(170px);
+  }
+  to {
+    transform: translateY(-170px);
+  }
+}
+@keyframes depth-leave {
+  to {
+    transform: translateY(var(--leave, 180px));
+  }
+}
+@keyframes depth-backdrop {
+  to {
+    transform: translateY(38%);
+  }
+}
+@keyframes depth-arrive {
+  from {
+    transform: translateY(var(--from, 30px));
+  }
+}
+@keyframes depth-words {
+  to {
+    transform: translateY(80px);
+  }
+}
+@keyframes depth-photo {
+  to {
+    transform: translateY(150px) scale(1.46);
+  }
+}
+@keyframes depth-photo-in {
+  from {
+    scale: 1.16;
+  }
+}
+@keyframes ink-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes name-drift {
+  from {
+    transform: translateY(75%);
+  }
+  to {
+    transform: translateY(-75%);
+  }
+}

@@ -15,7 +15,7 @@ export default function FaqPage({ lang }: { lang: Lang }) {
   return (
     <>
       <main>
-        <div className="relative isolate overflow-hidden bg-night text-white">
+        <div data-page-hero className="relative isolate overflow-hidden bg-night text-white">
           <PageHeroPhoto src="/images/gallery-waiting.jpg" position="50% 78%" />
           <Header />
           <div className="container-x pb-12 pt-10 md:pb-16 md:pt-14">

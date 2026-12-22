@@ -51,7 +51,7 @@ export default function Footer({ lang }: { lang: Lang }) {
             <p data-reveal className="mx-auto mt-4 max-w-[60ch] text-[16px] leading-relaxed text-muted">
               {t.intro}
             </p>
-            <div data-reveal className="mt-7 flex flex-wrap justify-center gap-3">
+            <div className="mt-7 flex flex-wrap justify-center gap-3">
               <a
                 href={business.smsHref}
                 data-appointment="desktop"
@@ -63,7 +63,7 @@ export default function Footer({ lang }: { lang: Lang }) {
             </div>
           </div>
 
-          <dl data-reveal className="mx-auto mt-10 max-w-[760px] rounded-card bg-white px-5 py-2 ring-1 ring-line sm:px-8 md:mt-12">
+          <dl className="mx-auto mt-10 max-w-[760px] rounded-card bg-white px-5 py-2 ring-1 ring-line sm:px-8 md:mt-12">
             <Row label={t.address}>
               {business.address.line1}
               <br />
@@ -107,7 +107,7 @@ export default function Footer({ lang }: { lang: Lang }) {
       <footer className="bg-night text-white">
         <div className="container-x pt-8 md:pt-16">
           <div className="grid grid-cols-2 gap-x-6 gap-y-7 md:grid-cols-[1.5fr_1fr_1fr_1.3fr] md:gap-10">
-            <div className="col-span-2 md:col-span-1">
+            <div data-reveal className="col-span-2 md:col-span-1">
               {/* The name set in type, not the logo image: the logo itself stays in the top menu. */}
               <Link
                 href={localize("/", lang)}
@@ -124,7 +124,7 @@ export default function Footer({ lang }: { lang: Lang }) {
               />
             </div>
 
-            <div>
+            <div data-reveal>
               <h3 className="text-[12px] font-medium uppercase tracking-[0.14em] text-white/60 md:text-[13px]">{t.visit}</h3>
               <address className="mt-2 text-[14px] not-italic leading-relaxed text-white/85 md:mt-3 md:text-[15px]">
                 <a
@@ -143,7 +143,7 @@ export default function Footer({ lang }: { lang: Lang }) {
               </address>
             </div>
 
-            <div>
+            <div data-reveal>
               <h3 className="text-[12px] font-medium uppercase tracking-[0.14em] text-white/60 md:text-[13px]">{t.explore}</h3>
               <ul className="mt-1 text-[14px] text-white/85 md:mt-2 md:text-[15px]">
                 {nav.map((item) => (
@@ -156,7 +156,7 @@ export default function Footer({ lang }: { lang: Lang }) {
               </ul>
             </div>
 
-            <div className="col-span-2 md:col-span-1">
+            <div data-reveal className="col-span-2 md:col-span-1">
               <h3 className="text-[12px] font-medium uppercase tracking-[0.14em] text-white/60 md:text-[13px]">{t.services}</h3>
               <ul className="mt-1 grid grid-cols-2 gap-x-6 text-[14px] text-white/85 md:mt-2 md:grid-cols-1 md:text-[15px]">
                 {t.serviceList.map((item) => (

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./depth.css";
 
 /*
  * Idea Dental on the StayGo layout system.
@@ -107,58 +108,10 @@ html:has(dialog:is([data-appointment-panel], [data-modal])[open]) {
   overflow: hidden;
 }
 
-/*
- * Entrances. An element rises 20px into place over its first 160px on screen, driven by its own
- * position rather than by a timer or a script. It is never transparent: not during a fast scroll,
- * not in a full-page screenshot or a print, not if scripts fail. Do not add opacity here; hidden
- * content is what made whole sections look blank before. An ancestor with `overflow: hidden`
- * would break the measurement: use `overflow: clip` on sections.
- */
+/* Everything that moves with the scroll is in depth.css. This is the one row that moves by itself. */
 @media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    [data-reveal] {
-      animation: reveal linear both;
-      animation-timeline: view(block);
-      animation-range: entry 0px entry 160px;
-    }
-    /* About's heading turns from slate to ink, left to right, as it rises into view. */
-    [data-reveal-overlay] {
-      animation: ink-in linear both;
-      animation-timeline: view(block);
-      animation-range: entry 4vh entry 30vh;
-    }
-    /* Doctor cards: the name behind each portrait drifts up as the card crosses the screen. */
-    [data-zoom-card]:has([data-name-behind]) {
-      view-timeline: --card block;
-    }
-    [data-name-behind] {
-      animation: name-drift linear both;
-      animation-timeline: --card;
-    }
-  }
   [data-marquee-track] {
     animation: marquee 44s linear infinite;
-  }
-}
-@keyframes reveal {
-  from {
-    transform: translateY(20px);
-  }
-}
-@keyframes ink-in {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-@keyframes name-drift {
-  from {
-    transform: translateY(45%);
-  }
-  to {
-    transform: translateY(-45%);
   }
 }
 @keyframes marquee {

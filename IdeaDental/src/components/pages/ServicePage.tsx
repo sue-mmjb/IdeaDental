@@ -36,8 +36,8 @@ export default function ServicePage({ lang, slug }: { lang: Lang; slug: string }
     <>
       <main>
         {/* Hero: dark band with the page header, the promise and both CTAs */}
-        <section className="relative isolate overflow-hidden bg-night text-white">
-          <Image src={page.image} alt="" fill preload sizes="100vw" className="-z-20 object-cover opacity-30" />
+        <section data-page-hero className="relative isolate overflow-hidden bg-night text-white">
+          <Image data-hero-photo src={page.image} alt="" fill preload sizes="100vw" className="-z-20 object-cover opacity-30" />
           <div className="absolute inset-0 -z-10 bg-linear-to-r from-night via-night/85 to-night/40" />
           <Header />
           <div className="container-x pb-14 pt-10 md:pb-20 md:pt-14">
@@ -93,7 +93,7 @@ export default function ServicePage({ lang, slug }: { lang: Lang; slug: string }
                       {s.steps.map((step, i) => {
                         const [title, ...rest] = step.split(". ");
                         return (
-                          <li key={step} className="flex gap-4">
+                          <li key={step} data-reveal className="flex gap-4">
                             <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-[14px] font-semibold text-white">
                               {i + 1}
                             </span>
@@ -135,11 +135,11 @@ export default function ServicePage({ lang, slug }: { lang: Lang; slug: string }
             {/* Side rail: real cases and the care line */}
             <aside className="md:pt-2">
               {cases.length > 0 && (
-                <div data-reveal>
-                  <p className="text-[13px] uppercase tracking-[0.12em] text-muted">{t.results}</p>
+                <div>
+                  <p data-reveal className="text-[13px] uppercase tracking-[0.12em] text-muted">{t.results}</p>
                   <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-1">
                     {cases.map((r) => (
-                      <figure key={r.key}>
+                      <figure key={r.key} data-tile="flat">
                         <CasePhoto result={r} lang={lang} sizes="(min-width: 768px) 320px, 45vw" />
                         <figcaption className="mt-2 text-[14px]">
                           <span className="font-medium">{r.treatment}</span>

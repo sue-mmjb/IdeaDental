@@ -39,7 +39,7 @@ export default function PriceEstimator({ rows, smsHref }: { rows: PriceRow[]; sm
   }
 
   return (
-    <div data-reveal>
+    <div>
       <PriceTable rows={rows} caption={t.caption} />
 
       {/* Always in the page so screen readers hear the total change; takes no room while empty. */}
