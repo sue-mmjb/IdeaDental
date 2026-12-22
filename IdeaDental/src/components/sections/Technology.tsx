@@ -21,7 +21,7 @@ export default function Technology({ lang }: { lang: Lang }) {
 
         <dl className="mx-auto mt-6 grid max-w-[900px] grid-cols-2 gap-4 text-left md:mt-10 md:gap-12">
           {technology.map((item, n) => (
-            <div key={item.title} data-tile style={{ "--n": n } as CSSProperties} className="border-t border-line pt-3 md:pt-5">
+            <div key={item.title} data-tile style={{ "--n": n, "--side": n ? 1 : -1 } as CSSProperties} className="border-t border-line pt-3 md:pt-5">
               <dt className="font-display text-[15px] font-semibold tracking-[-0.01em] md:text-[19px]">{item.title}</dt>
               <dd className="mt-1 text-[13px] leading-relaxed text-muted md:mt-2 md:text-[15px]">
                 {item.description}

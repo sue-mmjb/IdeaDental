@@ -63,7 +63,7 @@ export default function Footer({ lang }: { lang: Lang }) {
             </div>
           </div>
 
-          <dl data-reveal className="md:[--rise:130px] mx-auto mt-10 max-w-[760px] rounded-card bg-white px-5 py-2 ring-1 ring-line sm:px-8 md:mt-12">
+          <dl data-reveal className="md:[--rise:200px] mx-auto mt-10 max-w-[760px] rounded-card bg-white px-5 py-2 ring-1 ring-line sm:px-8 md:mt-12">
             <Row label={t.address}>
               {business.address.line1}
               <br />

@@ -40,7 +40,7 @@ function QuestionCard({ s, className = "" }: { s: ServiceCategory; className?: s
           width={468}
           height={476}
           sizes="(min-width: 768px) 20vw, 40vw"
-          className="h-auto w-full object-contain [--near:1] [--slip:-10%] md:h-full md:max-h-[220px] md:w-auto"
+          className="h-auto w-full object-contain [--near:1] [--slip:-14%] md:h-full md:max-h-[220px] md:w-auto"
         />
       </div>
       <div className="absolute inset-x-0 bottom-0 p-3 md:static md:p-7 md:pt-4">
@@ -137,12 +137,12 @@ export default function Services({ lang }: { lang: Lang }) {
         <div className="mt-6 grid gap-3 md:mt-12 md:gap-5">
           <div className="grid grid-cols-2 gap-3 md:h-[clamp(340px,30vw,460px)] md:grid-cols-[1.866fr_1fr] md:gap-5">
             {/* Dr. Vu, 2026-11-05: highlight braces, so they take the wide tile. */}
-            <ServiceCard s={braces} large lang={lang} />
-            <ServiceCard s={restorative} lang={lang} className="[--n:1]" />
+            <ServiceCard s={braces} large lang={lang} className="[--side:-1]" />
+            <ServiceCard s={restorative} lang={lang} className="[--n:1] [--side:1]" />
           </div>
           <div className="grid grid-cols-2 gap-3 md:h-[clamp(340px,30vw,460px)] md:grid-cols-[1.866fr_1fr] md:gap-5">
-            <ServiceCard s={cosmetic} large lang={lang} />
-            <ServiceCard s={faq} lang={lang} className="[--n:1]" />
+            <ServiceCard s={cosmetic} large lang={lang} className="[--side:-1]" />
+            <ServiceCard s={faq} lang={lang} className="[--n:1] [--side:1]" />
           </div>
         </div>
       </div>

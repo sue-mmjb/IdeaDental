@@ -64,7 +64,7 @@ export default function VideoThumb({ id, title, start }: Props) {
         height={720}
         loading="lazy"
         decoding="async"
-        className="size-full object-cover"
+        className="size-full object-cover [--near:1.14] [--slip:6%]"
       />
       <span className="absolute inset-0 bg-night/15 transition-colors group-hover:bg-night/5" />
       <span className="absolute left-1/2 top-1/2 grid size-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/95 text-primary shadow-[0_8px_24px_-8px_rgba(15,42,51,0.5)] transition-transform group-hover:scale-110 md:size-14">

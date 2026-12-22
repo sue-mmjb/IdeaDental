@@ -2,7 +2,8 @@
  * Depth: how every tile, picture and block of text moves as the page scrolls, on every page.
  *
  *   data-reveal     text and rows rise into place; each one further down a group rises a little further
- *   data-tile       cards come up from deeper in the page, one column after another (--n, from 0)
+ *   data-tile       cards come up from deep in the page, one column after another (--n, from 0), turning
+ *                   in from the left or right (--side, -1 or 1), and tip away again as they leave
  *   data-zoom-card  a frame whose picture (data-zoom-img) passes more slowly than the frame itself
  *   data-float      an ornament that drifts ahead of the page
  *   data-page-hero  the dark band of an inner page: photo and words fall behind at their own pace
@@ -23,33 +24,47 @@
 @media screen and (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     :root {
-      --depth-ease: cubic-bezier(0.3, 0.55, 0.45, 1);
-      --depth-text: min(46vh, 440px);
-      --depth-tile: min(74vh, 760px);
+      --depth-ease: cubic-bezier(0.32, 0.42, 0.45, 1);
+      --depth-text: min(48vh, 480px);
+      --depth-tile: min(80vh, 860px);
+    }
+
+    /* What is still on its way shows only inside its own section: never over the next one, and never
+       wider than the page. */
+    main > section:not(:first-child),
+    section#contact {
+      overflow: clip;
     }
 
     /* Text and rows. --rise overrides the step for one element. */
     [data-reveal] {
-      --step: 20px;
+      --step: 32px;
       animation: depth-rise var(--depth-ease) both;
       animation-timeline: view(block);
       animation-range: entry 0px entry var(--depth-text);
     }
     [data-reveal] + [data-reveal] {
-      --step: 28px;
+      --step: 44px;
     }
     [data-reveal] + [data-reveal] + [data-reveal] {
-      --step: 36px;
+      --step: 56px;
     }
 
     /* Tiles. */
     [data-tile] {
-      --far: calc(56px + var(--n, 0) * 34px);
+      --far: calc(84px + var(--n, 0) * 52px);
+      --slide: 26px;
       --lean: 0deg;
-      --small: 0.95;
-      animation: depth-tile var(--depth-ease) both;
-      animation-timeline: view(block);
-      animation-range: entry 0px entry var(--depth-tile);
+      --turn: 0deg;
+      --small: 0.9;
+      --gone: 0.95;
+      animation:
+        depth-tile var(--depth-ease) both,
+        depth-tile-away ease-in forwards;
+      animation-timeline: view(block), view(block);
+      animation-range:
+        entry 0px entry var(--depth-tile),
+        exit 0% exit 100%;
     }
 
     /* Pictures inside a frame: --near is how much closer they start, --slip how far they travel.
@@ -97,23 +112,28 @@
 
     @media (min-width: 48rem) {
       [data-reveal] {
-        --step: 48px;
+        --step: 84px;
       }
       [data-reveal] + [data-reveal] {
-        --step: 72px;
+        --step: 124px;
       }
       [data-reveal] + [data-reveal] + [data-reveal] {
-        --step: 96px;
+        --step: 164px;
       }
       [data-tile] {
-        --far: calc(130px + var(--n, 0) * 90px);
-        --lean: 18deg;
-        --small: 0.86;
+        --far: calc(230px + var(--n, 0) * 130px);
+        --slide: 130px;
+        --lean: 34deg;
+        --turn: 20deg;
+        --small: 0.72;
+        --gone: 0.84;
       }
       /* Patient photos rise with the rest, but are never tilted. */
       [data-tile="flat"] {
         --lean: 0deg;
-        --small: 0.9;
+        --turn: 0deg;
+        --small: 0.8;
+        --gone: 0.92;
       }
     }
     /* Rows of one card on a phone, cards of their own from tablet up. */
@@ -155,15 +175,15 @@
       animation: depth-arrive 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
     [data-page-hero] > .container-x > :nth-child(2) {
-      --from: 34px;
+      --from: 56px;
       animation-duration: 1s;
     }
     [data-page-hero] > .container-x > :nth-child(3) {
-      --from: 48px;
+      --from: 84px;
       animation-duration: 1.1s;
     }
     [data-page-hero] > .container-x > :nth-child(n + 4) {
-      --from: 62px;
+      --from: 112px;
       animation-duration: 1.2s;
     }
   }
@@ -171,61 +191,68 @@
 
 @keyframes depth-rise {
   from {
-    transform: translateY(var(--rise, var(--step)));
+    transform: translate(var(--slide-in, 0px), var(--rise, var(--step)));
   }
 }
 @keyframes depth-tile {
   from {
-    transform: perspective(1200px) translateY(var(--far)) rotateX(var(--lean)) scale(var(--small));
+    transform: perspective(1100px) translate(calc(var(--side, 0) * var(--slide)), var(--far)) rotateX(var(--lean))
+      rotateY(calc(var(--side, 0) * var(--turn))) scale(var(--small));
+  }
+}
+/* Never downwards: the row below is right behind. */
+@keyframes depth-tile-away {
+  to {
+    transform: perspective(1100px) translate(0, 0) rotateX(var(--lean)) rotateY(0deg) scale(var(--gone));
   }
 }
 @keyframes depth-picture {
   from {
-    transform: translateY(calc(var(--slip, 10%) * -1)) scale(var(--near, 1.24));
+    transform: translateY(calc(var(--slip, 16%) * -1)) scale(var(--near, 1.38));
   }
   50% {
     transform: none;
   }
   to {
-    transform: translateY(var(--slip, 10%)) scale(var(--near, 1.24));
+    transform: translateY(var(--slip, 16%)) scale(var(--near, 1.38));
   }
 }
 @keyframes depth-float {
   from {
-    transform: translateY(90px);
+    transform: translateY(170px);
   }
   to {
-    transform: translateY(-90px);
+    transform: translateY(-170px);
   }
 }
 @keyframes depth-leave {
   to {
-    transform: translateY(var(--leave, 130px));
+    transform: translateY(var(--leave, 180px));
   }
 }
 @keyframes depth-backdrop {
   to {
-    transform: translateY(24%);
+    transform: translateY(38%);
   }
 }
 @keyframes depth-arrive {
   from {
-    transform: translateY(var(--from, 20px));
+    transform: translateY(var(--from, 30px));
   }
 }
 @keyframes depth-words {
   to {
-    transform: translateY(44px);
+    transform: translateY(80px);
   }
 }
 @keyframes depth-photo {
   to {
-    transform: translateY(80px) scale(1.24);
+    transform: translateY(150px) scale(1.46);
   }
 }
 @keyframes depth-photo-in {
   from {
-    scale: 1.08;
+    scale: 1.16;
   }
 }
 @keyframes ink-in {
@@ -238,9 +265,9 @@
 }
 @keyframes name-drift {
   from {
-    transform: translateY(45%);
+    transform: translateY(75%);
   }
   to {
-    transform: translateY(-45%);
+    transform: translateY(-75%);
   }
 }

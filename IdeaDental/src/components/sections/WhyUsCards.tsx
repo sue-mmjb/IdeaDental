@@ -27,8 +27,8 @@ export default function WhyUsCards({ reasons }: { reasons: typeof whyUs.reasons 
           <li
             key={reason.title}
             data-tile="wide"
-            style={{ "--c2": i % 2, "--c3": i % 3 } as CSSProperties}
-            className={`flex gap-3 py-2.5 [--n:var(--c2)] md:col-span-2 md:flex-col md:gap-5 md:rounded-[18px] md:border md:border-brand/20 md:bg-white md:p-7 md:shadow-[0_1px_2px_rgb(15_42_51/0.04),0_10px_28px_-18px_rgb(15_42_51/0.22)] md:transition-[translate,box-shadow,border-color] md:duration-300 md:ease-out md:hover:-translate-y-1 md:hover:border-brand/45 md:hover:shadow-[0_2px_4px_rgb(15_42_51/0.05),0_20px_38px_-20px_rgb(0_123_176/0.4)] motion-reduce:transition-none motion-reduce:md:hover:translate-y-0 lg:[--n:var(--c3)] ${place}`}
+            style={{ "--c2": i % 2, "--c3": i % 3, "--s2": [-1, 1, -1, 1, 0][i], "--s3": [-1, 0, 1, -1, 1][i] } as CSSProperties}
+            className={`flex gap-3 py-2.5 [--n:var(--c2)] [--side:var(--s2)] md:col-span-2 md:[--far:calc(150px+var(--n)*80px)] md:flex-col md:gap-5 md:rounded-[18px] md:border md:border-brand/20 md:bg-white md:p-7 md:shadow-[0_1px_2px_rgb(15_42_51/0.04),0_10px_28px_-18px_rgb(15_42_51/0.22)] md:transition-[translate,box-shadow,border-color] md:duration-300 md:ease-out md:hover:-translate-y-1 md:hover:border-brand/45 md:hover:shadow-[0_2px_4px_rgb(15_42_51/0.05),0_20px_38px_-20px_rgb(0_123_176/0.4)] motion-reduce:transition-none motion-reduce:md:hover:translate-y-0 lg:[--n:var(--c3)] lg:[--side:var(--s3)] ${place}`}
           >
             <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-full bg-brand/12 text-primary md:mt-0 md:size-14">
               <Icon className="size-5 md:size-7" />

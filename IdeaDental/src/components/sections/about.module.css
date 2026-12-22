@@ -62,12 +62,12 @@
 }
 @keyframes photo-pass {
   from {
-    transform: translateY(-9%) scale(1.2);
+    transform: translateY(-15%) scale(1.34);
   }
   50% {
     transform: none;
   }
   to {
-    transform: translateY(9%) scale(1.2);
+    transform: translateY(15%) scale(1.34);
   }
 }
