@@ -7,7 +7,7 @@ import { localize } from "@/lib/i18n";
 import { toggleHeight } from "@/lib/motion";
 import { Eyebrow, Heading, raisePlus } from "../ui";
 import { Chevron } from "../icons";
-import SmileWave from "../SmileWave";
+import FrostGlow from "../FrostGlow";
 import AskIdeaDental from "./AskIdeaDental";
 import { useShared, useStrings } from "../LangProvider";
 
@@ -18,7 +18,7 @@ type Props = {
   compact?: boolean;
   /** The questions to show, in the page's language: all of them, or the page's own few. */
   items: typeof faqs;
-  /** The smile wave behind the list: for the FAQ page, where this section is the page. */
+  /** The frosted glow behind the list: for the FAQ page, where this section is the page. */
   wave?: boolean;
   /** Heading above the list when not compact. */
   title?: string;
@@ -83,7 +83,7 @@ export default function Faq({ compact = false, items, title, wave = false }: Pro
   if (!compact) {
     return (
       <section id="faq" ref={root} className="relative isolate bg-paper py-10 md:py-20">
-        {wave && <SmileWave />}
+        {wave && <FrostGlow />}
         <div className="container-x">
           <div className="mx-auto max-w-[820px]">
             {title && (

@@ -4,7 +4,7 @@ import Footer from "@/components/sections/Footer";
 import CasePhoto from "@/components/CasePhoto";
 import CaseViewer from "@/components/CaseViewer";
 import PageHeroPhoto from "@/components/PageHeroPhoto";
-import SmileWave from "@/components/SmileWave";
+import FrostGlow from "@/components/FrostGlow";
 import { alternates, type Lang } from "@/lib/i18n";
 import { site } from "@/lib/site";
 import { strings } from "@/lib/strings";
@@ -33,7 +33,7 @@ export default function BeforeAfterPage({ lang }: { lang: Lang }) {
         </div>
 
         <section className="relative isolate bg-paper py-12 md:py-16">
-          <SmileWave />
+          <FrostGlow />
           <div className="container-x grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4 lg:gap-6">
             {results.map((r, i) => (
               <figure key={r.key} data-tile="flat">

@@ -3,13 +3,13 @@ import type { Lang } from "@/lib/i18n";
 import { site } from "@/lib/site";
 import VideoThumb from "./VideoThumb";
 import { ArrowPill, Eyebrow, Heading } from "../ui";
-import SmileWave from "../SmileWave";
+import FrostGlow from "../FrostGlow";
 
 export default function Technology({ lang }: { lang: Lang }) {
   const { features, intros, technology, t } = site(lang);
   return (
     <section id="technology" className="relative isolate overflow-clip bg-paper py-10 md:py-20">
-      <SmileWave />
+      <FrostGlow variant="technology" />
       <div className="container-x text-center">
         <Eyebrow data-reveal className="justify-center">{t.technology.eyebrow}</Eyebrow>
         <Heading data-reveal className="mx-auto mt-3 max-w-[16ch] text-[clamp(28px,3.9vw,60px)] md:mt-4">

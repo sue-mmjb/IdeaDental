@@ -5,7 +5,7 @@ import { localize, type Lang } from "@/lib/i18n";
 import { site } from "@/lib/site";
 import { ArrowPill, Heading } from "../ui";
 import { ArrowUpRight } from "../icons";
-import SmileWave from "../SmileWave";
+import FrostGlow from "../FrostGlow";
 
 /**
  * Service cards. Four tiles: on phones a two-by-two grid of equal tiles, from md two rows with
@@ -114,7 +114,7 @@ export default function Services({ lang }: { lang: Lang }) {
   const [restorative, braces, cosmetic, faq] = services;
   return (
     <section id="services" className="relative isolate bg-surface py-10 md:py-20">
-      <SmileWave />
+      <FrostGlow variant="services" />
       <div className="container-x">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-6">
           <div>
