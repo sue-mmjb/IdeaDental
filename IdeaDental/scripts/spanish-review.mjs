@@ -134,6 +134,7 @@ table([
 
 sub("Phone bar at the foot of the screen (Call · Pricing · Request)");
 table([
+  ...pairs(E.opening, S.opening, ["skip"]),
   ...pairs(E.actionBar, S.actionBar, ["call", "pricing", "request"]),
   [fn(E.actionBar.callLabel, PHONE), fn(S.actionBar.callLabel, PHONE), "Screen-reader label."],
 ]);

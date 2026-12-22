@@ -91,40 +91,41 @@ On an English page it says **Español** and leads to the same page in Spanish; o
 
 | # | English | Español |
 |---|---|---|
-| A-21 | Call | Llamar |
-| A-22 | Pricing | Precios |
-| A-23 | Request Appointment | Pida una cita |
-| A-24 | Call (832) 664-8640 | Llamar al (832) 664-8640 <br>*Note: Screen-reader label.* |
+| A-21 | Skip | Saltar |
+| A-22 | Call | Llamar |
+| A-23 | Pricing | Precios |
+| A-24 | Request Appointment | Pida una cita |
+| A-25 | Call (832) 664-8640 | Llamar al (832) 664-8640 <br>*Note: Screen-reader label.* |
 
 ### Appointment panel (opens from every appointment button)
 
 | # | English | Español |
 |---|---|---|
-| A-25 | Idea Dental · Houston, TX | Idea Dental · Houston, TX |
-| A-26 | Request an appointment | Pida una cita |
-| A-27 | We book by text or phone, in English or Spanish. Hablamos español. | Hacemos las citas por mensaje de texto o por teléfono, en inglés o en español. <br>*Note: "Hablamos español." left out: the sentence already says it, in Spanish.* |
-| A-28 | Text us | Escríbanos |
-| A-29 | Call us | Llámenos |
-| A-30 | On a computer? Text or call this number from your phone. | ¿Está en una computadora? Envíe un texto o llame a este número desde su celular. |
-| A-31 | Copy | Copiar |
-| A-32 | Copied | Copiado |
-| A-33 | Today, Tuesday: 10:00 AM – 6:00 PM · General dentistry | Hoy, martes: 10:00 a.m. – 6:00 p.m. · Odontología general |
-| A-34 | Get directions | Cómo llegar |
-| A-35 | All office hours and details | Todo el horario y los datos del consultorio |
-| A-36 | Close | Cerrar |
-| A-37 | Hi Idea Dental, I'd like to request an appointment. | Hola, Idea Dental. Me gustaría pedir una cita. <br>*Note: The text message the "Text us" button starts.* |
+| A-26 | Idea Dental · Houston, TX | Idea Dental · Houston, TX |
+| A-27 | Request an appointment | Pida una cita |
+| A-28 | We book by text or phone, in English or Spanish. Hablamos español. | Hacemos las citas por mensaje de texto o por teléfono, en inglés o en español. <br>*Note: "Hablamos español." left out: the sentence already says it, in Spanish.* |
+| A-29 | Text us | Escríbanos |
+| A-30 | Call us | Llámenos |
+| A-31 | On a computer? Text or call this number from your phone. | ¿Está en una computadora? Envíe un texto o llame a este número desde su celular. |
+| A-32 | Copy | Copiar |
+| A-33 | Copied | Copiado |
+| A-34 | Today, Tuesday: 10:00 AM – 6:00 PM · General dentistry | Hoy, martes: 10:00 a.m. – 6:00 p.m. · Odontología general |
+| A-35 | Get directions | Cómo llegar |
+| A-36 | All office hours and details | Todo el horario y los datos del consultorio |
+| A-37 | Close | Cerrar |
+| A-38 | Hi Idea Dental, I'd like to request an appointment. | Hola, Idea Dental. Me gustaría pedir una cita. <br>*Note: The text message the "Text us" button starts.* |
 
 ### Office hours (footer and appointment panel)
 
 | # | English | Español |
 |---|---|---|
-| A-38 | Monday: 8:30 AM – 2:00 PM (Surgeries only) | Lunes: 8:30 a.m. – 2:00 p.m. (Solo cirugías) |
-| A-39 | Tuesday: 10:00 AM – 6:00 PM (General dentistry) | Martes: 10:00 a.m. – 6:00 p.m. (Odontología general) |
-| A-40 | Wednesday: 10:00 AM – 6:00 PM (General dentistry) | Miércoles: 10:00 a.m. – 6:00 p.m. (Odontología general) |
-| A-41 | Thursday: 8:30 AM – 2:00 PM (Surgeries only) | Jueves: 8:30 a.m. – 2:00 p.m. (Solo cirugías) |
-| A-42 | Friday: Closed | Viernes: Cerrado |
-| A-43 | Saturday: 10:00 AM – 4:00 PM (2nd & 4th Saturdays) | Sábado: 10:00 a.m. – 4:00 p.m. (2.º y 4.º sábado del mes) |
-| A-44 | Sunday: Closed | Domingo: Cerrado |
+| A-39 | Monday: 8:30 AM – 2:00 PM (Surgeries only) | Lunes: 8:30 a.m. – 2:00 p.m. (Solo cirugías) |
+| A-40 | Tuesday: 10:00 AM – 6:00 PM (General dentistry) | Martes: 10:00 a.m. – 6:00 p.m. (Odontología general) |
+| A-41 | Wednesday: 10:00 AM – 6:00 PM (General dentistry) | Miércoles: 10:00 a.m. – 6:00 p.m. (Odontología general) |
+| A-42 | Thursday: 8:30 AM – 2:00 PM (Surgeries only) | Jueves: 8:30 a.m. – 2:00 p.m. (Solo cirugías) |
+| A-43 | Friday: Closed | Viernes: Cerrado |
+| A-44 | Saturday: 10:00 AM – 4:00 PM (2nd & 4th Saturdays) | Sábado: 10:00 a.m. – 4:00 p.m. (2.º y 4.º sábado del mes) |
+| A-45 | Sunday: Closed | Domingo: Cerrado |
 
 ### Price list (homepage Pricing section and the pricing panel behind the phone bar)
 
@@ -132,99 +133,99 @@ The prices are the English ones; only "From" becomes "Desde".
 
 | # | English | Español |
 |---|---|---|
-| A-45 | Adult cleaning: $75 | Limpieza para adultos: $75 |
-| A-46 | Full-mouth debridement: $200 | Desbridamiento bucal completo: $200 |
-| A-47 | Deep cleaning: $500 | Limpieza profunda: $500 |
-| A-48 | Perio maintenance: $200 | Mantenimiento periodontal: $200 |
-| A-49 | Filling: From $250 | Empaste: Desde $250 |
-| A-50 | Simple extraction: $350 | Extracción simple: $350 |
-| A-51 | Surgical extraction: $450 | Extracción quirúrgica: $450 |
-| A-52 | Bone graft & membrane: $600 | Injerto óseo y membrana: $600 |
-| A-53 | Root canal: $800 | Tratamiento de conducto: $800 |
-| A-54 | Crown: $1,200 | Corona: $1,200 |
-| A-55 | Denture or partial (per arch): $1,200 | Dentadura o parcial (por arcada): $1,200 |
-| A-56 | Dental implant: $3,500 | Implante dental: $3,500 |
-| A-57 | Implant crown & abutment: $1,800 | Corona y pilar de implante: $1,800 |
-| A-58 | Braces: $2,500–$5,500+ | Frenos: $2,500–$5,500+ |
-| A-59 | Composite veneers: $6,000 (Contact us for more information.) | Carillas de resina: $6,000 (Contáctenos para más información.) |
-| A-60 | Prices vary by case. Contact the office for current fees and to verify your insurance benefits. | Los precios varían según el caso. Comuníquese con el consultorio para conocer las tarifas actuales y verificar los beneficios de su seguro. |
-| A-61 | Idea Dental is known for keeping treatment affordable. Final pricing is confirmed after the dentist evaluates your teeth. Treatment finished in a single visit is paid in full that day; care spread over multiple visits can be arranged on a payment plan. | Idea Dental es conocido por mantener sus tratamientos a precios accesibles. El precio final se confirma después de que el dentista evalúe sus dientes. El tratamiento que se termina en una sola visita se paga completo ese mismo día; la atención repartida en varias visitas se puede arreglar con un plan de pagos. |
+| A-46 | Adult cleaning: $75 | Limpieza para adultos: $75 |
+| A-47 | Full-mouth debridement: $200 | Desbridamiento bucal completo: $200 |
+| A-48 | Deep cleaning: $500 | Limpieza profunda: $500 |
+| A-49 | Perio maintenance: $200 | Mantenimiento periodontal: $200 |
+| A-50 | Filling: From $250 | Empaste: Desde $250 |
+| A-51 | Simple extraction: $350 | Extracción simple: $350 |
+| A-52 | Surgical extraction: $450 | Extracción quirúrgica: $450 |
+| A-53 | Bone graft & membrane: $600 | Injerto óseo y membrana: $600 |
+| A-54 | Root canal: $800 | Tratamiento de conducto: $800 |
+| A-55 | Crown: $1,200 | Corona: $1,200 |
+| A-56 | Denture or partial (per arch): $1,200 | Dentadura o parcial (por arcada): $1,200 |
+| A-57 | Dental implant: $3,500 | Implante dental: $3,500 |
+| A-58 | Implant crown & abutment: $1,800 | Corona y pilar de implante: $1,800 |
+| A-59 | Braces: $2,500–$5,500+ | Frenos: $2,500–$5,500+ |
+| A-60 | Composite veneers: $6,000 (Contact us for more information.) | Carillas de resina: $6,000 (Contáctenos para más información.) |
+| A-61 | Prices vary by case. Contact the office for current fees and to verify your insurance benefits. | Los precios varían según el caso. Comuníquese con el consultorio para conocer las tarifas actuales y verificar los beneficios de su seguro. |
+| A-62 | Idea Dental is known for keeping treatment affordable. Final pricing is confirmed after the dentist evaluates your teeth. Treatment finished in a single visit is paid in full that day; care spread over multiple visits can be arranged on a payment plan. | Idea Dental es conocido por mantener sus tratamientos a precios accesibles. El precio final se confirma después de que el dentista evalúe sus dientes. El tratamiento que se termina en una sola visita se paga completo ese mismo día; la atención repartida en varias visitas se puede arreglar con un plan de pagos. |
 
 ### Price list and estimate: buttons and labels
 
 | # | English | Español |
 |---|---|---|
-| A-62 | Treatment | Tratamiento |
-| A-63 | Price | Precio |
-| A-64 | Add | Sumar <br>*Note: Column title on a phone ("Estimate" on a computer).* |
-| A-65 | Estimate | Estimado |
-| A-66 | Remove | Quitar |
-| A-67 | 2 in estimate | 2 en el estimado |
-| A-68 | Add Filling to estimate | Agregar al estimado: Empaste <br>*Note: Screen-reader labels of the + and − buttons.* |
-| A-69 | Add another Filling | Agregar otro: Empaste |
-| A-70 | Remove one Filling | Quitar uno: Empaste |
-| A-71 | Treatments we quote. Add treatments to build an estimate. | Tratamientos con precio. Agregue tratamientos para calcular un estimado. |
-| A-72 | Your estimate | Su estimado |
-| A-73 | Added up from the prices above. Not a quote: final pricing is confirmed after the dentist evaluates your teeth. | Suma de los precios de arriba. No es una cotización: el precio final se confirma después de que el dentista evalúe sus dientes. |
-| A-74 | Text this list | Enviar esta lista por texto |
-| A-75 | Copy | Copiar |
-| A-76 | Copied | Copiado |
-| A-77 | Clear | Borrar |
-| A-78 | Hi Idea Dental, I'd like to request an appointment. I'm interested in: Filling, Braces. Website estimate: $2,750 – $5,750+. | Hola, Idea Dental. Me gustaría pedir una cita. Me interesa: Empaste, Frenos. Estimado del sitio web: $2,750 – $5,750+. <br>*Note: The text message "Text this list" fills in (example).* |
+| A-63 | Treatment | Tratamiento |
+| A-64 | Price | Precio |
+| A-65 | Add | Sumar <br>*Note: Column title on a phone ("Estimate" on a computer).* |
+| A-66 | Estimate | Estimado |
+| A-67 | Remove | Quitar |
+| A-68 | 2 in estimate | 2 en el estimado |
+| A-69 | Add Filling to estimate | Agregar al estimado: Empaste <br>*Note: Screen-reader labels of the + and − buttons.* |
+| A-70 | Add another Filling | Agregar otro: Empaste |
+| A-71 | Remove one Filling | Quitar uno: Empaste |
+| A-72 | Treatments we quote. Add treatments to build an estimate. | Tratamientos con precio. Agregue tratamientos para calcular un estimado. |
+| A-73 | Your estimate | Su estimado |
+| A-74 | Added up from the prices above. Not a quote: final pricing is confirmed after the dentist evaluates your teeth. | Suma de los precios de arriba. No es una cotización: el precio final se confirma después de que el dentista evalúe sus dientes. |
+| A-75 | Text this list | Enviar esta lista por texto |
+| A-76 | Copy | Copiar |
+| A-77 | Copied | Copiado |
+| A-78 | Clear | Borrar |
+| A-79 | Hi Idea Dental, I'd like to request an appointment. I'm interested in: Filling, Braces. Website estimate: $2,750 – $5,750+. | Hola, Idea Dental. Me gustaría pedir una cita. Me interesa: Empaste, Frenos. Estimado del sitio web: $2,750 – $5,750+. <br>*Note: The text message "Text this list" fills in (example).* |
 
 ### Pricing panel (the Pricing button of the phone bar)
 
 | # | English | Español |
 |---|---|---|
-| A-79 | Our Prices | Nuestros precios |
-| A-80 | Close prices | Cerrar precios |
-| A-81 | Search treatments | Buscar tratamientos |
-| A-82 | Clear search | Borrar búsqueda |
-| A-83 | 3 treatments found | 3 tratamientos encontrados <br>*Note: Read out by screen readers while searching.* |
-| A-84 | No treatments match “xyz”. | Ningún tratamiento coincide con “xyz”. |
-| A-85 | View Full Pricing | Ver todos los precios |
-| A-86 | Estimated total · 2 treatments | Total estimado · 2 tratamientos |
-| A-87 | Clear | Borrar |
-| A-88 | Clear estimate | Borrar estimado |
-| A-89 | Not a quote: final pricing is confirmed after the dentist evaluates your teeth. | No es una cotización: el precio final se confirma después de que el dentista evalúe sus dientes. |
-| A-90 | Tap + to add up an estimated total. | Toque + para sumar un total estimado. |
-| A-91 | Request Appointment | Pida una cita |
+| A-80 | Our Prices | Nuestros precios |
+| A-81 | Close prices | Cerrar precios |
+| A-82 | Search treatments | Buscar tratamientos |
+| A-83 | Clear search | Borrar búsqueda |
+| A-84 | 3 treatments found | 3 tratamientos encontrados <br>*Note: Read out by screen readers while searching.* |
+| A-85 | No treatments match “xyz”. | Ningún tratamiento coincide con “xyz”. |
+| A-86 | View Full Pricing | Ver todos los precios |
+| A-87 | Estimated total · 2 treatments | Total estimado · 2 tratamientos |
+| A-88 | Clear | Borrar |
+| A-89 | Clear estimate | Borrar estimado |
+| A-90 | Not a quote: final pricing is confirmed after the dentist evaluates your teeth. | No es una cotización: el precio final se confirma después de que el dentista evalúe sus dientes. |
+| A-91 | Tap + to add up an estimated total. | Toque + para sumar un total estimado. |
+| A-92 | Request Appointment | Pida una cita |
 
 ### Footer and contact section
 
 | # | English | Español |
 |---|---|---|
-| A-92 | Your smile starts here. | Su sonrisa empieza aquí. |
-| A-93 | Request an appointment, or call and speak to our bilingual team. | Pida una cita, o llame y hable con nuestro equipo bilingüe. |
-| A-94 | Request an appointment | Pida una cita |
-| A-95 | Address | Dirección |
-| A-96 | Get directions | Cómo llegar |
-| A-97 | Phone | Teléfono |
-| A-98 | Fax | Fax |
-| A-99 | Hours | Horario |
-| A-100 | Languages | Idiomas |
-| A-101 | English & Spanish (se habla español) | Inglés y español <br>*Note: "(se habla español)" left out in Spanish: it would repeat itself.* |
-| A-102 | Dentist | Dentista |
-| A-103 | Dr. Stephanie Vu, DDS | Dra. Stephanie Vu, DDS |
-| A-104 | Idea Dental is a family and cosmetic dental practice in North Houston, providing personalized care in English and Spanish. | Idea Dental es un consultorio dental familiar y estético en el norte de Houston, con atención personalizada en inglés y en español. |
-| A-105 | Care provided by Dr. Stephanie Vu, DDS. | Atención a cargo de la Dra. Stephanie Vu, DDS. |
-| A-106 | Visit | Visítenos |
-| A-107 | Explore | Explorar |
-| A-108 | Services | Servicios |
-| A-109 | Dental implants | Implantes dentales |
-| A-110 | Metal braces | Frenos metálicos |
-| A-111 | Veneers | Carillas |
-| A-112 | Cleanings | Limpiezas |
-| A-113 | Deep cleanings | Limpiezas profundas |
-| A-114 | Perio maintenance | Mantenimiento periodontal |
-| A-115 | Fillings & crowns | Empastes y coronas |
-| A-116 | Root canals | Tratamientos de conducto |
-| A-117 | Extractions & bone grafts | Extracciones e injertos óseos |
-| A-118 | Dentures & partials | Dentaduras y parciales |
-| A-119 | © 2026 Idea Dental · Houston, Texas · All rights reserved. | © 2026 Idea Dental · Houston, Texas · Todos los derechos reservados. |
-| A-120 | Hablamos Español | Hablamos español |
-| A-121 | Idea Dental home | Idea Dental: página de inicio <br>*Note: Screen-reader labels.* |
-| A-122 | Idea Dental, 216 W Little York Road, Suite B, Houston, TX 77076: open in Google Maps | Idea Dental, 216 W Little York Road, Suite B, Houston, TX 77076: abrir en Google Maps |
+| A-93 | Your smile starts here. | Su sonrisa empieza aquí. |
+| A-94 | Request an appointment, or call and speak to our bilingual team. | Pida una cita, o llame y hable con nuestro equipo bilingüe. |
+| A-95 | Request an appointment | Pida una cita |
+| A-96 | Address | Dirección |
+| A-97 | Get directions | Cómo llegar |
+| A-98 | Phone | Teléfono |
+| A-99 | Fax | Fax |
+| A-100 | Hours | Horario |
+| A-101 | Languages | Idiomas |
+| A-102 | English & Spanish (se habla español) | Inglés y español <br>*Note: "(se habla español)" left out in Spanish: it would repeat itself.* |
+| A-103 | Dentist | Dentista |
+| A-104 | Dr. Stephanie Vu, DDS | Dra. Stephanie Vu, DDS |
+| A-105 | Idea Dental is a family and cosmetic dental practice in North Houston, providing personalized care in English and Spanish. | Idea Dental es un consultorio dental familiar y estético en el norte de Houston, con atención personalizada en inglés y en español. |
+| A-106 | Care provided by Dr. Stephanie Vu, DDS. | Atención a cargo de la Dra. Stephanie Vu, DDS. |
+| A-107 | Visit | Visítenos |
+| A-108 | Explore | Explorar |
+| A-109 | Services | Servicios |
+| A-110 | Dental implants | Implantes dentales |
+| A-111 | Metal braces | Frenos metálicos |
+| A-112 | Veneers | Carillas |
+| A-113 | Cleanings | Limpiezas |
+| A-114 | Deep cleanings | Limpiezas profundas |
+| A-115 | Perio maintenance | Mantenimiento periodontal |
+| A-116 | Fillings & crowns | Empastes y coronas |
+| A-117 | Root canals | Tratamientos de conducto |
+| A-118 | Extractions & bone grafts | Extracciones e injertos óseos |
+| A-119 | Dentures & partials | Dentaduras y parciales |
+| A-120 | © 2026 Idea Dental · Houston, Texas · All rights reserved. | © 2026 Idea Dental · Houston, Texas · Todos los derechos reservados. |
+| A-121 | Hablamos Español | Hablamos español |
+| A-122 | Idea Dental home | Idea Dental: página de inicio <br>*Note: Screen-reader labels.* |
+| A-123 | Idea Dental, 216 W Little York Road, Suite B, Houston, TX 77076: open in Google Maps | Idea Dental, 216 W Little York Road, Suite B, Houston, TX 77076: abrir en Google Maps |
 
 ## B. Search results: page titles and descriptions
 

@@ -13,7 +13,8 @@ import { useStrings } from "../LangProvider";
  * picture cannot jump. The headline, text and buttons never change.
  *
  * It moves on by itself every 9 seconds. It stops when a visitor picks or swipes to a photo or
- * presses pause, and waits while the tab is in the background or the hero is out of view.
+ * presses pause, and waits while the tab is in the background, the hero is out of view, or the 3D
+ * scene on computers still covers the photos (intro/Opening.tsx).
  * With "reduce motion" set it never moves on by itself.
  */
 
@@ -56,6 +57,7 @@ export default function HeroSlideControls({ labels }: { labels: string[] }) {
   const [shown, setShown] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [inView, setInView] = useState(true);
+  const [covered, setCovered] = useState(false);
   const wanted = useRef(0); // what the visitor (or the timer) asked for last
   const current = useRef(0); // what is on screen
   const fading = useRef(false);
@@ -111,6 +113,15 @@ export default function HeroSlideControls({ labels }: { labels: string[] }) {
     const watch = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.2 });
     watch.observe(hero);
 
+    // The 3D scene says when it covers the photos. It may have begun before this could listen.
+    const cover = (on: boolean) => {
+      setCovered(on);
+      hero.toggleAttribute("data-covered", on);
+    };
+    const told = (e: Event) => cover((e as CustomEvent<boolean>).detail);
+    cover("opening" in document.documentElement.dataset);
+    hero.addEventListener("covered", told);
+
     // Sideways swipe. The browser keeps vertical scrolling (touch-action on the hero).
     let x = 0;
     let y = 0;
@@ -142,6 +153,7 @@ export default function HeroSlideControls({ labels }: { labels: string[] }) {
     hero.addEventListener("touchend", up, { passive: true });
     return () => {
       watch.disconnect();
+      hero.removeEventListener("covered", told);
       hero.removeEventListener("pointermove", mouse);
       hero.removeEventListener("pointerleave", rest);
       hero.removeEventListener("touchstart", down);
@@ -150,7 +162,7 @@ export default function HeroSlideControls({ labels }: { labels: string[] }) {
   }, [count]);
 
   // Nothing moves behind a paused slideshow, or one nobody can see.
-  const still = !playing || !inView;
+  const still = !playing || !inView || covered;
   const started = useRef(false);
   useEffect(() => {
     if (playing) started.current = true;
@@ -167,7 +179,7 @@ export default function HeroSlideControls({ labels }: { labels: string[] }) {
   }, [still, count]);
 
   return (
-    <div ref={root} role="group" aria-label={t.photos} className="-ml-[13px] flex shrink-0 items-center gap-1">
+    <div ref={root} data-hero-dots role="group" aria-label={t.photos} className="-ml-[13px] flex shrink-0 items-center gap-1">
       {labels.map((label, i) => (
         <button
           key={label}

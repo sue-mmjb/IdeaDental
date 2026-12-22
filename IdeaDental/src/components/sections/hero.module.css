@@ -127,7 +127,8 @@
   }
 
   /* Depth on scroll: the background trails, the subject comes forward, and the lettering sinks and
-     fades behind the subject. Driven by the scroll position itself, with no script. */
+     fades behind the subject. Driven by the scroll position itself, with no script. It begins when
+     the hero does move: --run is the stretch it stays put for on computers (opening.module.css). */
   @supports (animation-timeline: scroll()) {
     .lettering {
       --sink: 44px;
@@ -138,12 +139,12 @@
     @media (min-width: 64rem) {
       .lettering {
         --sink: 96px;
-        animation-range: 0 560px;
+        animation-range: var(--run, 0px) calc(var(--run, 0px) + 560px);
       }
       .lag {
         animation: hero-lag linear both;
         animation-timeline: scroll(root block);
-        animation-range: 0 640px;
+        animation-range: var(--run, 0px) calc(var(--run, 0px) + 640px);
       }
     }
   }
