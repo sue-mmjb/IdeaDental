@@ -58,7 +58,7 @@ const en = {
     callLabel: (phone: string) => `Call ${phone}`,
     pricing: "Pricing",
     request: "Request Appointment",
-    chat: "Chat",
+    /** The round logo has no words of its own. */
     chatLabel: "Chat: ask a question",
   },
 
@@ -320,7 +320,6 @@ const es: Strings = {
     callLabel: (phone: string) => `Llamar al ${phone}`,
     pricing: "Precios",
     request: "Pida una cita",
-    chat: "Chat",
     chatLabel: "Chat: haga una pregunta",
   },
 
