@@ -3,7 +3,7 @@ import { localize, type Lang } from "@/lib/i18n";
 import { site } from "@/lib/site";
 import FooterMark from "./FooterMark";
 import LanguageLink from "../LanguageLink";
-import SmileWave from "../SmileWave";
+import FrostGlow from "../FrostGlow";
 
 /**
  * The closing of every page, in two parts, after the Diamond Smiles pattern Sue pointed to:
@@ -36,7 +36,7 @@ export default function Footer({ lang }: { lang: Lang }) {
     <>
       {/* Contact */}
       <section id="contact" className="relative isolate bg-surface py-14 md:py-20">
-        <SmileWave />
+        <FrostGlow />
         <div className="container-x">
           <div className="text-center">
             <p data-reveal className="text-[13px] uppercase tracking-[0.14em] text-muted">
