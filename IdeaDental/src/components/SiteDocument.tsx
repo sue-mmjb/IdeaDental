@@ -5,6 +5,7 @@ import AppointmentPanel from "@/components/sections/AppointmentPanel";
 import type { Lang } from "@/lib/i18n";
 import { site, type Site } from "@/lib/site";
 import { LangProvider, type Shared } from "./LangProvider";
+import Pop from "./Pop";
 import "@/app/globals.css";
 
 /**
@@ -87,7 +88,13 @@ export default function SiteDocument({ lang, children }: { lang: Lang; children:
   };
   return (
     // data-jump and data-opening may be set by JUMPS and OPENING before React takes over the page.
-    <html lang={lang} className={`${inter.variable} ${manrope.variable} antialiased`} suppressHydrationWarning>
+    // data-scroll-behavior: links within a page glide, but another page opens at its top at once.
+    <html
+      lang={lang}
+      data-scroll-behavior="smooth"
+      className={`${inter.variable} ${manrope.variable} antialiased`}
+      suppressHydrationWarning
+    >
       <body>
         <script dangerouslySetInnerHTML={{ __html: OPENING }} />
         <script dangerouslySetInnerHTML={{ __html: JUMPS }} />
@@ -96,6 +103,7 @@ export default function SiteDocument({ lang, children }: { lang: Lang; children:
         <LangProvider value={shared}>
           {children}
           <AppointmentPanel />
+          <Pop />
         </LangProvider>
       </body>
     </html>

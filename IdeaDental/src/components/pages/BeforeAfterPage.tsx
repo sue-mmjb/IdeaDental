@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import type { CSSProperties } from "react";
 import Header from "@/components/sections/Header";
 import Footer from "@/components/sections/Footer";
 import CasePhoto from "@/components/CasePhoto";
@@ -14,9 +13,6 @@ export const beforeAfterMeta = (lang: Lang): Metadata => ({
   ...strings[lang].meta.beforeAfter,
   alternates: alternates("/before-after"),
 });
-
-/** Which column a photo is in, so each row rises one column after another; the first row, on screen from the start, stays level. */
-const column = (i: number, columns: number) => (i < columns ? 0 : i % columns);
 
 /** Every case on its own page, as a grid; the homepage links here instead of carrying the row. */
 export default function BeforeAfterPage({ lang }: { lang: Lang }) {
@@ -40,12 +36,7 @@ export default function BeforeAfterPage({ lang }: { lang: Lang }) {
           <SmileWave />
           <div className="container-x grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4 lg:gap-6">
             {results.map((r, i) => (
-              <figure
-                key={r.key}
-                data-tile="flat"
-                style={{ "--c2": column(i, 2), "--c3": column(i, 3), "--c4": column(i, 4) } as CSSProperties}
-                className="[--n:var(--c2)] sm:[--n:var(--c3)] lg:[--n:var(--c4)]"
-              >
+              <figure key={r.key} data-tile="flat">
                 <CasePhoto result={r} lang={lang} eager={i < 4} sizes="(min-width: 1024px) 24vw, (min-width: 640px) 32vw, 48vw" />
                 <figcaption className="mt-3 px-1">
                   <p className="font-display text-[16px] font-semibold tracking-[-0.01em]">

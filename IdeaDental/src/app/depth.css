@@ -1,70 +1,42 @@
 /*
- * Depth: how every tile, picture and block of text moves as the page scrolls, on every page.
+ * Depth: how pictures, cards and whole sections move against each other as the page scrolls.
+ * (How each block of content first pops into view is Pop.tsx.)
  *
- *   data-reveal     text and rows rise into place; each one further down a group rises a little further
- *   data-tile       cards come up from deep in the page, one column after another (--n, from 0), turning
- *                   in from the left or right (--side, -1 or 1), and tip away again as they leave
+ *   data-tile       cards tip away as they leave at the top
  *   data-zoom-card  a frame whose picture (data-zoom-img) passes more slowly than the frame itself
  *   data-float      an ornament that drifts ahead of the page
  *   data-page-hero  the dark band of an inner page: photo and words fall behind at their own pace
  *   whole sections  from laptop up, a section's content falls behind as the next one slides over it
  *
  * All of it follows the scroll position itself, with no script and no timer, so it also plays in
- * reverse. Three rules keep it safe:
- *   - Only position, size and tilt change. Nothing is ever transparent: not in a fast scroll, a
- *     print or a full-page screenshot. Hidden content is what once made whole sections look blank.
- *   - In the middle of the screen everything is exactly where, and exactly as, it is without this.
- *   - What is lower in a group never moves less than what is above it, so nothing can overlap.
- * With "reduce motion" set, in print, and in browsers without scroll-driven animation, the page
- * simply stands still.
+ * reverse. Only position, size and tilt change, and in the middle of the screen everything is exactly
+ * where, and exactly as, it is without this. With "reduce motion" set, in print, and in browsers
+ * without scroll-driven animation, these parts simply stand still.
  *
  * An ancestor with `overflow: hidden` would break the measurement: use `overflow: clip` on
  * sections, and a named timeline (as in data-zoom-card) for anything inside a frame.
  */
 @media screen and (prefers-reduced-motion: no-preference) {
+  /* Waiting below the screen to pop into view (Pop.tsx). */
+  [data-pop="wait"] {
+    opacity: 0;
+  }
+
+  /* What is still on its way shows only inside its own section: never over the next one, and never
+     wider than the page. */
+  main > section:not(:first-child),
+  section#contact {
+    overflow: clip;
+  }
+
   @supports (animation-timeline: view()) {
-    :root {
-      --depth-ease: cubic-bezier(0.32, 0.42, 0.45, 1);
-      --depth-text: min(48vh, 480px);
-      --depth-tile: min(80vh, 860px);
-    }
-
-    /* What is still on its way shows only inside its own section: never over the next one, and never
-       wider than the page. */
-    main > section:not(:first-child),
-    section#contact {
-      overflow: clip;
-    }
-
-    /* Text and rows. --rise overrides the step for one element. */
-    [data-reveal] {
-      --step: 32px;
-      animation: depth-rise var(--depth-ease) both;
-      animation-timeline: view(block);
-      animation-range: entry 0px entry var(--depth-text);
-    }
-    [data-reveal] + [data-reveal] {
-      --step: 44px;
-    }
-    [data-reveal] + [data-reveal] + [data-reveal] {
-      --step: 56px;
-    }
-
-    /* Tiles. */
+    /* Cards leave by tipping back and shrinking. Never downwards: the row below is right behind. */
     [data-tile] {
-      --far: calc(84px + var(--n, 0) * 52px);
-      --slide: 26px;
       --lean: 0deg;
-      --turn: 0deg;
-      --small: 0.9;
       --gone: 0.95;
-      animation:
-        depth-tile var(--depth-ease) both,
-        depth-tile-away ease-in forwards;
-      animation-timeline: view(block), view(block);
-      animation-range:
-        entry 0px entry var(--depth-tile),
-        exit 0% exit 100%;
+      animation: depth-tile-away ease-in forwards;
+      animation-timeline: view(block);
+      animation-range: exit 0% exit 100%;
     }
 
     /* Pictures inside a frame: --near is how much closer they start, --slip how far they travel.
@@ -111,32 +83,17 @@
     }
 
     @media (min-width: 48rem) {
-      [data-reveal] {
-        --step: 84px;
-      }
-      [data-reveal] + [data-reveal] {
-        --step: 124px;
-      }
-      [data-reveal] + [data-reveal] + [data-reveal] {
-        --step: 164px;
-      }
       [data-tile] {
-        --far: calc(230px + var(--n, 0) * 130px);
-        --slide: 130px;
         --lean: 34deg;
-        --turn: 20deg;
-        --small: 0.72;
         --gone: 0.84;
       }
-      /* Patient photos rise with the rest, but are never tilted. */
+      /* Patient photos are never tilted. */
       [data-tile="flat"] {
         --lean: 0deg;
-        --turn: 0deg;
-        --small: 0.8;
         --gone: 0.92;
       }
     }
-    /* Rows of one card on a phone, cards of their own from tablet up. */
+    /* On a phone these are rows of one card, not cards. */
     @media (max-width: 47.99rem) {
       [data-tile="wide"] {
         animation: none;
@@ -189,21 +146,9 @@
   }
 }
 
-@keyframes depth-rise {
-  from {
-    transform: translate(var(--slide-in, 0px), var(--rise, var(--step)));
-  }
-}
-@keyframes depth-tile {
-  from {
-    transform: perspective(1100px) translate(calc(var(--side, 0) * var(--slide)), var(--far)) rotateX(var(--lean))
-      rotateY(calc(var(--side, 0) * var(--turn))) scale(var(--small));
-  }
-}
-/* Never downwards: the row below is right behind. */
 @keyframes depth-tile-away {
   to {
-    transform: perspective(1100px) translate(0, 0) rotateX(var(--lean)) rotateY(0deg) scale(var(--gone));
+    transform: perspective(1100px) rotateX(var(--lean)) scale(var(--gone));
   }
 }
 @keyframes depth-picture {

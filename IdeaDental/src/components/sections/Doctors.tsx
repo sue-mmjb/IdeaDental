@@ -26,7 +26,7 @@ function Doctor({ d, n }: { d: Doctor; n: number }) {
   };
 
   return (
-    <article ref={root} data-tile style={{ "--n": n, "--side": n ? 1 : -1 } as CSSProperties}>
+    <article ref={root} data-tile style={{ "--side": n ? 1 : -1 } as CSSProperties}>
       <div data-zoom-card className="@container relative aspect-[3/4] overflow-hidden rounded-card bg-surface md:aspect-[1400/900]">
         {/* Three planes that zoom as one: the portrait, the name, and the doctor cut out of the same
             portrait on top, so the lettering passes behind them. From md only: on phones the face

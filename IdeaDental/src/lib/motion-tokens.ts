@@ -42,6 +42,8 @@ export const duration = {
 export const delay = {
   /** Expanding content waits for its container to start making room. */
   expandContent: 0.05,
+  /** Between neighbours that arrive together. */
+  stagger: 0.075,
 } as const;
 
 export const distance = {

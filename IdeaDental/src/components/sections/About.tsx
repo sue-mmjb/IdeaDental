@@ -22,12 +22,12 @@ export default function About({ lang }: { lang: Lang }) {
       </div>
       <div className="container-x">
         <div className="md:max-w-[46%] lg:max-w-[44%]">
-          <Eyebrow>{about.eyebrow}</Eyebrow>
+          <Eyebrow data-reveal>{about.eyebrow}</Eyebrow>
           {/*
             House text reveal: a muted base layer with an identical ink layer stacked on top,
             uncovered by one clip line on scroll. Without motion the ink layer shows in full.
           */}
-          <h2 className="relative mt-4 max-w-[11ch] font-display text-[clamp(36px,4.3vw,66px)] font-semibold leading-[1.06] tracking-[-0.035em]">
+          <h2 data-reveal className="relative mt-4 max-w-[11ch] font-display text-[clamp(36px,4.3vw,66px)] font-semibold leading-[1.06] tracking-[-0.035em]">
             <span className="text-muted">{about.intro}</span>
             <span data-reveal-overlay aria-hidden className="absolute inset-0 text-ink">
               {about.intro}

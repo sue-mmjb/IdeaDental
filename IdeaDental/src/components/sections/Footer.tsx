@@ -51,7 +51,7 @@ export default function Footer({ lang }: { lang: Lang }) {
             <p data-reveal className="mx-auto mt-4 max-w-[60ch] text-[16px] leading-relaxed text-muted">
               {t.intro}
             </p>
-            <div data-reveal className="mt-7 flex flex-wrap justify-center gap-3">
+            <div className="mt-7 flex flex-wrap justify-center gap-3">
               <a
                 href={business.smsHref}
                 data-appointment="desktop"
@@ -63,7 +63,7 @@ export default function Footer({ lang }: { lang: Lang }) {
             </div>
           </div>
 
-          <dl data-reveal className="md:[--rise:200px] mx-auto mt-10 max-w-[760px] rounded-card bg-white px-5 py-2 ring-1 ring-line sm:px-8 md:mt-12">
+          <dl className="mx-auto mt-10 max-w-[760px] rounded-card bg-white px-5 py-2 ring-1 ring-line sm:px-8 md:mt-12">
             <Row label={t.address}>
               {business.address.line1}
               <br />

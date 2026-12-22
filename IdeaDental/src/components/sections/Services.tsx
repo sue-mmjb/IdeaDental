@@ -138,11 +138,11 @@ export default function Services({ lang }: { lang: Lang }) {
           <div className="grid grid-cols-2 gap-3 md:h-[clamp(340px,30vw,460px)] md:grid-cols-[1.866fr_1fr] md:gap-5">
             {/* Dr. Vu, 2026-11-05: highlight braces, so they take the wide tile. */}
             <ServiceCard s={braces} large lang={lang} className="[--side:-1]" />
-            <ServiceCard s={restorative} lang={lang} className="[--n:1] [--side:1]" />
+            <ServiceCard s={restorative} lang={lang} className="[--side:1]" />
           </div>
           <div className="grid grid-cols-2 gap-3 md:h-[clamp(340px,30vw,460px)] md:grid-cols-[1.866fr_1fr] md:gap-5">
             <ServiceCard s={cosmetic} large lang={lang} className="[--side:-1]" />
-            <ServiceCard s={faq} lang={lang} className="[--n:1] [--side:1]" />
+            <ServiceCard s={faq} lang={lang} className="[--side:1]" />
           </div>
         </div>
       </div>
