@@ -58,6 +58,16 @@ const en = {
     callLabel: (phone: string) => `Call ${phone}`,
     pricing: "Pricing",
     request: "Request Appointment",
+    chat: "Chat",
+    chatLabel: "Chat: ask a question",
+  },
+
+  /** The panel behind the Chat button. What it says about the assistant is faq.askBody. */
+  chat: {
+    title: "Ask Idea Dental",
+    close: "Close the chat",
+    loading: "Opening the chat…",
+    failed: "The chat did not open. Please text or call the office.",
   },
 
   hero: {
@@ -310,6 +320,15 @@ const es: Strings = {
     callLabel: (phone: string) => `Llamar al ${phone}`,
     pricing: "Precios",
     request: "Pida una cita",
+    chat: "Chat",
+    chatLabel: "Chat: haga una pregunta",
+  },
+
+  chat: {
+    title: "Pregúntele a Idea Dental",
+    close: "Cerrar el chat",
+    loading: "Abriendo el chat…",
+    failed: "El chat no se abrió. Envíe un mensaje de texto o llame al consultorio.",
   },
 
   hero: {

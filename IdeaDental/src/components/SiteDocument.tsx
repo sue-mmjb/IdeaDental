@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { inter, manrope } from "@/app/fonts";
 import { OPENING } from "@/components/intro/gate";
 import AppointmentPanel from "@/components/sections/AppointmentPanel";
+import ChatPanel from "@/components/sections/ChatPanel";
 import type { Lang } from "@/lib/i18n";
 import { site, type Site } from "@/lib/site";
 import { LangProvider, type Shared } from "./LangProvider";
@@ -102,6 +103,7 @@ export default function SiteDocument({ lang, children }: { lang: Lang; children:
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd(c, lang)) }} />
         <LangProvider value={shared}>
           {children}
+          <ChatPanel />
           <AppointmentPanel />
           <Pop />
         </LangProvider>

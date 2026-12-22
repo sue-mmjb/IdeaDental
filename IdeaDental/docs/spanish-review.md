@@ -43,8 +43,8 @@ to Sue. Numbers are per section: A-1, A-2, B-1...
   "Escríbanos" / "Llámenos", and the photo viewer's reset button says "Sin zoom". On a laptop
   1024–1279px wide, the language button beside the full menu shows "EN" / "ES" with a globe.
 
-The chat assistant beside the FAQ (CustomGPT) is a separate service: its own screens are not part
-of this translation.
+The chat assistant (CustomGPT), beside the FAQ and behind the Chat button on phones, is a separate
+service: its own screens are not part of this translation.
 
 ---
 
@@ -87,7 +87,7 @@ On an English page it says **Español** and leads to the same page in Spanish; o
 | A-19 | Primary, sticky | Principal, fija |
 | A-20 | Mobile | Móvil |
 
-### Phone bar at the foot of the screen (Call · Pricing · Request)
+### Phone bar at the foot of the screen (Call · Pricing · Request · Chat)
 
 | # | English | Español |
 |---|---|---|
@@ -226,6 +226,20 @@ The prices are the English ones; only "From" becomes "Desde".
 | A-121 | Hablamos Español | Hablamos español |
 | A-122 | Idea Dental home | Idea Dental: página de inicio <br>*Note: Screen-reader labels.* |
 | A-123 | Idea Dental, 216 W Little York Road, Suite B, Houston, TX 77076: open in Google Maps | Idea Dental, 216 W Little York Road, Suite B, Houston, TX 77076: abrir en Google Maps |
+
+### Chat button and chat panel (phone bar)
+
+Under the title the panel repeats what the FAQ section says about the assistant (section C), and its
+two buttons are those of the appointment panel.
+
+| # | English | Español |
+|---|---|---|
+| A-124 | Chat | Chat |
+| A-125 | Chat: ask a question | Chat: haga una pregunta <br>*Note: Screen-reader label.* |
+| A-126 | Ask Idea Dental | Pregúntele a Idea Dental |
+| A-127 | Close the chat | Cerrar el chat <br>*Note: Screen-reader label.* |
+| A-128 | Opening the chat… | Abriendo el chat… |
+| A-129 | The chat did not open. Please text or call the office. | El chat no se abrió. Envíe un mensaje de texto o llame al consultorio. |
 
 ## B. Search results: page titles and descriptions
 
