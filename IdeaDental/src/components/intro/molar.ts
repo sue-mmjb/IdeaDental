@@ -19,10 +19,6 @@ export type MolarPose = {
   light: number;
   /** Where the passing light is: 0 before the tooth, 1 past it. */
   sweep: number;
-  /** The camera, always aimed at the tooth: radians to the right and up, and how far away. */
-  yaw: number;
-  pitch: number;
-  distance: number;
 };
 
 /** Unzip the file and undo its packing (see tooth-model.py). */
@@ -237,15 +233,26 @@ export function startMolar(canvas: HTMLCanvasElement, mesh: MolarMesh) {
   gl.enable(gl.DEPTH_TEST);
   gl.clearColor(0, 0, 0, 0);
   const at = (name: string) => gl.getUniformLocation(program, name);
-  const slots = { turn: at("turn"), light: at("light"), sweep: at("sweep"), eye: at("eye"), view: at("view") };
+  const slots = { turn: at("turn"), light: at("light"), sweep: at("sweep") };
 
   // A long lens, as for a product photo: little distortion, the whole tooth in frame with some air.
+  const far = 6.2;
   const zoom = 1 / Math.tan((22 * Math.PI) / 360);
+  const near = far - 1.6;
+  const back = far + 1.6;
+  gl.uniform3f(at("eye"), 0, 0, far);
   gl.uniform1f(at("size"), mesh.scale);
   gl.uniform1f(at("centre"), mesh.centre);
+  // prettier-ignore
+  gl.uniformMatrix4fv(at("view"), false, [
+    zoom, 0, 0, 0,
+    0, zoom, 0, 0,
+    0, 0, (near + back) / (near - back), -1,
+    0, 0, (2 * near * back) / (near - back) - far * ((near + back) / (near - back)), far,
+  ]);
 
   return {
-    draw({ x, y, z, light, sweep, yaw, pitch, distance }: MolarPose) {
+    draw({ x, y, z, light, sweep }: MolarPose) {
       const [cx, sx, cy, sy, cz, sz] = [Math.cos(x), Math.sin(x), Math.cos(y), Math.sin(y), Math.cos(z), Math.sin(z)];
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -255,18 +262,6 @@ export function startMolar(canvas: HTMLCanvasElement, mesh: MolarMesh) {
         cz * cy, cx * sz * cy + sx * sy, sx * sz * cy - cx * sy,
         -sz, cx * cz, sx * cz,
         cz * sy, cx * sz * sy - sx * cy, sx * sz * sy + cx * cy,
-      ]);
-      // The lights stay where they are when the camera moves, so the reflections slide over the enamel.
-      const [sa, ca, sp, cp] = [Math.sin(yaw), Math.cos(yaw), Math.sin(pitch), Math.cos(pitch)];
-      const [near, back] = [distance - 1.6, distance + 1.6];
-      const deep = (near + back) / (near - back);
-      gl.uniform3f(slots.eye, distance * sa * cp, distance * sp, distance * ca * cp);
-      // prettier-ignore
-      gl.uniformMatrix4fv(slots.view, false, [
-        zoom * ca, zoom * -sp * sa, deep * sa * cp, -sa * cp,
-        0, zoom * cp, deep * sp, -sp,
-        zoom * -sa, zoom * -sp * ca, deep * ca * cp, -ca * cp,
-        0, 0, (2 * near * back) / (near - back) - distance * deep, distance,
       ]);
       gl.uniform1f(slots.light, light);
       gl.uniform1f(slots.sweep, sweep);

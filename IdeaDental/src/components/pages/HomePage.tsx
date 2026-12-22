@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import intro from "@/components/intro/opening.module.css";
+import Opening from "@/components/intro/Opening";
 import Hero from "@/components/sections/Hero";
 import About from "@/components/sections/About";
 import Services from "@/components/sections/Services";
@@ -24,11 +24,9 @@ export default function HomePage({ lang }: { lang: Lang }) {
   const c = site(lang);
   return (
     <>
+      <Opening skip={c.t.opening.skip} />
       <main>
-        {/* On computers the hero stays put for a stretch of scrolling, for the scene in it (intro/Opening.tsx). */}
-        <div className={intro.track}>
-          <Hero lang={lang} />
-        </div>
+        <Hero lang={lang} />
         <About lang={lang} />
         <Services lang={lang} />
         <WhyUs lang={lang} />
