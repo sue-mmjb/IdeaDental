@@ -163,13 +163,13 @@ void main() {
 
   /* Light that falls on it, softened because it also travels a little way inside. */
   float w = mix(0.16, 0.24, enamel);
-  vec3 fall = vec3(1.0, 0.985, 0.955) * 0.80 * wrap(n, KEY, w);
+  vec3 fall = vec3(1.0, 0.972, 0.925) * 0.86 * wrap(n, KEY, w);
   fall += vec3(0.80, 0.91, 1.0) * 0.17 * wrap(n, SLIM, w);
   fall += vec3(0.95, 0.98, 1.0) * 0.20 * wrap(n, TOP, w);
-  fall += BLUE * 0.42 * wrap(n, BACK_L, 0.12);
-  fall += mix(BLUE, vec3(0.6, 0.85, 1.0), 0.35) * 0.62 * wrap(n, BACK_R, 0.16);
+  fall += BLUE * 0.5 * wrap(n, BACK_L, 0.12);
+  fall += mix(BLUE, vec3(0.6, 0.85, 1.0), 0.2) * 0.72 * wrap(n, BACK_R, 0.16);
   fall += vec3(1.0) * 0.55 * pow(wrap(n, passing(), 0.1), 3.0) * smoothstep(0.0, 0.15, sweep) * smoothstep(1.0, 0.85, sweep);
-  fall += vec3(0.045, 0.085, 0.125) * (1.0 + 0.5 * n.y);
+  fall += vec3(0.026, 0.058, 0.105) * (1.0 + 0.5 * n.y);
   /* Creases go warm and dark, not grey: light bounces about inside them. */
   vec3 shaded = body * fall * pow(vec3(open_), vec3(0.95, 1.0, 1.06));
 
@@ -187,7 +187,13 @@ void main() {
   vec3 c = shaded + gloss * hide;
 
   c *= light;
-  c = pow(film(c * 1.1), vec3(1.0 / 2.2));
+  c = pow(film(c * 0.98), vec3(1.0 / 2.2));
+  /* The grade: deeper shadows that lean to the blue of the room, clean highlights a touch warm. */
+  float tone = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  c = mix(c, c * c * (3.0 - 2.0 * c), 0.42);
+  c = mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, 1.12);
+  c *= mix(vec3(0.86, 0.97, 1.12), vec3(1.006, 1.0, 0.988), smoothstep(0.12, 0.8, tone));
+  c = clamp(c, 0.0, 1.0);
   colour = vec4(c, 1.0);
 }`;
 

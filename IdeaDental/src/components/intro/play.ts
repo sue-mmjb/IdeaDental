@@ -35,7 +35,7 @@ export function play(cover: HTMLElement, mesh: MolarMesh, late: () => boolean) {
   const page = document.documentElement;
   const find = <T extends HTMLElement>(name: string) => cover.querySelector<T>(`[data-${name}]`)!;
   const canvas = find<HTMLCanvasElement>("tooth");
-  const [logo, skip] = [find<HTMLImageElement>("logo"), find("skip")];
+  const [logo, skip, stars] = [find<HTMLImageElement>("logo"), find("skip"), find("stars")];
   const molar = startMolar(canvas, mesh);
   if (!molar) return null;
   const { draw, stop } = molar;
@@ -84,9 +84,11 @@ export function play(cover: HTMLElement, mesh: MolarMesh, late: () => boolean) {
   on("pointerup", letGo);
   on("pointercancel", letGo);
 
-  // ---- Straight to the site: Skip, scrolling, or any key.
+  // ---- Straight to the site: Skip, scrolling down, or any key. Scrolling up is what brings the scene back.
   skip.addEventListener("click", () => leave(), { signal: listening.signal });
-  on("wheel", () => leave());
+  on("wheel", (e) => {
+    if (e.deltaY > 0) leave();
+  });
   on("keydown", (e) => {
     if (!["Shift", "Control", "Alt", "Meta"].includes(e.key)) leave();
   });
@@ -140,6 +142,8 @@ export function play(cover: HTMLElement, mesh: MolarMesh, late: () => boolean) {
     });
     if (!going) {
       canvas.style.transform = `translate3d(${eased.x * 12}px, ${eased.y * 7 + Math.sin(clock * 1.3) * 5}px, 0) scale(${0.84 + 0.16 * near})`;
+      // The stars float a little nearer than the tooth.
+      stars.style.transform = `translate3d(${eased.x * 20}px, ${eased.y * 12 + Math.sin(clock * 1.3 - 0.5) * 6}px, 0)`;
       canvas.style.opacity = String(part(clock, [0, 0.45])); // out of the dark, not as a silhouette
       // The logo is uncovered from left to right, as the light passes.
       const seen = part(clock, LOGO);
@@ -186,7 +190,7 @@ export function play(cover: HTMLElement, mesh: MolarMesh, late: () => boolean) {
     // The studio clears; the headline arrives from the left as it does.
     for (const el of cover.querySelectorAll<HTMLElement>(":scope > :not([data-tooth]):not([data-logo])"))
       runs.push(el.animate([{ opacity: getComputedStyle(el).opacity }, { opacity: 0 }], { ...time, duration: time.duration * 0.8 }));
-    runs.push(cover.animate([{ backgroundColor: "#00304a" }, { backgroundColor: "#00304a00" }], { ...time, duration: time.duration * 0.8 }));
+    runs.push(cover.animate([{ backgroundColor: "#04182a" }, { backgroundColor: "#04182a00" }], { ...time, duration: time.duration * 0.8 }));
     cover.style.pointerEvents = "none";
     for (const el of document.querySelectorAll("[data-hero] h1, [data-hero] h1 ~ *"))
       el.animate([{ opacity: 0, transform: "translateX(-36px)" }, { opacity: 1, transform: "none" }], { duration: 900, delay: time.duration * 0.35, easing: EASE.out, fill: "backwards" });
