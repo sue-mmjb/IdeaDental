@@ -5,6 +5,7 @@ import type { Lang } from "@/lib/i18n";
 import { site } from "@/lib/site";
 import { PrimaryButton } from "../ui";
 import { Phone } from "../icons";
+import Opening from "../intro/Opening";
 import Header from "./Header";
 import HeroSlideControls from "./HeroSlideControls";
 import s from "./hero.module.css";
@@ -172,9 +173,12 @@ export default function Hero({ lang }: { lang: Lang }) {
       <div className="absolute inset-0 -z-10 bg-linear-to-t from-night from-30% via-night/45 via-58% to-night/10 lg:bg-linear-to-tr lg:from-night/90 lg:from-5% lg:via-night/58 lg:via-42% lg:to-transparent lg:to-78%" />
       <div className="absolute inset-0 -z-10 bg-linear-to-b from-night/60 via-transparent via-35% to-transparent lg:via-40% lg:to-night/60" />
 
+      {/* Computers: the 3D scene over the photo. The menu and the text below lie over it. */}
+      <Opening skip={t.opening.skip} />
+
       <Header />
 
-      <div className={`container-x absolute inset-x-0 bottom-0 pb-8 md:pb-12 2xl:pb-24 ${s.settle}`}>
+      <div data-hero-words className={`container-x absolute inset-x-0 bottom-0 pb-8 md:pb-12 2xl:pb-24 ${s.settle}`}>
         <div className="flex flex-col gap-5 md:gap-7">
           <div>
             {/* The Spanish headline runs a line longer; below 360px it is set a little smaller, so on a
